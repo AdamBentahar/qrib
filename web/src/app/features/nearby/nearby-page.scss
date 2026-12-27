@@ -1,0 +1,76 @@
+.list-panel {
+  padding: 1.25rem 0.75rem 5rem;
+}
+
+.map-panel {
+  position: relative;
+  display: none;
+  height: calc(100dvh - var(--qrib-header-height) - var(--qrib-tab-bar-height));
+}
+
+.view-switch {
+  position: fixed;
+  z-index: 10;
+  bottom: calc(var(--qrib-tab-bar-height) + 0.75rem);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 0 0 0.1875rem var(--qrib-white);
+  transform: translateX(-50%);
+}
+
+.map-card {
+  position: absolute;
+  z-index: 5;
+  right: 0.75rem;
+  bottom: 4.5rem;
+  left: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--qrib-line);
+  border-radius: var(--bs-border-radius);
+}
+
+.showing-map {
+  .list-panel {
+    display: none;
+  }
+
+  .map-panel {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .map-panel {
+    height: calc(100dvh - var(--qrib-header-height));
+  }
+
+  .view-switch {
+    bottom: 1.25rem;
+  }
+}
+
+// From here on there is room for both.
+@media (min-width: 992px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--qrib-reading-width)) minmax(0, 1fr);
+  }
+
+  .list-panel,
+  .showing-map .list-panel {
+    display: block;
+    padding: 1.75rem 1.5rem 3rem;
+  }
+
+  .map-panel {
+    position: sticky;
+    top: var(--qrib-header-height);
+    display: block;
+  }
+
+  .map-card,
+  .view-switch {
+    display: none;
+  }
+}

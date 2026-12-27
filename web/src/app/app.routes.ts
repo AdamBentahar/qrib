@@ -1,7 +1,19 @@
 import { Routes } from '@angular/router';
-import { visitorsOnly } from './core/auth/auth-guards';
+import { signedInOnly, visitorsOnly } from './core/auth/auth-guards';
 
 export const routes: Routes = [
+  {
+    path: '',
+    canActivateChild: [signedInOnly],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Nearby questions | Qrib',
+        loadComponent: () => import('./features/nearby/nearby-page').then((m) => m.NearbyPage),
+      },
+    ],
+  },
   {
     path: 'sign-in',
     title: 'Sign in | Qrib',
@@ -14,5 +26,5 @@ export const routes: Routes = [
     canActivate: [visitorsOnly],
     loadComponent: () => import('./features/welcome/sign-up-page').then((m) => m.SignUpPage),
   },
-  { path: '**', redirectTo: 'sign-in' },
+  { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,46 @@
+@let source = feed();
+<div class="questions" [attr.aria-busy]="source.status() === 'loading'">
+  @for (question of source.questions(); track question.id) {
+    <app-question-item
+      [question]="question"
+      [active]="question.id === activeId()"
+      [attr.data-question]="question.id"
+      (mouseenter)="activeId.set(question.id)"
+      (focusin)="activeId.set(question.id)"
+      (likeToggled)="likeToggled.emit(question)"
+    />
+  } @empty {
+    @if (source.status() === 'ready') {
+      <div class="empty"><ng-content /></div>
+    }
+  }
+
+  @if (source.status() === 'loading') {
+    <p class="visually-hidden" role="status">Loading questions</p>
+    @for (placeholder of placeholders; track placeholder) {
+      <div class="placeholder-item placeholder-glow" aria-hidden="true">
+        <span class="placeholder plate"></span>
+        <span class="flex-grow-1">
+          <span class="placeholder col-8 mb-2"></span>
+          <span class="placeholder col-12"></span>
+          <span class="placeholder col-5"></span>
+        </span>
+      </div>
+    }
+  }
+</div>
+
+@if (source.error(); as error) {
+  <div class="alert alert-danger mt-3" role="alert">
+    <p>{{ error.message }}</p>
+    <button type="button" class="btn btn-danger" (click)="source.reload()">Try again</button>
+  </div>
+}
+
+@if (source.following() !== null && source.status() === 'ready') {
+  <div class="d-grid mt-3">
+    <button type="button" class="btn btn-outline-primary" (click)="source.loadMore()">
+      Show more questions
+    </button>
+  </div>
+}

@@ -1,0 +1,32 @@
+@let item = question();
+<article class="item">
+  <app-distance-plate [distanceM]="item.distanceM" [location]="item.location" />
+
+  <div class="body">
+    <h2 class="title" dir="auto">
+      <a class="stretched-link" [routerLink]="['/questions', item.id]">{{ item.title }}</a>
+    </h2>
+    @if (!compact()) {
+      <p class="excerpt" dir="auto">{{ item.content }}</p>
+    }
+
+    <div class="footer">
+      <p class="meta">
+        @if (item.placeName) {
+          <span class="place" dir="auto">{{ item.placeName }}</span>
+        }
+        <span>{{ item.author.name }}, {{ item.createdAt | timeAgo }}</span>
+        <span class="answers">
+          <app-icon name="chat" />
+          {{ item.answersCount === 1 ? '1 answer' : item.answersCount + ' answers' }}
+        </span>
+      </p>
+      <app-like-button
+        class="like"
+        [liked]="item.liked"
+        [count]="item.likesCount"
+        (toggled)="likeToggled.emit()"
+      />
+    </div>
+  </div>
+</article>

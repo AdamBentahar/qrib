@@ -1,0 +1,26 @@
+.like {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding-inline: 0.75rem;
+  border-color: var(--qrib-line);
+  background: var(--qrib-white);
+  color: var(--qrib-slate);
+
+  &:hover,
+  &.liked {
+    border-color: var(--qrib-bougainvillea);
+    color: var(--qrib-bougainvillea);
+  }
+
+  &.liked app-icon {
+    animation: pop 0.25s ease-out;
+  }
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.35);
+  }
+}

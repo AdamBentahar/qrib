@@ -1,0 +1,29 @@
+.questions {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--qrib-line);
+  border-radius: var(--bs-border-radius);
+  background: var(--qrib-line);
+  // The background shows through as a hairline between the items.
+  gap: 1px;
+}
+
+.empty {
+  padding: 2rem 1.25rem;
+  background: var(--qrib-white);
+}
+
+.placeholder-item {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--qrib-white);
+  color: var(--qrib-line);
+}
+
+.plate {
+  flex: none;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: var(--qrib-radius-plate);
+}
