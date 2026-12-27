@@ -7,8 +7,8 @@ Rails.application.configure do
   # single Puma process; use a shared store (Redis, Memcached) before running several.
   config.cache_store = :memory_store
 
-  # TLS is terminated by the reverse proxy. Set FORCE_SSL=true once it serves HTTPS.
-  config.force_ssl = ENV["FORCE_SSL"] == "true"
+  # TLS and its redirects belong to the reverse proxy, which says so in X-Forwarded-Proto. The
+  # session cookie is Secure whenever the request came over HTTPS.
 
   config.log_tags = [ :request_id ]
   config.logger = ActiveSupport::TaggedLogging.logger($stdout)

@@ -1,5 +1,15 @@
+# Set when another proxy in front of this one serves HTTPS, which makes the session cookie Secure.
+map $http_x_forwarded_proto $client_proto {
+  https https;
+  default $scheme;
+}
+
+# The path without its query string, where the position of the user is.
+log_format no_query '$remote_addr [$time_local] "$request_method $uri" $status $body_bytes_sent';
+
 server {
   listen 80;
+  access_log /var/log/nginx/access.log no_query;
   root /usr/share/nginx/html;
 
   gzip on;
@@ -15,8 +25,10 @@ server {
   location /api/ {
     proxy_pass ${API_URL};
     proxy_set_header Host $http_host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    # Replaces what the client sent: a made-up address would get around the rate limits. Behind
+    # another proxy, declare it with set_real_ip_from.
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $client_proto;
   }
 
   # Everything Angular builds has a hash in its name, except for the page itself.

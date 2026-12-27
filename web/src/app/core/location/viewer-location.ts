@@ -2,13 +2,20 @@ import { Injectable, computed, signal } from '@angular/core';
 import { GeoPoint } from './geo-point';
 
 const STORAGE_KEY = 'qrib.location';
+/** After this long, someone may well be somewhere else. */
+const MEASURE_LIFETIME_MS = 60 * 60 * 1_000;
 
 export interface ViewerPlace extends GeoPoint {
   /** What to call the place in the interface: "Casablanca", "your current location"... */
   label: string;
+  /** When the device measured it, as a timestamp. Absent from a place chosen by hand. */
+  measuredAt?: number;
 }
 
-/** Where the user is, either measured by the device or chosen by hand. Remembered between visits. */
+/**
+ * Where the user is, either measured by the device or chosen by hand. A chosen place is remembered
+ * between visits, a measured one for an hour.
+ */
 @Injectable({ providedIn: 'root' })
 export class ViewerLocation {
   private readonly current = signal<ViewerPlace | null>(restore());
@@ -24,6 +31,12 @@ export class ViewerLocation {
     store(place);
   }
 
+  /** Forgets the place, so that the next person on this browser does not inherit it. */
+  forget(): void {
+    this.current.set(null);
+    store(null);
+  }
+
   /** Asks the device for its position. Rejects with a message that can be shown as it is. */
   async detect(): Promise<ViewerPlace> {
     const { coords } = await currentPosition();
@@ -31,6 +44,7 @@ export class ViewerLocation {
       latitude: coords.latitude,
       longitude: coords.longitude,
       label: 'your current location',
+      measuredAt: Date.now(),
     };
     this.choose(place);
     return place;
@@ -59,13 +73,15 @@ function explain(error: GeolocationPositionError): string {
 
 function restore(): ViewerPlace | null {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as ViewerPlace | null;
+    const place = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as ViewerPlace | null;
+    const isOutdated = Date.now() - (place?.measuredAt ?? Infinity) > MEASURE_LIFETIME_MS;
+    return isOutdated ? null : place;
   } catch {
     return null;
   }
 }
 
-function store(place: ViewerPlace): void {
+function store(place: ViewerPlace | null): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(place));
   } catch {

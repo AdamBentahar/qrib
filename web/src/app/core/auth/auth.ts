@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { User } from '../api/models';
+import { ViewerLocation } from '../location/viewer-location';
 
 export interface Credentials {
   email: string;
@@ -20,6 +21,7 @@ interface UserBody<T = User> {
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
+  private readonly location = inject(ViewerLocation);
   private readonly current = signal<User | null>(null);
 
   readonly user = this.current.asReadonly();
@@ -49,6 +51,7 @@ export class Auth {
   /** Forgets the user without telling the server, for when the server already did. */
   forget(): void {
     this.current.set(null);
+    this.location.forget();
   }
 
   private startSession(url: string, user: Credentials): Observable<User> {
