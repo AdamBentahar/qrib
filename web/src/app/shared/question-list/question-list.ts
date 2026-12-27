@@ -1,4 +1,4 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { Question } from '../../core/api/models';
 import { QuestionFeed } from '../../core/api/question-feed';
 import { QuestionItem } from '../question-item/question-item';
@@ -15,7 +15,20 @@ export class QuestionList {
   /** The question under the pointer or the focus, to highlight it elsewhere. */
   readonly activeId = model<string | null>(null);
 
+  /** How close people have to be to answer, for a list that is sorted by distance. */
+  readonly reachKm = input<number | null>(null);
+
   readonly likeToggled = output<Question>();
+
+  /** The first question that is too far to answer. A line is drawn above it. */
+  protected readonly firstOutOfReach = computed(() => {
+    const reachKm = this.reachKm();
+    return reachKm === null
+      ? undefined
+      : this.feed()
+          .questions()
+          .find(({ distanceM }) => distanceM !== null && distanceM > reachKm * 1_000)?.id;
+  });
 
   protected readonly placeholders = [1, 2, 3, 4];
 }

@@ -1,6 +1,12 @@
 @let source = feed();
 <div class="questions" [attr.aria-busy]="source.status() === 'loading'">
   @for (question of source.questions(); track question.id) {
+    @if (question.id === firstOutOfReach()) {
+      <p class="limit">
+        <strong>{{ reachKm() }} km</strong>
+        <span>Further than this, you can read but not answer.</span>
+      </p>
+    }
     <app-question-item
       [question]="question"
       [active]="question.id === activeId()"

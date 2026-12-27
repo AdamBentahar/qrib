@@ -1,7 +1,7 @@
 .frame {
   position: relative;
   overflow: hidden;
-  height: clamp(16rem, 45vh, 26rem);
+  height: var(--picker-height, clamp(16rem, 45vh, 26rem));
   border: 1px solid var(--qrib-line);
   border-radius: var(--bs-border-radius);
 }

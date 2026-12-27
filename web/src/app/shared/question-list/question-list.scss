@@ -1,29 +1,47 @@
 .questions {
   display: grid;
-  overflow: hidden;
-  border: 1px solid var(--qrib-line);
-  border-radius: var(--bs-border-radius);
-  background: var(--qrib-line);
-  // The background shows through as a hairline between the items.
-  gap: 1px;
+  grid-template-columns: minmax(0, 1fr);
+
+  > app-question-item + app-question-item,
+  > .placeholder-item + .placeholder-item {
+    border-top: 1px solid var(--qrib-line);
+  }
+}
+
+// The same limit as the green circle on the map, met while going down the list.
+.limit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 0.1875rem solid var(--qrib-palm);
+  background: var(--qrib-palm-tint);
+  color: var(--qrib-ink);
+
+  strong {
+    flex: none;
+    padding: 0.25rem 0.625rem 0.125rem;
+    border-radius: var(--qrib-radius-plate);
+    background: var(--qrib-palm);
+    color: var(--qrib-white);
+  }
 }
 
 .empty {
-  padding: 2rem 1.25rem;
-  background: var(--qrib-white);
+  padding: 2rem 1rem;
 }
 
 .placeholder-item {
   display: flex;
   gap: 1rem;
-  padding: 1rem;
-  background: var(--qrib-white);
+  padding: 1.125rem 1rem;
   color: var(--qrib-line);
 }
 
 .plate {
   flex: none;
-  width: 5.25rem;
-  height: 5.25rem;
+  width: 5.5rem;
+  height: 5.5rem;
   border-radius: var(--qrib-radius-plate);
 }

@@ -14,9 +14,9 @@ import { Icon } from '../icon/icon';
       (click)="toggled.emit()"
     >
       <app-icon [name]="liked() ? 'heart-fill' : 'heart'" />
-      Like
+      <span class="word">Like</span>&ngsp;
       @if (count() > 0) {
-        <span>{{ count() }}</span>
+        <span>{{ count() }}</span>&ngsp;
         <span class="visually-hidden">so far</span>
       }
     </button>

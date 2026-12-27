@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { EMPTY, Observable, catchError, concat, finalize, of } from 'rxjs';
+import { EMPTY, Observable, catchError, concat, finalize, of, tap } from 'rxjs';
 import { Toaster } from '../toast/toaster';
 import { LikeState, Question } from './models';
 import { QuestionsApi } from './questions-api';
@@ -26,7 +26,10 @@ export class Likes {
     const expected = { liked: !liked, likesCount: likesCount + (liked ? -1 : 1) };
     const request = liked ? this.api.unlike(id) : this.api.like(id);
 
-    return concat(of(expected), request).pipe(
+    return concat(
+      of(expected),
+      request.pipe(tap((state) => state.liked && this.toaster.show('Added to your favorites.'))),
+    ).pipe(
       catchError(() => {
         this.toaster.show('Your like was not saved. Try again.');
         return of({ liked, likesCount });

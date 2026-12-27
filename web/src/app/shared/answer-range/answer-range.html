@@ -1,0 +1,17 @@
+<p class="visually-hidden">
+  You are {{ distanceM() | distance }} from this place. People within {{ radiusKm }} km can answer.
+</p>
+<div class="scale" [class.far]="!isClose()" aria-hidden="true">
+  <div class="track">
+    <div class="reach" [style.width.%]="reach"></div>
+    <app-icon class="end" name="pin" />
+    <span class="limit" [style.left.%]="reach"></span>
+    <span class="you" [style.left.%]="position()">
+      <span class="you-name">You, {{ distanceM() | distance }}</span>
+    </span>
+  </div>
+  <div class="names">
+    <span>The place</span>
+    <span class="limit-name" [style.left.%]="reach">{{ radiusKm }} km</span>
+  </div>
+</div>

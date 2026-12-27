@@ -1,16 +1,25 @@
 .like {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  min-height: 2.5rem;
-  padding-inline: 0.75rem;
-  border-color: var(--qrib-line);
-  background: var(--qrib-white);
+  gap: 0.4375rem;
+  min-height: var(--qrib-touch-target);
+  padding-block: 0;
+  border-color: transparent;
+  background: transparent;
   color: var(--qrib-slate);
 
-  &:hover,
+  app-icon {
+    font-size: 1.1875rem;
+    vertical-align: 0;
+  }
+
+  &:hover {
+    background: var(--qrib-bougainvillea-tint);
+    color: var(--qrib-bougainvillea);
+  }
+
   &.liked {
-    border-color: var(--qrib-bougainvillea);
+    background: var(--qrib-bougainvillea-tint);
     color: var(--qrib-bougainvillea);
   }
 
@@ -22,5 +31,16 @@
 @keyframes pop {
   50% {
     transform: scale(1.35);
+  }
+}
+
+// On a phone the heart and its count are enough to see. The word is still there to hear.
+@media (max-width: 575.98px) {
+  .word {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
