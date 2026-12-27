@@ -78,16 +78,24 @@ RSpec.describe "Questions" do
 
     let(:question) { create(:question, location: Places::HASSAN_TOWER) }
 
-    it "tells how far it is" do
+    it "tells someone nearby that they can answer" do
       get "/api/v1/questions/#{question.id}", params: Places::RABAT_VILLE_STATION.as_json
 
       expect(json["question"]).to include("title" => question.title, "distance_m" => be_within(50).of(1_465))
+      expect(json["question"]["answering"]).to include("allowed" => true, "reason" => nil)
+    end
+
+    it "tells someone far away why they cannot answer" do
+      get "/api/v1/questions/#{question.id}", params: Places::CASA_PORT_STATION.as_json
+
+      expect(json["question"]["answering"]).to include("allowed" => false, "reason" => "too_far")
     end
 
     it "works without a position" do
       get "/api/v1/questions/#{question.id}"
 
       expect(json["question"]["distance_m"]).to be_nil
+      expect(json["question"]["answering"]).to include("reason" => "location_required")
     end
 
     it "answers 404 for an unknown question" do
@@ -124,9 +132,9 @@ RSpec.describe "Questions" do
 
     it "ignores attributes that are not the user's to set" do
       post "/api/v1/questions",
-           params: { question: attributes.merge(author_id: create(:user).id.to_s) }, as: :json
+           params: { question: attributes.merge(answers_count: 99, author_id: create(:user).id.to_s) }, as: :json
 
-      expect(json["question"]).to include("author" => include("id" => user.id.to_s))
+      expect(json["question"]).to include("answers_count" => 0, "author" => include("id" => user.id.to_s))
     end
 
     it "explains what is missing" do

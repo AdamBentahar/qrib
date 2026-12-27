@@ -42,7 +42,7 @@ module Api
       end
 
       def serialize(question)
-        QuestionSerializer.new(question, position: viewer_position)
+        QuestionSerializer.new(question, viewer: current_user, position: viewer_position)
       end
     end
   end
