@@ -1,4 +1,4 @@
-<header>
+<header [class.on-wall]="!user()">
   <div class="bar">
     <a class="logo" routerLink="/" aria-label="Qrib, home">
       <span lang="ar" dir="rtl">قريب</span>
@@ -15,19 +15,17 @@
         >
           <app-icon name="signpost" /> Nearby
         </a>
-        <a routerLink="/ask" routerLinkActive="current" ariaCurrentWhenActive="page">
-          <app-icon name="plus" /> Ask
-        </a>
         <a routerLink="/favorites" routerLinkActive="current" ariaCurrentWhenActive="page">
           <app-icon name="heart" /> Favorites
+        </a>
+        <a class="ask" routerLink="/ask" routerLinkActive="current" ariaCurrentWhenActive="page">
+          <app-icon name="plus" /> Ask
         </a>
       </nav>
 
       <div class="account">
         <span class="name" [title]="user.email">{{ user.name }}</span>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="signOut()">
-          Sign out
-        </button>
+        <button type="button" class="btn btn-sm sign-out" (click)="signOut()">Sign out</button>
       </div>
     }
   </div>

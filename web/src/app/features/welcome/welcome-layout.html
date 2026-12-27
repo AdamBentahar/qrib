@@ -1,19 +1,44 @@
-<div class="container-xl welcome">
-  <div class="pitch">
-    <h1>New in town? Ask the people who are right there.</h1>
-    <p class="fs-5 mb-0">Post a question about a place. Only people close to it can answer.</p>
-    <ul class="signpost" aria-label="Examples of questions">
-      @for (sign of signs; track sign.question) {
-        <li class="sign" [class.sign--left]="sign.side === 'left'">
-          <app-icon class="sign-arrow" name="arrow" />
-          <span class="sign-question" dir="auto">{{ sign.question }}</span>
-          <span class="sign-distance">{{ sign.distance }}</span>
-        </li>
-      }
-    </ul>
-  </div>
+<app-street-scene class="scene">
+  <div class="welcome">
+    <div class="pitch">
+      <div class="headline">
+        <p lang="ar" dir="rtl">جديد هنا؟ سوّل اللي قراب منك</p>
+        <h1>
+          <span class="d-block">New in town?</span>&ngsp;
+          <span class="d-block">Ask the people nearby.</span>
+        </h1>
+      </div>
 
-  <div class="panel">
-    <ng-content />
+      <ol class="steps">
+        <li>
+          <app-icon name="pin" />
+          <span
+            ><strong>Ask about a place.</strong>&ngsp;<span class="more"
+              >A shop, a tram stop, a street.</span
+            ></span
+          >
+        </li>
+        <li>
+          <app-icon name="signpost" />
+          <span
+            ><strong>Neighbours see it first.</strong>&ngsp;<span class="more"
+              >The closest questions come on top.</span
+            ></span
+          >
+        </li>
+        <li>
+          <app-icon name="chat" />
+          <span
+            ><strong>Only people within {{ radiusKm }} km can answer.</strong></span
+          >
+        </li>
+      </ol>
+    </div>
+
+    <div class="door">
+      <div class="panel">
+        <ng-content />
+      </div>
+    </div>
   </div>
-</div>
+</app-street-scene>

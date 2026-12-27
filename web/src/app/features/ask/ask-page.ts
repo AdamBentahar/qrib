@@ -17,6 +17,7 @@ import { LocationPicker } from '../../shared/location/location-picker';
   selector: 'app-ask-page',
   imports: [Field, FormError, FormField, FormRoot, LocationPicker],
   templateUrl: './ask-page.html',
+  styleUrl: './ask-page.scss',
 })
 export class AskPage {
   private readonly api = inject(QuestionsApi);
@@ -42,9 +43,9 @@ export class AskPage {
     { submission: submitWith(() => this.post()) },
   );
 
+  protected readonly radiusKm = inject(AppSettings).value().answerRadiusKm;
   protected readonly locationHint =
-    'Move the map to put the pin on the place you are asking about. Everyone can see it, and ' +
-    `people within ${inject(AppSettings).value().answerRadiusKm} km of it can answer.`;
+    'Move the map to put the pin on the place you are asking about. Everyone can see it.';
 
   private async post(): Promise<void> {
     const question = await firstValueFrom(this.api.create(this.draft()));

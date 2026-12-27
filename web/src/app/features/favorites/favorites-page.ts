@@ -21,7 +21,8 @@ import { QuestionList } from '../../shared/question-list/question-list';
   imports: [QuestionList, RouterLink],
   template: `
     <div class="container page">
-      <h1 #heading class="mb-3" tabindex="-1">Favorites</h1>
+      <h1 #heading class="mb-1" tabindex="-1">Favorites</h1>
+      <p class="intro">The questions you liked, most recently liked first.</p>
       <app-question-list [feed]="feed" (likeToggled)="remove($event)">
         <h2>No favorites yet</h2>
         <p>Like a question to find it here again, for example to come back for its answers.</p>
@@ -32,7 +33,18 @@ import { QuestionList } from '../../shared/question-list/question-list';
   styles: `
     .page {
       max-width: calc(var(--qrib-reading-width) + 6rem);
-      padding-block: 1.75rem 3rem;
+      padding-block: 1.5rem 3rem;
+    }
+
+    // On a phone the rows reach the edges, as on the nearby page.
+    app-question-list {
+      display: block;
+      margin-inline: -0.75rem;
+    }
+
+    .intro {
+      margin-bottom: 1rem;
+      color: var(--qrib-slate);
     }
   `,
 })
