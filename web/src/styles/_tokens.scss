@@ -1,0 +1,45 @@
+// Design tokens. Bootstrap is themed from these values and components read them through the
+// CSS variables below, so a colour or a radius is only ever written here.
+// See docs/DESIGN_SYSTEM.md for when to use which.
+
+// Colour: Moroccan street plates, white on blue enamel, against a limewashed wall.
+$enamel: #17479e;
+$enamel-deep: #0f3277;
+$enamel-tint: #dfe9f8;
+$limewash: #f2f6fb;
+$white: #ffffff;
+$ink: #14213a;
+$slate: #51607a;
+$line: #cfdae9;
+$bougainvillea: #b81d5b;
+$palm: #17694c;
+$brick: #b3261e;
+
+// Shape
+$radius-plate: 0.375rem;
+$radius-control: 0.375rem;
+
+// Type
+$font-family: 'Overpass Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
+
+// Layout
+$header-height: 4rem;
+$tab-bar-height: 3.75rem;
+$reading-width: 40rem;
+
+:root {
+  --qrib-enamel: #{$enamel};
+  --qrib-enamel-deep: #{$enamel-deep};
+  --qrib-enamel-tint: #{$enamel-tint};
+  --qrib-limewash: #{$limewash};
+  --qrib-white: #{$white};
+  --qrib-ink: #{$ink};
+  --qrib-slate: #{$slate};
+  --qrib-line: #{$line};
+  --qrib-bougainvillea: #{$bougainvillea};
+  --qrib-palm: #{$palm};
+  --qrib-radius-plate: #{$radius-plate};
+  --qrib-header-height: #{$header-height};
+  --qrib-tab-bar-height: #{$tab-bar-height};
+  --qrib-reading-width: #{$reading-width};
+}

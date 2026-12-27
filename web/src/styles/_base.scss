@@ -1,0 +1,42 @@
+body {
+  min-height: 100dvh;
+  // Overpass sits high on the line; kerning and tabular figures suit distances.
+  font-feature-settings: 'kern', 'tnum';
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--qrib-enamel);
+  outline-offset: 0.125rem;
+}
+
+// What people wrote: keep their line breaks, never let a long word overflow.
+.user-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1100;
+  inset: 0.5rem auto auto 0.5rem;
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
