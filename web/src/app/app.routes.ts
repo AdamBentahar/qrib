@@ -12,6 +12,11 @@ export const routes: Routes = [
         title: 'Nearby questions | Qrib',
         loadComponent: () => import('./features/nearby/nearby-page').then((m) => m.NearbyPage),
       },
+      {
+        path: 'ask',
+        title: 'Ask a question | Qrib',
+        loadComponent: () => import('./features/ask/ask-page').then((m) => m.AskPage),
+      },
     ],
   },
   {

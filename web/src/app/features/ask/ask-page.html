@@ -1,0 +1,62 @@
+<div class="container-xl py-4 py-lg-5">
+  <h1 class="mb-4">Ask people nearby</h1>
+
+  <form class="row g-4 gx-lg-5" [formRoot]="form">
+    <div class="col-lg-6">
+      <app-field label="Your question" controlId="title" [field]="form.title">
+        <input
+          id="title"
+          class="form-control"
+          dir="auto"
+          placeholder="Where can I print two pages?"
+          aria-describedby="title-help"
+          [formField]="form.title"
+        />
+      </app-field>
+
+      <app-field
+        label="Details"
+        controlId="content"
+        hint="What have you tried, and by when do you need it?"
+        [field]="form.content"
+      >
+        <textarea
+          id="content"
+          class="form-control"
+          dir="auto"
+          rows="6"
+          aria-describedby="content-help"
+          [formField]="form.content"
+        ></textarea>
+      </app-field>
+
+      <app-field
+        label="Name of the place"
+        controlId="place-name"
+        hint="A landmark, a street or a neighbourhood that people know."
+        [field]="form.placeName"
+        [optional]="true"
+      >
+        <input
+          id="place-name"
+          class="form-control"
+          dir="auto"
+          aria-describedby="place-name-help"
+          [formField]="form.placeName"
+        />
+      </app-field>
+    </div>
+
+    <div class="col-lg-6">
+      <p class="form-label">Location</p>
+      <app-location-picker label="Map to choose the location" [formField]="form.location" />
+    </div>
+
+    <div class="col-12">
+      <app-form-error [form]="form" />
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="form().submitting()">
+        {{ form().submitting() ? 'Posting…' : 'Post question' }}
+      </button>
+    </div>
+  </form>
+</div>
