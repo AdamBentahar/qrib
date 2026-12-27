@@ -1,19 +1,8 @@
-import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { Likes } from '../../core/api/likes';
 import { Question } from '../../core/api/models';
-import { QuestionFeed } from '../../core/api/question-feed';
-import { QuestionsApi } from '../../core/api/questions-api';
+import { Auth } from '../../core/auth/auth';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { Icon } from '../../shared/icon/icon';
 import { LocationDialog } from '../../shared/location/location-dialog';
@@ -22,15 +11,7 @@ import { MapMarker } from '../../shared/map/map-provider';
 import { QuestionItem } from '../../shared/question-item/question-item';
 import { QuestionList } from '../../shared/question-list/question-list';
 import { LocationPrompt } from './location-prompt';
-
-const RADII = [
-  { label: '1 km', km: 1 },
-  { label: '5 km', km: 5 },
-  { label: '25 km', km: 25 },
-  { label: 'Everywhere', km: null },
-] as const;
-
-type Radius = (typeof RADII)[number];
+import { NearbyQuestions, RADII } from './nearby-questions';
 
 /** The questions around the user, closest first, as a list and on a map. */
 @Component({
@@ -48,20 +29,17 @@ type Radius = (typeof RADII)[number];
   styleUrl: './nearby-page.scss',
 })
 export class NearbyPage {
-  private readonly api = inject(QuestionsApi);
+  private readonly auth = inject(Auth);
   private readonly likes = inject(Likes);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly nearby = inject(NearbyQuestions);
   private readonly viewer = inject(ViewerLocation);
 
-  protected readonly feed = new QuestionFeed();
   protected readonly place = this.viewer.place;
-
   protected readonly radii = RADII;
-  protected readonly radius = signal<Radius>(RADII[2]);
-
-  /** On a phone, the list and the map take turns. */
-  protected readonly view = signal<'list' | 'map'>('list');
+  protected readonly radius = this.nearby.radius;
+  protected readonly view = this.nearby.view;
+  protected readonly feed = this.nearby.feed;
   protected readonly activeId = signal<string | null>(null);
   protected readonly activeQuestion = computed(() =>
     this.feed.questions().find(({ id }) => id === this.activeId()),
@@ -82,17 +60,20 @@ export class NearbyPage {
   });
 
   constructor() {
+    let isGoingBack = inject(Router).currentNavigation()?.trigger === 'popstate';
+
     effect(() => {
+      const user = this.auth.user();
       const position = this.viewer.point();
-      const { km } = this.radius();
-      if (position) {
+      this.radius();
+      if (user && position) {
         untracked(() => {
           this.activeId.set(null);
-          this.feed.open((page) => this.api.nearby(position, km, page));
+          this.nearby.show(user.id, position, { keep: isGoingBack });
         });
+        isGoingBack = false;
       }
     });
-    this.destroyRef.onDestroy(() => this.feed.close());
   }
 
   protected switchView(): void {
@@ -101,10 +82,7 @@ export class NearbyPage {
   }
 
   protected toggleLike(question: Question): void {
-    this.likes
-      .toggle(question)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((state) => this.feed.update(question.id, state));
+    this.likes.toggle(question).subscribe((state) => this.feed.update(question.id, state));
   }
 
   protected selectFromMap(id: string): void {

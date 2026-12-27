@@ -37,3 +37,12 @@ test('a location can be chosen without sharing the position of the device', asyn
 
   await expect(page.getByRole('heading', { name: 'Questions near Rabat' })).toBeVisible();
 });
+
+test('signing out leaves no location behind for the next person', async ({ browser }) => {
+  const page = await newPerson(browser, 'Amine', newArea().kmNorth(0));
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('latitude');
+});

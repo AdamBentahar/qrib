@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { Toaster } from '../toast/toaster';
 import { Likes } from './likes';
 import { LikeState, Question } from './models';
@@ -31,5 +31,19 @@ describe('Likes', () => {
 
     expect(states.at(-1)).toEqual({ liked: false, likesCount: 3 });
     expect(TestBed.inject(Toaster).toast()?.message).toBe('Your like was not saved. Try again.');
+  });
+
+  it('ignores a second click until the first one is saved', () => {
+    const saved = new Subject<LikeState>();
+    const like = vi.fn(() => saved);
+    statesWhen(like);
+    const likes = TestBed.inject(Likes);
+
+    likes.toggle(question).subscribe();
+    expect(like).toHaveBeenCalledOnce();
+
+    saved.complete();
+    likes.toggle(question).subscribe();
+    expect(like).toHaveBeenCalledTimes(2);
   });
 });

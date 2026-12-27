@@ -7,10 +7,6 @@ module Pagination
 
   private
 
-  def paginate(query)
-    query.page(page_number, per_page: per_page)
-  end
-
   def page_number
     integer_param(:page, default: 1).clamp(1, MAX_PAGE)
   end
@@ -21,9 +17,5 @@ module Pagination
 
   def integer_param(name, default:)
     Integer(params[name], exception: false) || default
-  end
-
-  def page_meta(page)
-    { page: page.number, next_page: page.next_number }
   end
 end

@@ -29,15 +29,28 @@ RSpec.describe "Favorites" do
 
   it "lists liked questions, most recently liked first" do
     first, second, = create_list(:question, 3)
-    travel_to(1.hour.ago) { Like.add(user: user, question: second) }
-    like(first)
+    [ second, first ].each { |question| like(question) }
     Like.add(user: create(:user), question: second)
 
     get "/api/v1/favorites", params: Places::RABAT_VILLE_STATION.as_json
 
     expect(json["questions"].pluck("id")).to eq([ first, second ].map { |question| question.id.to_s })
     expect(json["questions"]).to all(include("liked" => true, "distance_m" => be_within(50).of(1_465)))
-    expect(json["meta"]).to eq("page" => 1, "next_page" => nil)
+    expect(json["meta"]).to eq("next_before" => nil)
+  end
+
+  it "does not skip a question when another one is removed between two pages" do
+    questions = create_list(:question, 4)
+    questions.each { |question| like(question) }
+
+    get "/api/v1/favorites", params: { per_page: 2 }
+    expect(json["questions"].pluck("id")).to eq(questions.last(2).reverse.map { |question| question.id.to_s })
+    cursor = json["meta"]["next_before"]
+
+    delete "/api/v1/questions/#{questions.last.id}/like"
+    get "/api/v1/favorites", params: { per_page: 2, before: cursor }
+
+    expect(json["questions"].pluck("id")).to eq(questions.first(2).reverse.map { |question| question.id.to_s })
   end
 
   it "answers 404 when liking an unknown question" do

@@ -7,11 +7,12 @@ module Api
       before_action :require_viewer_position, only: :index
 
       def index
-        page = paginate(NearbyQuestions.new(position: viewer_position, radius_km: radius_km))
+        page = NearbyQuestions.new(position: viewer_position, radius_km: radius_km)
+                              .page(page_number, per_page: per_page)
 
         render json: {
           questions: QuestionSerializer.collection(page.records, viewer: current_user, position: viewer_position),
-          meta: page_meta(page)
+          meta: { next_page: page.following }
         }
       end
 

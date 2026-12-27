@@ -1,4 +1,4 @@
-# Gives every failure the same JSON shape: { error: { code, message, details } }.
+# Gives the failures a client can act on the same JSON shape: { error: { code, message, details } }.
 module ErrorRendering
   extend ActiveSupport::Concern
 

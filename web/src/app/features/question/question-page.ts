@@ -1,5 +1,5 @@
-import { Component, DestroyRef, computed, inject, input } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api/api-error';
 import { Likes } from '../../core/api/likes';
@@ -14,6 +14,7 @@ import { MapComponent } from '../../shared/map/map';
 import { MapMarker } from '../../shared/map/map-provider';
 import { DistancePipe } from '../../shared/pipes/distance-pipe';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago-pipe';
+import { NearbyQuestions } from '../nearby/nearby-questions';
 import { AnswerForm } from './answer-form';
 
 /** A question, its answers, and a way to answer for the people close to it. */
@@ -36,7 +37,8 @@ import { AnswerForm } from './answer-form';
 export class QuestionPage {
   private readonly api = inject(QuestionsApi);
   private readonly likes = inject(Likes);
-  private readonly destroyRef = inject(DestroyRef);
+  /** The list the user may go back to, which has to agree with what they do here. */
+  private readonly nearby = inject(NearbyQuestions);
   private readonly viewer = inject(ViewerLocation);
 
   /** From the route. */
@@ -70,16 +72,21 @@ export class QuestionPage {
   });
 
   protected toggleLike(question: Question): void {
-    this.likes
-      .toggle(question)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((state) => this.question.update((current) => current && { ...current, ...state }));
+    this.likes.toggle(question).subscribe((state) => {
+      this.question.update((current) => current && { ...current, ...state });
+      this.nearby.feed.update(question.id, state);
+    });
   }
 
-  protected addAnswer(answer: Answer): void {
-    this.answers.update((answers = []) => [...answers, answer]);
-    this.question.update(
-      (current) => current && { ...current, answersCount: current.answersCount + 1 },
-    );
+  protected addAnswer(question: Question, answer: Answer): void {
+    const answersCount = question.answersCount + 1;
+    this.question.update((current) => current && { ...current, answersCount });
+    this.nearby.feed.update(question.id, { answersCount });
+
+    if (this.answers.hasValue()) {
+      this.answers.update((answers = []) => [...answers, answer]);
+    } else {
+      this.answers.reload();
+    }
   }
 }

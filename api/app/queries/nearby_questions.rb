@@ -13,7 +13,10 @@ class NearbyQuestions
       { "$project" => { _id: 1 } }
     ]).pluck("_id")
 
-    Page.new(records: Question.in_order_of_ids(ids.first(per_page)), number: number, more: ids.size > per_page)
+    Page.new(
+      records: Question.in_order_of_ids(ids.first(per_page)),
+      following: (number + 1 if ids.size > per_page)
+    )
   end
 
   private

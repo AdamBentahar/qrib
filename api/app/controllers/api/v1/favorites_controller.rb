@@ -5,11 +5,11 @@ module Api
       include ViewerPosition
 
       def index
-        page = paginate(FavoriteQuestions.new(user: current_user))
+        page = FavoriteQuestions.new(user: current_user).page(before: params[:before], per_page: per_page)
 
         render json: {
           questions: QuestionSerializer.collection(page.records, viewer: current_user, position: viewer_position),
-          meta: page_meta(page)
+          meta: { next_before: page.following }
         }
       end
     end

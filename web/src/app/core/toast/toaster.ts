@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-const DURATION_MS = 6_000;
+const DURATION_MS = 8_000;
 
 export interface Toast {
   message: string;
@@ -16,8 +16,17 @@ export class Toaster {
   readonly toast = this.current.asReadonly();
 
   show(message: string, action?: Toast['action']): void {
-    clearTimeout(this.timer);
     this.current.set({ message, action });
+    this.release();
+  }
+
+  /** Keeps the toast on screen while someone is about to use it. */
+  hold(): void {
+    clearTimeout(this.timer);
+  }
+
+  release(): void {
+    clearTimeout(this.timer);
     this.timer = setTimeout(() => this.dismiss(), DURATION_MS);
   }
 

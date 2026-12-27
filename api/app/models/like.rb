@@ -7,7 +7,7 @@ class Like
   belongs_to :question
 
   index({ user_id: 1, question_id: 1 }, { unique: true })
-  index({ user_id: 1, created_at: -1 })
+  index({ user_id: 1, _id: -1 })
   index({ question_id: 1 })
 
   class << self

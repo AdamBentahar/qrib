@@ -1,4 +1,4 @@
-import { ask, expect, newArea, newPerson, test } from './support';
+import { ask, askMany, expect, newArea, newPerson, test } from './support';
 
 test('someone new in town asks a question and a neighbour answers it', async ({ browser }) => {
   const area = newArea();
@@ -17,7 +17,7 @@ test('someone new in town asks a question and a neighbour answers it', async ({ 
 
   await amine.reload();
   await expect(amine.getByText('Behind the station.')).toBeVisible();
-  await expect(amine.getByText('Sara, 1.1 km away')).toBeVisible();
+  await expect(amine.getByText('Sara, within 1.5 km')).toBeVisible();
 });
 
 test('questions are sorted by distance, and can be limited to a radius', async ({ browser }) => {
@@ -74,4 +74,46 @@ test('a form says what is missing', async ({ browser }) => {
 
   await expect(page.getByText('Write your question in a few words.')).toBeVisible();
   await expect(page.getByLabel('Your question')).toBeFocused();
+});
+
+test('an answer posted before the others have loaded does not hide them', async ({ browser }) => {
+  const area = newArea();
+  await ask(await newPerson(browser, 'Amine', area.kmNorth(0)), 'Is there a bus to the beach?');
+  const answer = async (name: string, content: string) => {
+    const page = await newPerson(browser, name, area.kmNorth(1));
+    await page.route('**/answers', async (route) => {
+      if (route.request().method() === 'GET') {
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+      }
+      await route.continue();
+    });
+    await page.getByRole('link', { name: 'Is there a bus to the beach?' }).click();
+    await page.getByLabel('Your answer').fill(content);
+    await page.getByRole('button', { name: 'Post answer' }).click();
+    return page;
+  };
+
+  await expect((await answer('Sara', 'Every hour.')).getByText('Every hour.')).toBeVisible();
+  const mehdi = await answer('Mehdi', 'Not on Sundays.');
+
+  await expect(mehdi.locator('.answer')).toHaveText([/Every hour/, /Not on Sundays/]);
+});
+
+test('going back to the list finds it as it was', async ({ browser }) => {
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  await askMany(page, 25, (index) => area.kmNorth(index / 10));
+  await page.reload();
+  await page.getByText('5 km', { exact: true }).click();
+  await page.getByRole('button', { name: 'Show more questions' }).click();
+  const question = page.getByRole('link', { name: 'Question 24' });
+
+  await question.click();
+  await page.getByRole('button', { name: 'Like' }).click();
+  await expect(page.getByRole('button', { name: 'Like 1 so far' })).toBeVisible();
+  await page.goBack();
+
+  await expect(question).toBeInViewport();
+  await expect(page.getByRole('radio', { name: '5 km', exact: true })).toBeChecked();
+  await expect(page.locator('app-question-item', { has: question })).toContainText('Like 1');
 });

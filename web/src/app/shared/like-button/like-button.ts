@@ -10,14 +10,14 @@ import { Icon } from '../icon/icon';
       class="btn btn-sm like"
       [class.liked]="liked()"
       [attr.aria-pressed]="liked()"
-      [attr.aria-label]="'Like, ' + count() + ' so far'"
       [title]="liked() ? 'Remove from favorites' : 'Add to favorites'"
       (click)="toggled.emit()"
     >
       <app-icon [name]="liked() ? 'heart-fill' : 'heart'" />
-      <span aria-hidden="true">{{ liked() ? 'Liked' : 'Like' }}</span>
+      Like
       @if (count() > 0) {
-        <span aria-hidden="true">{{ count() }}</span>
+        <span>{{ count() }}</span>
+        <span class="visually-hidden">so far</span>
       }
     </button>
   `,

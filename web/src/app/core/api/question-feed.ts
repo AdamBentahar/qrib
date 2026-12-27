@@ -1,41 +1,46 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { ApiError, toApiError } from './api-error';
-import { Question, QuestionPage } from './models';
+import { PageCursor, Question, QuestionPage } from './models';
 
 type FeedStatus = 'loading' | 'ready' | 'failed';
+type LoadPage = (cursor: PageCursor | null) => Observable<QuestionPage>;
 
 /** A list of questions that loads page by page. Shared by the nearby and favorites pages. */
 export class QuestionFeed {
   private readonly list = signal<readonly Question[]>([]);
   private readonly currentStatus = signal<FeedStatus>('loading');
-  private readonly nextPage = signal<number | null>(null);
+  private readonly next = signal<PageCursor | null>(null);
   private readonly lastError = signal<ApiError | null>(null);
-  private loadPage: (page: number) => Observable<QuestionPage> = () => new Observable();
+  private loadPage: LoadPage = () => new Observable();
   private request?: Subscription;
 
   readonly questions = this.list.asReadonly();
   readonly status = this.currentStatus.asReadonly();
   readonly error = this.lastError.asReadonly();
-  readonly following = this.nextPage.asReadonly();
+  readonly hasMore = computed(() => this.next() !== null);
+  /** Nothing to show, and nothing more to come. */
+  readonly isEmpty = computed(
+    () => this.status() === 'ready' && this.list().length === 0 && !this.hasMore(),
+  );
 
   /** Starts over from another source, and forgets what was still on its way. */
-  open(loadPage: (page: number) => Observable<QuestionPage>): void {
+  open(loadPage: LoadPage): void {
     this.loadPage = loadPage;
-    this.reload();
-  }
-
-  reload(): void {
     this.list.set([]);
-    this.nextPage.set(null);
-    this.fetch(1);
+    this.next.set(null);
+    this.fetch();
   }
 
   loadMore(): void {
-    const page = this.nextPage();
-    if (page !== null && this.currentStatus() !== 'loading') {
-      this.fetch(page);
+    if (this.hasMore() && this.currentStatus() !== 'loading') {
+      this.fetch();
     }
+  }
+
+  /** Asks again for the page that failed. What was already loaded stays. */
+  retry(): void {
+    this.fetch();
   }
 
   update(id: string, changes: Partial<Question>): void {
@@ -49,6 +54,9 @@ export class QuestionFeed {
     const before = this.list();
     const index = before.findIndex((question) => question.id === id);
     this.list.set(before.filter((question) => question.id !== id));
+    if (this.list().length === 0) {
+      this.loadMore();
+    }
 
     return () => this.list.update((questions) => questions.toSpliced(index, 0, before[index]));
   }
@@ -57,14 +65,14 @@ export class QuestionFeed {
     this.request?.unsubscribe();
   }
 
-  private fetch(page: number): void {
+  private fetch(): void {
     this.request?.unsubscribe();
     this.currentStatus.set('loading');
     this.lastError.set(null);
-    this.request = this.loadPage(page).subscribe({
-      next: ({ questions, meta }) => {
+    this.request = this.loadPage(this.next()).subscribe({
+      next: ({ questions, next }) => {
         this.append(questions);
-        this.nextPage.set(meta.nextPage);
+        this.next.set(next);
         this.currentStatus.set('ready');
       },
       error: (error: unknown) => {

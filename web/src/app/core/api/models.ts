@@ -39,13 +39,17 @@ export interface QuestionDraft {
 
 export interface QuestionPage {
   questions: Question[];
-  meta: { page: number; nextPage: number | null };
+  /** What to ask the API for to get the following page. Null on the last one. */
+  next: PageCursor | null;
 }
+
+/** A page number or an id, depending on the list. Only the API needs to understand it. */
+export type PageCursor = string | number;
 
 export interface Answer {
   id: string;
   content: string;
-  /** Metres between the question and whoever answered it, rounded up to the nearest hundred. */
+  /** Whoever answered was within this many metres of the place, in steps of 500. */
   distanceM: number;
   author: Author;
   createdAt: string;

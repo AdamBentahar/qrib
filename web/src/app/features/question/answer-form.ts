@@ -24,7 +24,6 @@ import { submitWith } from '../../shared/field/form-submission';
           class="form-control"
           dir="auto"
           rows="4"
-          aria-describedby="answer-help"
           [formField]="form.content"
         ></textarea>
       </app-field>

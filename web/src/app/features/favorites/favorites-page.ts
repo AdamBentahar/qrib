@@ -1,4 +1,12 @@
-import { Component, DestroyRef, effect, inject, untracked } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  effect,
+  inject,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Question } from '../../core/api/models';
 import { QuestionFeed } from '../../core/api/question-feed';
@@ -13,7 +21,7 @@ import { QuestionList } from '../../shared/question-list/question-list';
   imports: [QuestionList, RouterLink],
   template: `
     <div class="container page">
-      <h1 class="mb-3">Favorites</h1>
+      <h1 #heading class="mb-3" tabindex="-1">Favorites</h1>
       <app-question-list [feed]="feed" (likeToggled)="remove($event)">
         <h2>No favorites yet</h2>
         <p>Like a question to find it here again, for example to come back for its answers.</p>
@@ -33,6 +41,8 @@ export class FavoritesPage {
   private readonly toaster = inject(Toaster);
   private readonly viewer = inject(ViewerLocation);
 
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
   protected readonly feed = new QuestionFeed();
 
   constructor() {
@@ -45,17 +55,26 @@ export class FavoritesPage {
 
   protected remove(question: Question): void {
     const putBack = this.feed.remove(question.id);
+    // The button that had the focus is gone. Without this, keyboard users would start over.
+    this.heading().nativeElement.focus({ preventScroll: true });
 
     this.api.unlike(question.id).subscribe({
       next: () =>
         this.toaster.show('Removed from favorites.', {
           label: 'Undo',
-          run: () => this.api.like(question.id).subscribe(putBack),
+          run: () => this.undo(question, putBack),
         }),
       error: () => {
         putBack();
         this.toaster.show('This question was not removed. Try again.');
       },
+    });
+  }
+
+  private undo(question: Question, putBack: () => void): void {
+    this.api.like(question.id).subscribe({
+      next: putBack,
+      error: () => this.toaster.show('This question was not put back. Like it again to keep it.'),
     });
   }
 }

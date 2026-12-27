@@ -49,11 +49,11 @@ RSpec.describe "Questions" do
       it "returns one page at a time" do
         list(per_page: 3)
         expect(json["questions"].size).to eq(3)
-        expect(json["meta"]).to eq("page" => 1, "next_page" => 2)
+        expect(json["meta"]).to eq("next_page" => 2)
 
         list(per_page: 3, page: 2)
         expect(json["questions"].pluck("title")).to eq([ "Casablanca" ])
-        expect(json["meta"]).to eq("page" => 2, "next_page" => nil)
+        expect(json["meta"]).to eq("next_page" => nil)
       end
     end
 
@@ -76,6 +76,13 @@ RSpec.describe "Questions" do
       list
 
       expect(json["questions"].select { |question| question["liked"] }.pluck("id")).to eq([ liked.id.to_s ])
+    end
+
+    it "keeps positions out of the logs" do
+      get "/api/v1/questions", params: Places::HASSAN_TOWER.as_json
+
+      expect(request.filtered_path).not_to include("34.0241")
+      expect(request.filtered_parameters.to_s).not_to include("34.0241")
     end
 
     it "never exposes the email of an author" do

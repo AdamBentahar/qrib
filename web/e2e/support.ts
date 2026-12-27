@@ -45,6 +45,21 @@ export async function ask(page: Page, title: string): Promise<void> {
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
 }
 
+/** Posts many questions at once, without going through the form. */
+export async function askMany(
+  page: Page,
+  count: number,
+  at: (index: number) => Point,
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (let index = 1; index <= count; index++) {
+    const question = { title: `Question ${index}`, content: 'Any idea?', location: at(index) };
+    const response = await page.request.post('/api/v1/questions', { data: { question } });
+    ids.push(((await response.json()) as { question: { id: string } }).question.id);
+  }
+  return ids;
+}
+
 export async function expectAccessible(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

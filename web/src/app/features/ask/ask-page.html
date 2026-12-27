@@ -9,7 +9,6 @@
           class="form-control"
           dir="auto"
           placeholder="Where can I print two pages?"
-          aria-describedby="title-help"
           [formField]="form.title"
         />
       </app-field>
@@ -25,7 +24,6 @@
           class="form-control"
           dir="auto"
           rows="6"
-          aria-describedby="content-help"
           [formField]="form.content"
         ></textarea>
       </app-field>
@@ -37,13 +35,7 @@
         [field]="form.placeName"
         [optional]="true"
       >
-        <input
-          id="place-name"
-          class="form-control"
-          dir="auto"
-          aria-describedby="place-name-help"
-          [formField]="form.placeName"
-        />
+        <input id="place-name" class="form-control" dir="auto" [formField]="form.placeName" />
       </app-field>
     </div>
 

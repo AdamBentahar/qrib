@@ -2,24 +2,44 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { GeoPoint } from '../location/geo-point';
-import { Answer, LikeState, Question, QuestionDraft, QuestionPage } from './models';
+import { Answer, LikeState, PageCursor, Question, QuestionDraft, QuestionPage } from './models';
+
+interface ListBody<Meta> {
+  questions: Question[];
+  meta: Meta;
+}
 
 @Injectable({ providedIn: 'root' })
 export class QuestionsApi {
   private readonly http = inject(HttpClient);
 
   /** Questions sorted by distance. Without a radius, all of them. */
-  nearby(position: GeoPoint, radiusKm: number | null, page: number): Observable<QuestionPage> {
-    let params = withPosition(position).set('page', page);
+  nearby(
+    position: GeoPoint,
+    radiusKm: number | null,
+    page: PageCursor | null,
+  ): Observable<QuestionPage> {
+    let params = withPosition(position);
     if (radiusKm !== null) {
       params = params.set('radius_km', radiusKm);
     }
-    return this.http.get<QuestionPage>('/api/v1/questions', { params });
+    if (page !== null) {
+      params = params.set('page', page);
+    }
+    return this.http
+      .get<ListBody<{ nextPage: number | null }>>('/api/v1/questions', { params })
+      .pipe(map(({ questions, meta }) => ({ questions, next: meta.nextPage })));
   }
 
-  favorites(position: GeoPoint | null, page: number): Observable<QuestionPage> {
-    const params = withPosition(position).set('page', page);
-    return this.http.get<QuestionPage>('/api/v1/favorites', { params });
+  /** The questions the user liked, most recently liked first. */
+  favorites(position: GeoPoint | null, before: PageCursor | null): Observable<QuestionPage> {
+    let params = withPosition(position);
+    if (before !== null) {
+      params = params.set('before', before);
+    }
+    return this.http
+      .get<ListBody<{ nextBefore: string | null }>>('/api/v1/favorites', { params })
+      .pipe(map(({ questions, meta }) => ({ questions, next: meta.nextBefore })));
   }
 
   find(id: string, position: GeoPoint | null): Observable<Question> {

@@ -44,8 +44,8 @@
               <article class="answer">
                 <p class="user-text mb-2" dir="auto">{{ answer.content }}</p>
                 <p class="mb-0 text-body-secondary">
-                  <strong class="text-body">{{ answer.author.name }}</strong>,
-                  {{ answer.distanceM | distance }} away, {{ answer.createdAt | timeAgo }}
+                  <strong class="text-body">{{ answer.author.name }}</strong>, within
+                  {{ answer.distanceM | distance }}, {{ answer.createdAt | timeAgo }}
                 </p>
               </article>
             } @empty {
@@ -62,7 +62,7 @@
 
           <div class="mt-4">
             @if (item.answering.allowed) {
-              <app-answer-form [questionId]="item.id" (answered)="addAnswer($event)" />
+              <app-answer-form [questionId]="item.id" (answered)="addAnswer(item, $event)" />
             } @else {
               <div class="refusal">
                 <p class="mb-0">{{ item.answering.message }}</p>

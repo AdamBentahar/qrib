@@ -9,10 +9,9 @@
       (focusin)="activeId.set(question.id)"
       (likeToggled)="likeToggled.emit(question)"
     />
-  } @empty {
-    @if (source.status() === 'ready') {
-      <div class="empty"><ng-content /></div>
-    }
+  }
+  @if (source.isEmpty()) {
+    <div class="empty"><ng-content /></div>
   }
 
   @if (source.status() === 'loading') {
@@ -33,11 +32,11 @@
 @if (source.error(); as error) {
   <div class="alert alert-danger mt-3" role="alert">
     <p>{{ error.message }}</p>
-    <button type="button" class="btn btn-danger" (click)="source.reload()">Try again</button>
+    <button type="button" class="btn btn-danger" (click)="source.retry()">Try again</button>
   </div>
 }
 
-@if (source.following() !== null && source.status() === 'ready') {
+@if (source.hasMore() && source.status() === 'ready') {
   <div class="d-grid mt-3">
     <button type="button" class="btn btn-outline-primary" (click)="source.loadMore()">
       Show more questions

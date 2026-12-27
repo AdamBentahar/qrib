@@ -6,7 +6,13 @@ import { Toast, Toaster } from './toaster';
   template: `
     <div class="toast-container position-fixed start-50 translate-middle-x p-3" role="status">
       @if (toaster.toast(); as toast) {
-        <div class="toast show text-bg-dark border-0 w-100">
+        <div
+          class="toast show text-bg-dark border-0 w-100"
+          (mouseenter)="toaster.hold()"
+          (mouseleave)="toaster.release()"
+          (focusin)="toaster.hold()"
+          (focusout)="toaster.release()"
+        >
           <div class="d-flex align-items-center gap-3 py-2 px-3">
             <span class="me-auto">{{ toast.message }}</span>
             @if (toast.action; as action) {
