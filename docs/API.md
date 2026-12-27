@@ -70,12 +70,17 @@ Each is limited to 10 requests every 3 minutes per IP address.
       "created_at": "2026-12-27T19:35:12Z"
     }
   ],
-  "meta": { "page": 1, "next_page": null }
+  "meta": { "next_page": 2 }
 }
 ```
 
+`next_page` is `null` on the last page.
+
 `GET /favorites` and `GET /questions/:id` return the same objects. There, `latitude` and `longitude` are
 optional: without them `distance_m` is `null` and `answering.reason` is `location_required`.
+
+Favorites are paged with a cursor, so that removing one while reading does not make the next page skip
+another: send `meta.next_before` back as `before`.
 
 `POST /questions` takes:
 
@@ -95,7 +100,7 @@ optional: without them `distance_m` is `null` and `answering.reason` is `locatio
 ## Answers
 
 `POST /questions/:id/answers` takes the answer and where its author is. The position is only used to
-measure the distance:
+measure the distance. `distance_m` tells within how many metres they were, in steps of 500:
 
 ```json
 {
@@ -120,7 +125,7 @@ measure the distance:
 
 ## Errors
 
-Every error has the same shape. `code` is stable and meant for programs, `message` can be shown to people,
+These errors all have the same shape. `code` is stable and meant for programs, `message` can be shown to people,
 and `details` holds the messages for each invalid attribute.
 
 ```json

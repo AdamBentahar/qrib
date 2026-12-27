@@ -93,12 +93,13 @@ target. `compact` leaves the content out, for the card on the phone's map.
 `<app-like-button [liked] [count] (toggled)>`
 
 It answers the click at once and is corrected if the server disagrees. It is a toggle for assistive technology
-(`aria-pressed`), and colour is never the only sign: the heart fills up and the word changes.
+(`aria-pressed`), and colour is never the only sign: the heart fills up.
 
 ### Field
 
 `<app-field label controlId [field] [hint] [optional]>` wraps a control with its label, hint and error.
 
+- It links the control to its hint and error for assistive technology (`aria-describedby`, `aria-invalid`).
 - A field shows its error once it has been left, or when the form is submitted.
 - An error says what to do: "Use at least 8 characters.", not "Invalid password".
 - What is optional is marked. What is required is not.

@@ -32,9 +32,10 @@ the places that deal with one question at a time.
 
 ### Positions stay private
 
-Knowing where someone is, is sensitive. The position of a reader is used to answer their request and is
-not saved with their account. An answer stores how far its author was, **rounded up to 100 m**, never
-where. The location of a question is public: its author picks it on a map.
+Knowing where someone is, is sensitive. The position of a reader is used to answer their request. It is
+not saved with their account, and it is filtered out of the logs. The browser forgets it when they sign
+out, and measures it again after an hour. An answer only stores that its author was **within 500 m, 1 km,
+1.5 km...**, never where: finer steps would let a few answers together give a position away. The location of a question is public: its author picks it on a map.
 
 ### A session cookie, not a token in the browser's storage
 
@@ -71,8 +72,11 @@ enough of them that a gem would add more to learn than it would remove.
   web app. The rule keeps honest people relevant. It is not a security barrier.
 - **Counters are not transactional.** If the server stops between saving a like and updating its counter,
   the number is off by one. Transactions would fix it, but need MongoDB to run as a replica set.
+- **Behind another proxy**, nginx has to be told which one to trust (`set_real_ip_from`). Until then it
+  takes that proxy for the client, and the rate limits are shared by everyone.
 - **Rate limits are counted in memory**, which suits one server process. Several would need a shared store
   such as Redis.
-- **Pages are numbered.** Deep pages get slower, and a question posted meanwhile can shift them. The web
-  app hides the duplicates this causes.
+- **Nearby questions have numbered pages**, because MongoDB cannot resume `$geoNear` from a cursor. Deep
+  pages get slower, and a question posted meanwhile can shift them. The web app hides the duplicates this
+  causes. Favorites use a cursor.
 - **Out of scope**: editing and deleting, email confirmation, password reset, moderation, notifications.
