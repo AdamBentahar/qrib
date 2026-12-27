@@ -24,7 +24,11 @@ export default defineConfig({
     {
       command: `bin/rails db:mongoid:purge db:mongoid:create_indexes && bin/rails server -p ${API_PORT} -P tmp/pids/e2e.pid`,
       cwd: '../api',
-      env: { RAILS_ENV: 'test', MONGODB_TEST_URI: 'mongodb://localhost:27017/qrib_e2e' },
+      env: {
+        RAILS_ENV: 'test',
+        MONGODB_TEST_URI: 'mongodb://localhost:27017/qrib_e2e',
+        CACHE_STORE: 'null_store',
+      },
       url: `http://localhost:${API_PORT}/up`,
     },
     {

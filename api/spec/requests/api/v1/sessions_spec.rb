@@ -22,6 +22,16 @@ RSpec.describe "Session" do
       expect(response).to have_http_status(:unauthorized)
     end
 
+    it "slows down someone who keeps guessing" do
+      statuses = Array.new(11) do
+        post "/api/v1/session", params: { user: { email: user.email, password: "wrong horse" } }, as: :json
+        response.status
+      end
+
+      expect(statuses).to eq([ 401 ] * 10 + [ 429 ])
+      expect(json["error"]["code"]).to eq("too_many_requests")
+    end
+
     it "does not let a query operator stand in for a value" do
       post "/api/v1/session", params: { user: { email: { "$ne" => "" }, password: user.password } }, as: :json
 

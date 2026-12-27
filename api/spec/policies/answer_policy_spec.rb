@@ -24,9 +24,15 @@ RSpec.describe AnswerPolicy do
     expect(refusal(user: question.author)).to eq(:own_question)
   end
 
-  it "has a message for every refusal" do
-    policy = described_class.new(user: neighbour, question: question, position: nil)
+  it "explains every refusal in words" do
+    refusals = {
+      { user: question.author, position: Places::HASSAN_TOWER } => /your question/,
+      { user: neighbour, position: nil } => /share your location/i,
+      { user: neighbour, position: Places::CASA_PORT_STATION } => /close to this place/
+    }
 
-    expect(policy.message).to eq("Share your location to answer this question.")
+    refusals.each do |attributes, words|
+      expect(described_class.new(question: question, **attributes).message).to match(words)
+    end
   end
 end

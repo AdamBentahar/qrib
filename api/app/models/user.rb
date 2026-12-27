@@ -4,6 +4,8 @@ class User
   include ActiveModel::SecurePassword
 
   PASSWORD_MIN_LENGTH = 8
+  EMAIL_MAX_LENGTH = 254
+  NULL_BYTE = "\0"
 
   field :email, type: String
   field :name, type: String
@@ -17,13 +19,17 @@ class User
 
   validates :email, presence: true,
                     uniqueness: true,
+                    length: { maximum: EMAIL_MAX_LENGTH },
                     format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_blank: true
   validates :name, length: { maximum: 40 }
 
   # Returns the user when the credentials match, nil otherwise. A digest is computed even when
-  # the email is unknown, so response time does not reveal which addresses have an account.
+  # the email is unknown, so that both cases take the same time.
   def self.authenticate(email:, password:)
+    password = password.to_s
+    return if password.empty? || password.include?(NULL_BYTE)
+
     user = where(email: normalize_email(email)).first
 
     if user
@@ -36,6 +42,13 @@ class User
 
   def self.normalize_email(email)
     email.to_s.strip.downcase
+  end
+
+  # bcrypt raises on a null byte. Without a digest, the user is simply not valid.
+  def password=(value)
+    super(value&.to_s)
+  rescue ArgumentError
+    self.password_digest = nil
   end
 
   def email=(value)

@@ -24,6 +24,17 @@ RSpec.describe User do
     end
   end
 
+  it "rejects what bcrypt cannot hash instead of failing" do
+    user = build(:user, password: "correct\0horse")
+
+    expect(user).not_to be_valid
+    expect(user.errors.attribute_names).to include(:password)
+  end
+
+  it "rejects an endless email" do
+    expect(build(:user, email: "#{"a" * 250}@example.com")).not_to be_valid
+  end
+
   describe ".authenticate" do
     let!(:user) { create(:user, email: "amine@example.com", password: "correct horse") }
 
@@ -33,6 +44,12 @@ RSpec.describe User do
 
     it "returns nil for a wrong password" do
       expect(described_class.authenticate(email: user.email, password: "wrong horse")).to be_nil
+    end
+
+    it "returns nil for a password that nobody can have" do
+      [ "", nil, 12_345_678, "correct\0horse" ].each do |password|
+        expect(described_class.authenticate(email: user.email, password: password)).to be_nil
+      end
     end
 
     it "returns nil for an unknown email" do
