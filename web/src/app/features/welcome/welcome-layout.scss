@@ -1,0 +1,111 @@
+.welcome {
+  display: grid;
+  gap: 2rem;
+  padding-block: 1.75rem 3rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+  line-height: 1.05;
+}
+
+.panel {
+  align-self: start;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--qrib-line);
+  border-radius: var(--bs-border-radius);
+  background: var(--qrib-white);
+}
+
+.signpost {
+  position: relative;
+  display: none;
+  gap: 0.875rem;
+  width: 100%;
+  max-width: 36rem;
+  margin: 2.5rem 0 0;
+  padding: 1.5rem 0 5rem;
+  list-style: none;
+
+  // The post that holds the signs.
+  &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 0.375rem);
+    width: 0.75rem;
+    border-radius: 0.375rem 0.375rem 0 0;
+    background: var(--qrib-slate);
+    content: '';
+  }
+}
+
+.sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 88%;
+  margin-left: auto;
+  padding: 0.9375rem 1.125rem 0.8125rem;
+  border-radius: var(--qrib-radius-plate);
+  background: var(--qrib-enamel);
+  box-shadow:
+    inset 0 0 0 0.1875rem var(--qrib-enamel),
+    inset 0 0 0 0.3125rem var(--qrib-white);
+  color: var(--qrib-white);
+  flex-direction: row-reverse;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+
+  &--left {
+    margin-right: auto;
+    margin-left: 0;
+    flex-direction: row;
+  }
+}
+
+.sign-arrow {
+  font-size: 1.5rem;
+  rotate: 90deg;
+
+  .sign--left & {
+    rotate: -90deg;
+  }
+}
+
+.sign-question {
+  flex: 1;
+}
+
+.sign-distance {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+  .welcome {
+    min-height: calc(100dvh - var(--qrib-header-height));
+    padding-block: 3.5rem 0;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 26rem);
+    gap: 5rem;
+  }
+
+  .pitch {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // The post is planted at the bottom of the page, however tall the window is.
+  .signpost {
+    display: grid;
+    flex: 1;
+    align-content: start;
+  }
+
+  .panel {
+    padding: 2rem;
+    margin-bottom: 3rem;
+  }
+}

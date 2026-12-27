@@ -1,0 +1,19 @@
+<div class="container-xl welcome">
+  <div class="pitch">
+    <h1>New in town? Ask the people who are right there.</h1>
+    <p class="fs-5 mb-0">Post a question about a place. Only people close to it can answer.</p>
+    <ul class="signpost" aria-label="Examples of questions">
+      @for (sign of signs; track sign.question) {
+        <li class="sign" [class.sign--left]="sign.side === 'left'">
+          <app-icon class="sign-arrow" name="arrow" />
+          <span class="sign-question" dir="auto">{{ sign.question }}</span>
+          <span class="sign-distance">{{ sign.distance }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="panel">
+    <ng-content />
+  </div>
+</div>
