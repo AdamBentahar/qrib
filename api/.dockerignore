@@ -1,0 +1,5 @@
+.bundle
+log/*
+tmp/*
+spec
+Dockerfile

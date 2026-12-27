@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# Geospatial queries need their index, so it has to exist before the first request.
+bin/rails db:mongoid:create_indexes
+
+if [ "$SEED_DEMO_DATA" = "true" ]; then
+  bin/rails db:seed
+fi
+
+exec "$@"

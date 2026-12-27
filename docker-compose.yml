@@ -1,0 +1,42 @@
+# The whole app, ready to try: docker compose up --build, then http://localhost:8080
+name: qrib
+
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./api
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/qrib
+      # Good enough on your own machine. Set a real one in .env before deploying anywhere.
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-for-local-use-only-change-me-before-deploying}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      ANSWER_RADIUS_KM: ${ANSWER_RADIUS_KM:-10}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/up')).is_a?(Net::HTTPOK)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: ./web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  mongo-data:
