@@ -7,6 +7,6 @@ dialog {
   color: inherit;
 
   &::backdrop {
-    background: rgb(15 50 119 / 55%);
+    background: color-mix(in srgb, var(--qrib-enamel-deep) 55%, transparent);
   }
 }

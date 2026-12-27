@@ -10,7 +10,7 @@ import { LocateButton } from '../../shared/location/locate-button';
       <h1>Where are you right now?</h1>
       <p class="fs-5">
         Qrib sorts questions by how far they are from you, and lets you answer the ones close by.
-        Your exact position is never shown to anyone.
+        Other people never see your position.
       </p>
       <div class="d-flex flex-wrap gap-2">
         <app-locate-button (problem)="problem.set($event)" />

@@ -3,7 +3,6 @@
 
 $primary: $enamel;
 $secondary: $slate;
-$success: $palm;
 $danger: $brick;
 $light: $limewash;
 $dark: $ink;
@@ -35,7 +34,7 @@ $input-btn-focus-width: 0.1875rem;
 $form-label-font-weight: 700;
 $form-label-margin-bottom: 0.375rem;
 $input-bg: $white;
-$input-border-color: #8595ae;
+$input-border-color: $field-line;
 $input-padding-y: 0.5625rem;
 $form-feedback-font-size: 0.9375rem;
 

@@ -6,6 +6,7 @@ import { QuestionDraft } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { DEFAULT_CITY } from '../../core/location/cities';
 import { ViewerLocation } from '../../core/location/viewer-location';
+import { AppSettings } from '../../core/settings/app-settings';
 import { Toaster } from '../../core/toast/toaster';
 import { Field } from '../../shared/field/field';
 import { FormError } from '../../shared/field/form-error';
@@ -40,6 +41,10 @@ export class AskPage {
     },
     { submission: submitWith(() => this.post()) },
   );
+
+  protected readonly locationHint =
+    'Move the map to put the pin on the place you are asking about. Everyone can see it, and ' +
+    `people within ${inject(AppSettings).value().answerRadiusKm} km of it can answer.`;
 
   private async post(): Promise<void> {
     const question = await firstValueFrom(this.api.create(this.draft()));

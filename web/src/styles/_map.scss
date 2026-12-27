@@ -50,7 +50,7 @@
 
   &--viewer {
     background: var(--qrib-bougainvillea);
-    box-shadow: 0 0 0 0.5rem rgb(184 29 91 / 18%);
+    box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--qrib-bougainvillea) 18%, transparent);
     cursor: default;
   }
 }

@@ -27,7 +27,7 @@ import { LocateButton } from './locate-button';
       />
     </div>
     <p class="form-text mb-0" role="status">
-      {{ problem() || 'Move the map to put the pin on the right spot.' }}
+      {{ problem() || hint() }}
     </p>
   `,
   styleUrl: './location-picker.scss',
@@ -35,6 +35,7 @@ import { LocateButton } from './locate-button';
 export class LocationPicker implements FormValueControl<GeoPoint> {
   readonly value = model.required<GeoPoint>();
   readonly label = input('Map to choose a location');
+  readonly hint = input('Move the map to put the pin on the right spot.');
 
   protected readonly problem = signal('');
 
