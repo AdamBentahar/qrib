@@ -10,6 +10,8 @@ test('someone new in town asks a question and a neighbour answers it', async ({ 
 
   await sara.reload();
   await sara.getByRole('link', { name: 'Where can I print two pages?' }).click();
+  await sara.getByRole('button', { name: 'Write an answer' }).click();
+  await expect(sara.getByLabel('Your answer')).toBeFocused();
   await sara.getByLabel('Your answer').fill('Behind the station.\nOpen until 8 pm.');
   await sara.getByRole('button', { name: 'Post answer' }).click();
   await expect(sara.getByRole('heading', { name: '1 answer' })).toBeVisible();
@@ -17,7 +19,7 @@ test('someone new in town asks a question and a neighbour answers it', async ({ 
 
   await amine.reload();
   await expect(amine.getByText('Behind the station.')).toBeVisible();
-  await expect(amine.getByText('Sara, within 1.5 km')).toBeVisible();
+  await expect(amine.locator('.answer')).toContainText('Sara within 1.5 km');
 });
 
 test('questions are sorted by distance, and can be limited to a radius', async ({ browser }) => {
@@ -33,6 +35,8 @@ test('questions are sorted by distance, and can be limited to a radius', async (
   const reader = await newPerson(browser, 'Reader', area.kmNorth(0));
   const titles = reader.locator('app-question-list h2');
   await expect(titles).toHaveText(['Next door', 'Three kilometres', 'Fifteen kilometres']);
+  await expect(reader.getByText('You can answer within 10 km.')).toBeVisible();
+  await expect(reader.locator('.limit + app-question-item')).toContainText('Fifteen kilometres');
   await expect(reader.locator('app-question-list app-distance-plate').first()).toContainText(
     '300 m',
   );
@@ -48,6 +52,7 @@ test('someone too far away can read a question but not answer it', async ({ brow
 
   await visitor.getByRole('link', { name: 'Is the pool open?' }).click();
 
+  await expect(visitor.getByRole('heading', { name: 'You are 20 km away' })).toBeVisible();
   await expect(visitor.getByText('Only people close to this place can answer.')).toBeVisible();
   await expect(visitor.getByLabel('Your answer')).toBeHidden();
 });
@@ -109,6 +114,7 @@ test('going back to the list finds it as it was', async ({ browser }) => {
   const question = page.getByRole('link', { name: 'Question 24' });
 
   await question.click();
+  await expect(page.getByRole('heading', { name: 'Question 24', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Like' }).click();
   await expect(page.getByRole('button', { name: 'Like 1 so far' })).toBeVisible();
   await page.goBack();
@@ -116,4 +122,34 @@ test('going back to the list finds it as it was', async ({ browser }) => {
   await expect(question).toBeInViewport();
   await expect(page.getByRole('radio', { name: '5 km', exact: true })).toBeChecked();
   await expect(page.locator('app-question-item', { has: question })).toContainText('Like 1');
+});
+
+test('no page scrolls sideways', async ({ browser }) => {
+  const area = newArea();
+  await ask(await newPerson(browser, 'Amine', area.kmNorth(900)), 'W'.repeat(120));
+  const page = await newPerson(browser, 'Visitor', area.kmNorth(0));
+  const overflow = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+
+  await page.getByText('Everywhere').click();
+  await expect(page.getByRole('link', { name: 'WWW' })).toBeVisible();
+  await expect(page.getByRole('article').filter({ hasText: 'WWW' })).toContainText(
+    'Too far to answer',
+  );
+  expect(await overflow()).toBe(0);
+
+  await page.getByRole('link', { name: 'WWW' }).click();
+  await expect(page.getByRole('heading', { name: 'You are 900 km away' })).toBeVisible();
+  expect(await overflow()).toBe(0);
+
+  for (const [link, heading] of [
+    ['Ask', 'What do you need to know?'],
+    ['Favorites', 'Favorites'],
+  ]) {
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+    expect(await overflow()).toBe(0);
+  }
 });

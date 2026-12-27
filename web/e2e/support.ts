@@ -32,7 +32,7 @@ export async function newPerson(browser: Browser, name: string, at: Point): Prom
   await page.getByLabel('First name').fill(name);
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByRole('button', { name: 'Use my location' }).click();
-  await expect(page.getByRole('heading', { name: 'Questions near' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Near your current location' })).toBeVisible();
   return page;
 }
 

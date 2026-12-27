@@ -35,7 +35,7 @@ test('a location can be chosen without sharing the position of the device', asyn
   await page.getByRole('button', { name: 'Change location' }).click();
   await page.getByRole('button', { name: 'Rabat' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Questions near Rabat' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Near Rabat' })).toBeVisible();
 });
 
 test('signing out leaves no location behind for the next person', async ({ browser }) => {
@@ -45,4 +45,15 @@ test('signing out leaves no location behind for the next person', async ({ brows
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('latitude');
+});
+
+test('a new user reaches the questions of a city in one step', async ({ page }) => {
+  await page.goto('/sign-up');
+  await page.getByLabel('Email').fill(`${crypto.randomUUID()}@example.com`);
+  await page.getByLabel('Password').fill('correct horse');
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  await page.getByRole('button', { name: 'Tangier' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Near Tangier' })).toBeVisible();
 });
