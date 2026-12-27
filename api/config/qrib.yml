@@ -1,0 +1,6 @@
+# Domain settings, exposed as Rails.configuration.x.qrib
+shared:
+  # "Only people close to his location can answer": how close, in kilometres.
+  answer_radius_km: <%= ENV.fetch("ANSWER_RADIUS_KM", 10).to_f %>
+  # Browser key for the Google Maps JavaScript API. The web app falls back to OpenStreetMap without it.
+  google_maps_api_key: <%= ENV.fetch("GOOGLE_MAPS_API_KEY", "").to_json %>
