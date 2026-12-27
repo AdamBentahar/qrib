@@ -1,0 +1,22 @@
+# Local configuration and secrets
+.env
+!.env.example
+
+# Dependencies and build output
+node_modules/
+/web/dist/
+/web/.angular/
+/web/test-results/
+/web/playwright-report/
+
+# Rails
+/api/.bundle/
+/api/log/*
+/api/tmp/*
+!/api/log/.keep
+!/api/tmp/.keep
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
