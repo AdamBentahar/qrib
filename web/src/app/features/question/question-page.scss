@@ -1,0 +1,41 @@
+.heading {
+  display: flex;
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.answer {
+  padding-block: 1rem;
+  border-top: 1px solid var(--qrib-line);
+
+  &:last-of-type {
+    border-bottom: 1px solid var(--qrib-line);
+  }
+}
+
+.refusal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--bs-border-radius);
+  background: var(--qrib-enamel-tint);
+}
+
+.map {
+  overflow: hidden;
+  height: 18rem;
+  border: 1px solid var(--qrib-line);
+  border-radius: var(--bs-border-radius);
+}
+
+@media (min-width: 992px) {
+  .map {
+    position: sticky;
+    top: calc(var(--qrib-header-height) + 1.5rem);
+    height: min(32rem, calc(100dvh - var(--qrib-header-height) - 3rem));
+  }
+}

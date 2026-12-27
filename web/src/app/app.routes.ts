@@ -17,6 +17,12 @@ export const routes: Routes = [
         title: 'Ask a question | Qrib',
         loadComponent: () => import('./features/ask/ask-page').then((m) => m.AskPage),
       },
+      {
+        path: 'questions/:id',
+        title: 'Question | Qrib',
+        loadComponent: () =>
+          import('./features/question/question-page').then((m) => m.QuestionPage),
+      },
     ],
   },
   {
