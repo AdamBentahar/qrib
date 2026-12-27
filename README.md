@@ -1,5 +1,120 @@
 # Qrib
 
-Ask a question about a place and get answers from people who are actually nearby.
+**Ask a question about a place, and get answers from the people who are actually nearby.**
 
-Built for the DabaDoc web coding challenge with Ruby on Rails, MongoDB, Angular and Bootstrap.
+_Qrib_ (قريب) is Moroccan Arabic for "near". Amine has just arrived in a new city: he posts a
+question where he stands, people around him see it at the top of their list, and only they can answer.
+
+Built for the DabaDoc web coding challenge with **Ruby on Rails**, **MongoDB**, **Angular** and
+**Bootstrap**.
+
+![Questions sorted by distance, next to a map](docs/screenshots/desktop-nearby.webp)
+
+The blue plate in front of each question is a Moroccan street plate. It tells how far the question
+is, and its arrow points the way.
+
+## Run it
+
+You need [Docker](https://docs.docker.com/get-docker/), and nothing else:
+
+```sh
+docker compose up --build
+```
+
+Then open **http://localhost:8080**. The database is filled with demo content around Casablanca and
+Rabat. Sign in with `amine@example.com` and the password `password123`, or create an account.
+
+> Not in Morocco? Press **Choose a place** and pick a city, or drag the map anywhere.
+
+To see how answers are limited to people close by, open a question as `sara@example.com` from
+Casablanca, then change your location to Rabat.
+
+### Google Maps
+
+The map works without any setup, on OpenStreetMap. To use Google Maps, copy `.env.example` to `.env`,
+set `GOOGLE_MAPS_API_KEY` and run `docker compose up` again. If Google refuses the key, the app
+goes back to OpenStreetMap by itself.
+
+The other settings, such as how close "nearby" is, are explained in [`.env.example`](.env.example).
+
+## Features
+
+| #   | As a user, I can...                                    | Where                                        |
+| --- | ------------------------------------------------------ | -------------------------------------------- |
+| 1   | sign up with my email and password                     | **Create one**, on the first page            |
+| 2   | sign in with my email and password                     | the first page                               |
+| 3   | post a question with a title, a content and a location | **Ask**                                      |
+| 4   | post an answer to a question                           | on the question, when I am close to it       |
+| 5   | see the questions sorted by distance                   | **Nearby**                                   |
+| 6   | like a question, which adds it to my favorites         | the heart                                    |
+| 7   | see the list of questions I liked _(optional)_         | **Favorites**                                |
+| 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                      |
+| 9   | see the questions on a map _(optional)_                | next to the list, or **Show map** on a phone |
+
+![The same app on a phone](docs/screenshots/phone.webp)
+
+## Develop
+
+You need Ruby 3.4, Node 22 and a MongoDB. If you do not have MongoDB, Docker can lend you one:
+
+```sh
+docker run --detach --name qrib-dev-mongo --publish 27017:27017 mongo:8
+```
+
+Start the API on port 3000, then the web app on port 4200, in two terminals:
+
+```sh
+cd api
+bin/setup --skip-server   # installs the gems and creates the indexes
+bin/rails db:seed         # optional: demo content
+bin/rails server
+```
+
+```sh
+cd web
+npm install
+npm start                 # http://localhost:4200
+```
+
+### Tests
+
+| Command                       | In    | Checks                                                                     |
+| ----------------------------- | ----- | -------------------------------------------------------------------------- |
+| `bundle exec rspec`           | `api` | models, rules and every endpoint, against a real MongoDB                   |
+| `bin/rubocop`, `bin/brakeman` | `api` | style and security                                                         |
+| `npm test`                    | `web` | the logic of the web app                                                   |
+| `npm run lint`                | `web` | style and template accessibility                                           |
+| `npm run e2e`                 | `web` | the main journeys in a real browser, on desktop and phone, and WCAG 2.1 AA |
+
+`npm run e2e` starts the API and the web app by itself, on a database of its own. The first time, run
+`npx playwright install chromium`.
+
+All of them run on every push, see [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+## Find your way around
+
+```
+api/app
+├── controllers   HTTP only: read the parameters, call the domain, render JSON
+├── models        documents, validations and indexes
+├── policies      AnswerPolicy: who may answer a question, and why not
+├── queries       NearbyQuestions and FavoriteQuestions: which questions, in which order
+├── serializers   what each person is allowed to see
+└── values        GeoPoint (coordinates, GeoJSON, distances) and Page
+
+web/src
+├── styles        design tokens, and the Bootstrap theme made from them
+└── app
+    ├── core      one of each: API client, session, location, settings, header, toasts
+    ├── shared    building blocks: distance plate, question list, map, form fields
+    └── features  one folder per page, loaded on demand
+```
+
+A request for nearby questions goes through `NearbyPage` → `QuestionFeed` → `QuestionsApi` →
+`QuestionsController` → `NearbyQuestions` → a MongoDB `$geoNear` on a `2dsphere` index.
+
+More detail:
+
+- [Decisions](docs/DECISIONS.md): what the brief leaves open, how it was settled, and known limits
+- [API](docs/API.md): every endpoint, with examples
+- [Design system](docs/DESIGN_SYSTEM.md): tokens, components, and when to use them

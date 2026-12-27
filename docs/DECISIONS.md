@@ -1,0 +1,78 @@
+# Decisions
+
+The brief says "do not assume anything". Where it leaves something open, this page says what was
+chosen and why, so that each choice is easy to question and to change.
+
+## Open questions
+
+These are product choices. They are worth confirming, and each one lives in a single place.
+
+| The brief says                                        | What the app does                                                                                                                        | To change it                   |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| "only people close to his location can answer"        | Close means **10 km** from the question, about the size of a city. Others can read, not answer.                                          | `ANSWER_RADIUS_KM` in `.env`   |
+| "get answers from **other** users"                    | People cannot answer their own question.                                                                                                 | `AnswerPolicy`                 |
+| "sign up using my email & password"                   | Only those two are required. A first name is optional. Without one, people appear as "Neighbour 4f2a". Emails are never shown to others. | `User#public_name`             |
+| "display the list of questions sorted by distance"    | Any distance can be listed. The page starts at 25 km and offers 1 km, 5 km and Everywhere.                                               | `RADII` in `nearby-page.ts`    |
+| "like a question, so it can be added to my favorites" | Liking **is** adding to favorites. There is one action and one list, not two.                                                            | `Like`                         |
+| "As a **User**, I can..."                             | Every feature needs an account, reading included.                                                                                        | `allow_unauthenticated_access` |
+
+## Technical choices
+
+### The rule about who can answer lives on the server
+
+`AnswerPolicy` decides, and the API returns its verdict with each question
+(`answering: { allowed, reason, message }`). The web app shows that verdict instead of computing its
+own, so the two can never disagree.
+
+### Distances come from MongoDB
+
+Locations are GeoJSON points under a `2dsphere` index. `$geoNear` sorts and limits in one step, using
+that index. `GeoPoint#distance_to` computes the same distance in Ruby, with the same Earth radius, for
+the places that deal with one question at a time.
+
+### Positions stay private
+
+Knowing where someone is, is sensitive. The position of a reader is used to answer their request and is
+not saved with their account. An answer stores how far its author was, **rounded up to 100 m**, never
+where. The location of a question is public: its author picks it on a map.
+
+### A session cookie, not a token in the browser's storage
+
+The session is a document in MongoDB, and its id travels in a signed, `HttpOnly`, `SameSite=Strict`
+cookie. This follows the authentication generator of Rails 8. Compared with a JWT in `localStorage`:
+
+- a script injected in the page cannot steal it,
+- signing out really ends the session, on the server,
+- MongoDB deletes expired sessions by itself, with a TTL index.
+
+It needs the API and the web app to share an origin. nginx takes care of that in production, and the
+Angular proxy in development.
+
+### Likes that can be repeated
+
+`PUT` and `DELETE /questions/:id/like` can be sent twice without harm, which matters on a phone with a
+poor connection. A unique index guarantees one like per person, and the counter only moves when a like
+really appears or disappears.
+
+### Two maps behind one interface
+
+The brief asks for Google Maps, which needs a key and a billing account. So that the project runs on any
+machine, `MapView` describes what the app expects from a map, and two providers implement it: Google
+Maps and OpenStreetMap. Only the one in use is downloaded.
+
+### Plain Ruby objects over more gems
+
+Serializers, queries and the policy are small classes without a library behind them. There are few
+enough of them that a gem would add more to learn than it would remove.
+
+## Known limits
+
+- **The position is declared by the browser.** Someone determined can pretend to be elsewhere, as in any
+  web app. The rule keeps honest people relevant. It is not a security barrier.
+- **Counters are not transactional.** If the server stops between saving a like and updating its counter,
+  the number is off by one. Transactions would fix it, but need MongoDB to run as a replica set.
+- **Rate limits are counted in memory**, which suits one server process. Several would need a shared store
+  such as Redis.
+- **Pages are numbered.** Deep pages get slower, and a question posted meanwhile can shift them. The web
+  app hides the duplicates this causes.
+- **Out of scope**: editing and deleting, email confirmation, password reset, moderation, notifications.
