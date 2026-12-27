@@ -23,6 +23,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/question/question-page').then((m) => m.QuestionPage),
       },
+      {
+        path: 'favorites',
+        title: 'Favorites | Qrib',
+        loadComponent: () =>
+          import('./features/favorites/favorites-page').then((m) => m.FavoritesPage),
+      },
     ],
   },
   {
