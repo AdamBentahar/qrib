@@ -5,6 +5,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       resource :registration, only: :create
       resource :session, only: %i[show create destroy]
+      resource :settings, only: :show
 
       resources :questions, only: %i[index show create] do
         resources :answers, only: %i[index create]
