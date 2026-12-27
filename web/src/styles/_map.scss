@@ -1,0 +1,70 @@
+// Markers are created by the map providers, outside of any component, so they are styled globally.
+.map-marker {
+  position: relative;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 0.1875rem solid var(--qrib-white);
+  border-radius: 50%;
+  background: var(--qrib-enamel);
+  box-shadow: 0 0 0 1px var(--qrib-enamel-deep);
+  cursor: pointer;
+
+  // A larger target than the dot itself, for thumbs.
+  &::before {
+    position: absolute;
+    inset: -0.75rem;
+    border-radius: 50%;
+    content: '';
+  }
+
+  &__label {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    display: none;
+    overflow: hidden;
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.4375rem 0.6875rem 0.3125rem;
+    border-radius: var(--qrib-radius-plate);
+    background: var(--qrib-enamel);
+    box-shadow:
+      inset 0 0 0 0.125rem var(--qrib-enamel),
+      inset 0 0 0 0.1875rem var(--qrib-white);
+    color: var(--qrib-white);
+    font: 700 0.875rem/1.3 var(--bs-body-font-family);
+    text-overflow: ellipsis;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  &.is-active {
+    background: var(--qrib-enamel-deep);
+    box-shadow: 0 0 0 0.25rem var(--qrib-enamel-deep);
+  }
+
+  &.is-active &__label,
+  &:hover &__label {
+    display: block;
+  }
+
+  &--viewer {
+    background: var(--qrib-bougainvillea);
+    box-shadow: 0 0 0 0.5rem rgb(184 29 91 / 18%);
+    cursor: default;
+  }
+}
+
+.leaflet-container {
+  background: var(--qrib-enamel-tint);
+  font: inherit;
+
+  .leaflet-control-attribution {
+    font-size: 0.75rem;
+  }
+
+  // Calms the map down, so that our markers are what stands out.
+  .leaflet-tile-pane {
+    filter: saturate(0.55) contrast(0.95) brightness(1.04);
+  }
+}

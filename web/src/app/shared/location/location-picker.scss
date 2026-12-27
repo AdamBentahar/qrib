@@ -1,0 +1,25 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+  height: clamp(16rem, 45vh, 26rem);
+  border: 1px solid var(--qrib-line);
+  border-radius: var(--bs-border-radius);
+}
+
+// The tip of the pin sits on the centre of the map.
+.pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--qrib-bougainvillea);
+  filter: drop-shadow(0 0 0.125rem var(--qrib-white));
+  font-size: 2.5rem;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.locate {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 0.75rem;
+}
