@@ -3,6 +3,7 @@ module Pagination
 
   PER_PAGE = 20
   MAX_PER_PAGE = 100
+  MAX_PAGE = 10_000
 
   private
 
@@ -11,11 +12,15 @@ module Pagination
   end
 
   def page_number
-    params[:page].to_i.clamp(1, 10_000)
+    integer_param(:page, default: 1).clamp(1, MAX_PAGE)
   end
 
   def per_page
-    (params[:per_page].presence || PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+    integer_param(:per_page, default: PER_PAGE).clamp(1, MAX_PER_PAGE)
+  end
+
+  def integer_param(name, default:)
+    Integer(params[name], exception: false) || default
   end
 
   def page_meta(page)

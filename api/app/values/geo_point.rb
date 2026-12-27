@@ -7,7 +7,7 @@ class GeoPoint
 
   class << self
     # Returns nil when the values are not coordinates, which leaves validation to the caller.
-    def build(latitude:, longitude:)
+    def build(latitude: nil, longitude: nil)
       latitude = Float(latitude, exception: false)
       longitude = Float(longitude, exception: false)
       return unless latitude&.between?(-90, 90) && longitude&.between?(-180, 180)

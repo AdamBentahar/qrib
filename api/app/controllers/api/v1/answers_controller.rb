@@ -32,8 +32,7 @@ module Api
       end
 
       def position
-        location = answer_params[:location] || {}
-        @position ||= GeoPoint.build(latitude: location[:latitude], longitude: location[:longitude])
+        @position ||= GeoPoint.build(**answer_params[:location].to_h.symbolize_keys)
       end
 
       def render_refusal(policy)

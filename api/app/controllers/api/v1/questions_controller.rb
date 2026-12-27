@@ -22,7 +22,7 @@ module Api
       def create
         question = Question.create!(
           **question_params.slice(:title, :content, :place_name),
-          location: GeoPoint.build(**question_params.fetch(:location, {}).to_h.symbolize_keys),
+          location: GeoPoint.build(**coordinates),
           author: current_user
         )
 
@@ -35,10 +35,14 @@ module Api
         params.expect(question: [ :title, :content, :place_name, location: [ :latitude, :longitude ] ])
       end
 
+      def coordinates
+        question_params[:location].to_h.symbolize_keys
+      end
+
       # No radius means no limit: every question, still sorted by distance.
       def radius_km
-        radius = params[:radius_km].to_f
-        radius if radius.positive?
+        radius = Float(params[:radius_km], exception: false)
+        radius if radius&.positive?
       end
 
       def serialize(question)

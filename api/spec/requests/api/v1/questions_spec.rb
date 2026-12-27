@@ -57,6 +57,17 @@ RSpec.describe "Questions" do
       end
     end
 
+    it "falls back to the defaults when a parameter makes no sense" do
+      question = create(:question)
+
+      [ { page: "abc" }, { page: [ 1 ] }, { page: -3 }, { per_page: { a: 1 } }, { radius_km: [ 5 ] } ].each do |params|
+        list(**params)
+
+        expect(response).to have_http_status(:ok)
+        expect(json["questions"].pluck("id")).to eq([ question.id.to_s ])
+      end
+    end
+
     it "tells which questions the user likes" do
       liked = create(:question)
       create(:question)
@@ -145,6 +156,15 @@ RSpec.describe "Questions" do
            params: { question: attributes.merge(likes_count: 99, author_id: create(:user).id.to_s) }, as: :json
 
       expect(json["question"]).to include("likes_count" => 0, "author" => include("id" => user.id.to_s))
+    end
+
+    [ nil, "here", {}, { latitude: 34 }, { latitude: "north", longitude: 0 } ].each do |location|
+      it "rejects #{location.inspect} as a location" do
+        post "/api/v1/questions", params: { question: attributes.merge(location: location) }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(json["error"]["details"].keys).to eq([ "location" ])
+      end
     end
 
     it "explains what is missing" do
