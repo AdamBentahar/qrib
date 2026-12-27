@@ -1,0 +1,3 @@
+# Scripts run in Linux containers, whatever the machine that cloned them.
+* text=auto eol=lf
+*.webp binary
