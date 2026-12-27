@@ -1,4 +1,6 @@
 // Markers are created by the map providers, outside of any component, so they are styled globally.
+@use 'plate' as *;
+
 .map-marker {
   position: relative;
   width: 1.375rem;
@@ -17,42 +19,94 @@
     content: '';
   }
 
-  &__label {
+  &__tag {
+    @include plate(0.125rem, 0.0625rem);
+
     position: absolute;
-    bottom: calc(100% + 0.5rem);
+    bottom: calc(100% + 0.375rem);
     left: 50%;
-    display: none;
-    overflow: hidden;
-    width: max-content;
-    max-width: 14rem;
-    padding: 0.4375rem 0.6875rem 0.3125rem;
-    border-radius: var(--qrib-radius-plate);
-    background: var(--qrib-enamel);
-    box-shadow:
-      inset 0 0 0 0.125rem var(--qrib-enamel),
-      inset 0 0 0 0.1875rem var(--qrib-white);
-    color: var(--qrib-white);
-    font: 700 0.875rem/1.3 var(--bs-body-font-family);
-    text-overflow: ellipsis;
+    padding: 0.375rem 0.625rem 0.25rem;
+    font: 800 0.9375rem/1.2 var(--bs-body-font-family);
     transform: translateX(-50%);
     white-space: nowrap;
   }
 
+  &__label {
+    display: none;
+  }
+
+  &--waiting {
+    background: var(--qrib-sun);
+    box-shadow: 0 0 0 1px var(--qrib-ink);
+  }
+
+  &--waiting &__tag {
+    background: var(--qrib-sun);
+    box-shadow:
+      inset 0 0 0 0.125rem var(--qrib-sun),
+      inset 0 0 0 0.1875rem var(--qrib-ink);
+    color: var(--qrib-ink);
+  }
+
   &.is-active {
-    background: var(--qrib-enamel-deep);
-    box-shadow: 0 0 0 0.25rem var(--qrib-enamel-deep);
+    box-shadow: 0 0 0 0.25rem var(--qrib-ink);
+  }
+
+  &.is-active &__tag,
+  &:hover &__tag {
+    display: flex;
+    max-width: 17rem;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem 0.5rem;
   }
 
   &.is-active &__label,
   &:hover &__label {
     display: block;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
   }
 
   &--viewer {
     background: var(--qrib-bougainvillea);
-    box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--qrib-bougainvillea) 18%, transparent);
+    box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--qrib-bougainvillea) 22%, transparent);
     cursor: default;
   }
+
+  &--viewer &__tag {
+    background: var(--qrib-bougainvillea);
+    box-shadow: none;
+    // Below the dot: the questions keep their tags above theirs.
+    top: calc(100% + 0.625rem);
+    bottom: auto;
+  }
+}
+
+// How far people can answer. Green, as on the scale of a question, and named where it is crossed.
+.map-reach {
+  fill: none;
+  stroke: var(--qrib-palm);
+  stroke-width: 4;
+}
+
+.map-marker--limit {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: default;
+
+  .map-marker__tag {
+    bottom: 50%;
+    background: var(--qrib-palm);
+    box-shadow: none;
+    transform: translate(-50%, 50%);
+  }
+}
+
+// Seen from afar, tags would pile up on each other. Dots do not.
+.is-far .map-marker:not(.is-active, :hover) .map-marker__tag {
+  display: none;
 }
 
 .leaflet-container {
@@ -63,8 +117,15 @@
     font-size: 0.75rem;
   }
 
+  .leaflet-bar a {
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--qrib-ink);
+    line-height: 2.75rem;
+  }
+
   // Calms the map down, so that our markers are what stands out.
   .leaflet-tile-pane {
-    filter: saturate(0.55) contrast(0.95) brightness(1.04);
+    filter: grayscale(0.7) contrast(0.88) brightness(1.08);
   }
 }

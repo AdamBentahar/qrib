@@ -1,4 +1,6 @@
 body {
+  // What people type can hold a word longer than the screen.
+  overflow-wrap: anywhere;
   min-height: 100dvh;
   // Overpass sits high on the line; kerning and tabular figures suit distances.
   font-feature-settings: 'kern', 'tnum';
@@ -16,9 +18,8 @@ h3 {
   outline-offset: 0.125rem;
 }
 
-// What people wrote: keep their line breaks, never let a long word overflow.
+// What people wrote, with their line breaks.
 .user-text {
-  overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
@@ -32,7 +33,40 @@ h3 {
   }
 }
 
+// What asks for attention first: one per screen, on blue or white.
+.btn-sun {
+  --bs-btn-color: var(--qrib-ink);
+  --bs-btn-bg: var(--qrib-sun);
+  --bs-btn-border-color: var(--qrib-sun);
+  --bs-btn-hover-color: var(--qrib-ink);
+  --bs-btn-hover-bg: var(--qrib-white);
+  --bs-btn-hover-border-color: var(--qrib-white);
+  --bs-btn-active-color: var(--qrib-ink);
+  --bs-btn-active-bg: var(--qrib-white);
+  --bs-btn-active-border-color: var(--qrib-white);
+}
+
+// A link that stands alone gets a finger-sized target, a link in a sentence does not need one.
+.link-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--qrib-touch-target);
+  font-weight: 700;
+}
+
+// The plate of a question travels from the list to its page, and back.
+::view-transition-group(question-plate) {
+  animation-duration: 0.35s;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

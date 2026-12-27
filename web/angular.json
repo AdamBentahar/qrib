@@ -44,7 +44,8 @@
                   "color-functions",
                   "if-function"
                 ]
-              }
+              },
+              "includePaths": ["src/styles"]
             },
             "allowedCommonJsDependencies": ["leaflet"]
           },

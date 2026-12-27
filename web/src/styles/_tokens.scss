@@ -2,42 +2,55 @@
 // CSS variables below, so a colour or a radius is only ever written here.
 // See docs/DESIGN_SYSTEM.md for when to use which.
 
-// Colour: Moroccan street plates, white on blue enamel, against a limewashed wall.
+// Colour: a street in Morocco. White on blue enamel plates, a white wall in the sun, a green door,
+// yellow and green tiles, bougainvillea.
 $enamel: #17479e;
 $enamel-deep: #0f3277;
-$enamel-tint: #dfe9f8;
-$limewash: #f2f6fb;
+$enamel-tint: #e4edfa;
+$wall: #f3f6fb;
 $white: #ffffff;
-$ink: #14213a;
-$slate: #51607a;
-$line: #cfdae9;
-$field-line: #8595ae;
-$bougainvillea: #b81d5b;
-$brick: #b3261e;
+$ink: #101c33;
+$slate: #3d4a63;
+$line: #d3dce9;
+$field-line: #7586a1;
+$sun: #ffc629;
+$sun-tint: #fff1c2;
+$palm: #14684a;
+$palm-tint: #e0f2e8;
+$bougainvillea: #9c1250;
+$bougainvillea-tint: #fbe6ef;
+$brick: #a81f18;
 
 // Shape
-$radius-plate: 0.375rem;
-$radius-control: 0.375rem;
+$radius-plate: 0.5rem;
+$radius-control: 0.5rem;
+$touch-target: 2.75rem;
 
 // Type
 $font-family: 'Overpass Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
 
 // Layout
-$header-height: 4rem;
-$tab-bar-height: 3.75rem;
-$reading-width: 40rem;
+$header-height: 4.25rem;
+$tab-bar-height: 4.25rem;
+$reading-width: 42rem;
 
 :root {
   --qrib-enamel: #{$enamel};
   --qrib-enamel-deep: #{$enamel-deep};
   --qrib-enamel-tint: #{$enamel-tint};
-  --qrib-limewash: #{$limewash};
+  --qrib-wall: #{$wall};
   --qrib-white: #{$white};
   --qrib-ink: #{$ink};
   --qrib-slate: #{$slate};
   --qrib-line: #{$line};
+  --qrib-sun: #{$sun};
+  --qrib-sun-tint: #{$sun-tint};
+  --qrib-palm: #{$palm};
+  --qrib-palm-tint: #{$palm-tint};
   --qrib-bougainvillea: #{$bougainvillea};
+  --qrib-bougainvillea-tint: #{$bougainvillea-tint};
   --qrib-radius-plate: #{$radius-plate};
+  --qrib-touch-target: #{$touch-target};
   --qrib-header-height: #{$header-height};
   --qrib-tab-bar-height: #{$tab-bar-height};
   --qrib-reading-width: #{$reading-width};

@@ -1,0 +1,9 @@
+// The material everything important is written on: blue enamel, with a white line just inside its edge.
+@mixin plate($edge: 0.1875rem, $line: 0.125rem) {
+  border-radius: var(--qrib-radius-plate);
+  background: var(--qrib-enamel);
+  box-shadow:
+    inset 0 0 0 $edge var(--qrib-enamel),
+    inset 0 0 0 calc(#{$edge} + #{$line}) var(--qrib-white);
+  color: var(--qrib-white);
+}
