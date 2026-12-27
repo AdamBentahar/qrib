@@ -2,8 +2,6 @@
 module ErrorRendering
   extend ActiveSupport::Concern
 
-  MONGODB_DUPLICATE_KEY = 11_000
-
   included do
     rescue_from Mongoid::Errors::Validations, with: :render_invalid_document
     rescue_from Mongoid::Errors::DocumentNotFound, with: :render_not_found
@@ -30,7 +28,7 @@ module ErrorRendering
   # Two simultaneous requests can both pass a uniqueness validation. The unique index stops the
   # second one, and trying again gives the usual validation error.
   def render_operation_failure(exception)
-    raise exception unless exception.code == MONGODB_DUPLICATE_KEY
+    raise exception unless exception.code == MongoErrorCodes::DUPLICATE_KEY
 
     render_error status: :conflict, code: "conflict", message: "This was just saved. Try again."
   end

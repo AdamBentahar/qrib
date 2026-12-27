@@ -8,9 +8,11 @@ class Question
   # How people call the place ("Hassan Tower"), since coordinates mean little to a reader.
   field :place_name, type: String
   field :answers_count, type: Integer, default: 0
+  field :likes_count, type: Integer, default: 0
 
   belongs_to :author, class_name: "User"
   has_many :answers, dependent: :delete_all
+  has_many :likes, dependent: :delete_all
 
   index({ location: "2dsphere" })
   index({ author_id: 1 })

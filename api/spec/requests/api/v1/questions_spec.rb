@@ -57,6 +57,16 @@ RSpec.describe "Questions" do
       end
     end
 
+    it "tells which questions the user likes" do
+      liked = create(:question)
+      create(:question)
+      Like.add(user: user, question: liked)
+
+      list
+
+      expect(json["questions"].select { |question| question["liked"] }.pluck("id")).to eq([ liked.id.to_s ])
+    end
+
     it "never exposes the email of an author" do
       create(:question, author: create(:user, name: nil, email: "private@example.com"))
 
@@ -132,9 +142,9 @@ RSpec.describe "Questions" do
 
     it "ignores attributes that are not the user's to set" do
       post "/api/v1/questions",
-           params: { question: attributes.merge(answers_count: 99, author_id: create(:user).id.to_s) }, as: :json
+           params: { question: attributes.merge(likes_count: 99, author_id: create(:user).id.to_s) }, as: :json
 
-      expect(json["question"]).to include("answers_count" => 0, "author" => include("id" => user.id.to_s))
+      expect(json["question"]).to include("likes_count" => 0, "author" => include("id" => user.id.to_s))
     end
 
     it "explains what is missing" do

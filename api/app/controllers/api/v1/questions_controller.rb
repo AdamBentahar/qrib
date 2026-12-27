@@ -10,7 +10,7 @@ module Api
         page = paginate(NearbyQuestions.new(position: viewer_position, radius_km: radius_km))
 
         render json: {
-          questions: page.records.map { |question| serialize(question) },
+          questions: QuestionSerializer.collection(page.records, viewer: current_user, position: viewer_position),
           meta: page_meta(page)
         }
       end
@@ -42,7 +42,7 @@ module Api
       end
 
       def serialize(question)
-        QuestionSerializer.new(question, viewer: current_user, position: viewer_position)
+        QuestionSerializer.single(question, viewer: current_user, position: viewer_position)
       end
     end
   end

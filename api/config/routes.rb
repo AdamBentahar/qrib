@@ -8,7 +8,11 @@ Rails.application.routes.draw do
 
       resources :questions, only: %i[index show create] do
         resources :answers, only: %i[index create]
+        # PUT likes and DELETE unlikes: both can be repeated without side effects.
+        resource :like, only: %i[update destroy]
       end
+
+      resources :favorites, only: :index
     end
   end
 end
