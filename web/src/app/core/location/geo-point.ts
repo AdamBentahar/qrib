@@ -37,6 +37,19 @@ export function compassPoint(bearing: number): CompassPoint {
   return COMPASS_POINTS[Math.round(bearing / 45) % COMPASS_POINTS.length];
 }
 
+/** The point this many metres away in a direction. Close enough for drawing, up to a few hundred km. */
+export function pointAt(from: GeoPoint, bearing: number, metres: number): GeoPoint {
+  const metresPerDegree = 111_320;
+  const latitude = from.latitude + (Math.cos(toRadians(bearing)) * metres) / metresPerDegree;
+  const shrink = Math.cos(toRadians(from.latitude));
+
+  return {
+    latitude,
+    longitude:
+      from.longitude + (Math.sin(toRadians(bearing)) * metres) / (metresPerDegree * shrink),
+  };
+}
+
 export function isSamePoint(a: GeoPoint, b: GeoPoint): boolean {
   return a.latitude === b.latitude && a.longitude === b.longitude;
 }

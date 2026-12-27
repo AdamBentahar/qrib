@@ -14,9 +14,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { DEFAULT_CITY } from '../../core/location/cities';
-import { GeoPoint, isSamePoint } from '../../core/location/geo-point';
+import { GeoPoint, isSamePoint, pointAt } from '../../core/location/geo-point';
 import { MapLoader } from './map-loader';
-import { MapMarker, MapView } from './map-provider';
+import { MapMarker, MapView, Reach } from './map-provider';
 
 /**
  * A map that shows markers. It frames them all whenever they change, or follows `center` when
@@ -56,6 +56,8 @@ export class MapComponent {
   readonly markers = input<readonly MapMarker[]>([]);
   readonly activeId = input<string | null>(null);
   readonly center = input<GeoPoint | null>(null);
+  /** Draws how far people can answer. */
+  readonly reach = input<Reach | null>(null);
 
   readonly centerMoved = output<GeoPoint>();
   readonly markerSelected = output<string>();
@@ -65,6 +67,21 @@ export class MapComponent {
     () => this.markers().map(({ latitude, longitude }) => ({ latitude, longitude })),
     { equal: (a, b) => a.length === b.length && a.every((point, i) => isSamePoint(point, b[i])) },
   );
+
+  /** Names the edge of the reach at its four ends, so that it explains itself wherever it shows. */
+  private readonly limits = computed<MapMarker[]>(() => {
+    const reach = this.reach();
+    if (!reach) {
+      return [];
+    }
+    return [0, 90, 180, 270].map((bearing) => ({
+      id: `limit-${bearing}`,
+      label: '',
+      tag: `${reach.km} km: answers stop here`,
+      kind: 'limit',
+      ...pointAt(reach.center, bearing, reach.km * 1_000),
+    }));
+  });
 
   constructor() {
     this.trackVisibility();
@@ -81,7 +98,8 @@ export class MapComponent {
       });
       void untracked(() => this.open(() => cancelled));
     });
-    effect(() => this.view()?.showMarkers(this.markers()));
+    effect(() => this.view()?.showMarkers([...this.markers(), ...this.limits()]));
+    effect(() => this.view()?.showReach(this.reach()));
     effect(() => {
       this.markers();
       this.view()?.activate(this.activeId());

@@ -1,0 +1,33 @@
+<app-street-scene class="scene">
+  <div class="prompt">
+    <div>
+      <h1>Where are you right now?</h1>
+      <p class="fs-5 mb-4">
+        Questions are sorted by how far they are from you, and you can answer the ones close by.
+        Other people never see your position.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <app-locate-button (problem)="problem.set($event)" />
+        <button type="button" class="btn btn-outline-primary" (click)="mapRequested.emit()">
+          Pick a spot on the map
+        </button>
+      </div>
+      @if (problem()) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ problem() }}</div>
+      }
+    </div>
+
+    <div class="cities">
+      <h2 id="cities-title">Or start from a city</h2>
+      <ul class="signpost" aria-labelledby="cities-title">
+        @for (city of cities; track city.name; let odd = $odd) {
+          <li [class.left]="odd">
+            <button type="button" class="sign" (click)="choose(city)">
+              {{ city.name }}
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</app-street-scene>

@@ -1,97 +1,145 @@
-<div class="container-xl py-3 py-lg-4">
-  <a class="d-inline-flex align-items-center gap-2 mb-3 py-1" routerLink="/">
-    <app-icon name="back" />
-    Nearby questions
-  </a>
-
-  @if (error(); as error) {
+@if (error(); as error) {
+  <div class="container-xl py-4">
     <div class="alert alert-danger" role="alert">
       <h1 class="h3">This question cannot be shown</h1>
-      <p class="mb-0">{{ error.message }}</p>
+      <p>{{ error.message }}</p>
+      <a class="btn btn-danger" routerLink="/">See nearby questions</a>
     </div>
-  } @else if (question.hasValue()) {
-    @let item = question.value();
-    <div class="row g-4 gx-lg-5">
-      <div class="col-lg-7">
-        <article class="mb-5">
-          <div class="heading">
-            <app-distance-plate [distanceM]="item.distanceM" [location]="item.location" />
-            <div class="flex-grow-1">
-              <h1 class="mb-2" dir="auto">{{ item.title }}</h1>
-              <p class="mb-0 text-body-secondary">
-                @if (item.placeName) {
-                  <strong class="text-body me-3" dir="auto">{{ item.placeName }}</strong>
-                }
-                {{ item.author.name }}, {{ item.createdAt | timeAgo }}
-              </p>
-            </div>
-          </div>
-          <p class="user-text fs-5" dir="auto">{{ item.content }}</p>
+  </div>
+} @else if (question.hasValue()) {
+  @let item = question.value();
+  @let walk = item.distanceM | onFoot;
+  <div class="top">
+    <div class="container-xl">
+      <a class="link-target" routerLink="/">
+        <app-icon name="back" />
+        Nearby questions
+      </a>
+      <div class="heading">
+        <app-distance-plate
+          class="large"
+          [class.out-of-reach]="item.answering.reason === 'too_far'"
+          [distanceM]="item.distanceM"
+          [location]="item.location"
+          style="view-transition-name: question-plate"
+        />
+        <div class="flex-grow-1">
+          <h1 dir="auto">{{ item.title }}</h1>
+          <p class="place">
+            @if (item.placeName) {
+              <strong dir="auto">{{ item.placeName }}</strong>&ngsp;
+            }
+            @if (walk) {
+              <span>{{ walk }}</span>
+            }
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-xl columns">
+    <div class="conversation">
+      <article>
+        <p class="user-text content" dir="auto">{{ item.content }}</p>
+        <div class="byline">
+          <app-avatar [name]="item.author.name" />
+          <span class="flex-grow-1">
+            <strong>{{ item.author.name }}</strong>
+            <span class="d-block text-body-secondary">asked {{ item.createdAt | timeAgo }}</span>
+          </span>
           <app-like-button
             [liked]="item.liked"
             [count]="item.likesCount"
             (toggled)="toggleLike(item)"
           />
-        </article>
+        </div>
+      </article>
 
-        <section aria-labelledby="answers-title">
-          <h2 id="answers-title" class="mb-3">
-            {{ item.answersCount === 1 ? '1 answer' : item.answersCount + ' answers' }}
-          </h2>
-
-          @if (answers.hasValue()) {
-            @for (answer of answers.value(); track answer.id) {
-              <article class="answer">
-                <p class="user-text mb-2" dir="auto">{{ answer.content }}</p>
-                <p class="mb-0 text-body-secondary">
-                  <strong class="text-body">{{ answer.author.name }}</strong>, within
-                  {{ answer.distanceM | distance }}, {{ answer.createdAt | timeAgo }}
-                </p>
-              </article>
-            } @empty {
-              <p>Nobody has answered yet.</p>
-            }
-          } @else if (answers.error()) {
-            <div class="alert alert-danger" role="alert">
-              <p>The answers could not be loaded.</p>
-              <button type="button" class="btn btn-danger" (click)="answers.reload()">
-                Try again
-              </button>
-            </div>
-          }
-
-          <div class="mt-4">
-            @if (item.answering.allowed) {
-              <app-answer-form [questionId]="item.id" (answered)="addAnswer(item, $event)" />
-            } @else {
-              <div class="refusal">
+      <section class="permission" [class.open]="item.answering.allowed" aria-label="Who can answer">
+        @if (item.answering.allowed) {
+          <div class="verdict">
+            <h2>You are close enough to answer</h2>
+            <button type="button" class="btn btn-success" (click)="writeAnswer()">
+              Write an answer
+            </button>
+          </div>
+        } @else {
+          <div class="verdict">
+            @if (item.answering.reason === 'too_far' && item.distanceM !== null) {
+              <div>
+                <h2>You are {{ item.distanceM | distance }} away</h2>
                 <p class="mb-0">{{ item.answering.message }}</p>
-                @if (item.answering.reason !== 'own_question') {
-                  <button type="button" class="btn btn-outline-primary" (click)="dialog.open()">
-                    {{ item.distanceM === null ? 'Set my location' : 'Change my location' }}
-                  </button>
-                }
               </div>
+            } @else {
+              <h2>{{ item.answering.message }}</h2>
+            }
+            @if (item.answering.reason !== 'own_question') {
+              <button type="button" class="btn btn-outline-primary" (click)="dialog.open()">
+                {{ item.distanceM === null ? 'Set my location' : 'Change my location' }}
+              </button>
             }
           </div>
-        </section>
-      </div>
+        }
+        @if (item.answering.reason !== 'own_question' && item.distanceM !== null) {
+          <app-answer-range [distanceM]="item.distanceM" />
+        }
+      </section>
 
-      <div class="col-lg-5">
-        <app-map
-          class="map"
-          label="Location of the question"
-          [markers]="markers()"
-          [activeId]="item.id"
-        />
-      </div>
+      <section aria-labelledby="answers-title">
+        <h2 id="answers-title" class="mb-3">
+          {{ item.answersCount === 1 ? '1 answer' : item.answersCount + ' answers' }}
+        </h2>
+
+        @if (answers.hasValue()) {
+          @for (answer of answers.value(); track answer.id) {
+            <article class="answer">
+              <app-avatar [name]="answer.author.name" />
+              <div class="flex-grow-1">
+                <p class="mb-1">
+                  <strong>{{ answer.author.name }}</strong>&ngsp;<span class="near"
+                    >within {{ answer.distanceM | distance }}</span
+                  >&ngsp;
+                  <span class="text-body-secondary">{{ answer.createdAt | timeAgo }}</span>
+                </p>
+                <p class="user-text mb-0" dir="auto">{{ answer.content }}</p>
+              </div>
+            </article>
+          } @empty {
+            <p class="nobody">
+              {{
+                item.answering.allowed
+                  ? 'Nobody has answered yet. You could be the first.'
+                  : 'Nobody has answered yet.'
+              }}
+            </p>
+          }
+        } @else if (answers.error()) {
+          <div class="alert alert-danger" role="alert">
+            <p>The answers could not be loaded.</p>
+            <button type="button" class="btn btn-danger" (click)="answers.reload()">
+              Try again
+            </button>
+          </div>
+        }
+
+        @if (item.answering.allowed) {
+          <app-answer-form
+            class="d-block mt-4"
+            [questionId]="item.id"
+            (answered)="addAnswer(item, $event)"
+          />
+        }
+      </section>
     </div>
-  } @else {
-    <div class="d-flex justify-content-center py-5" role="status">
-      <span class="spinner-border text-primary" aria-hidden="true"></span>
-      <span class="visually-hidden">Loading the question</span>
-    </div>
-  }
-</div>
+
+    <app-map class="map" label="Location of the question" [markers]="markers()" [reach]="reach()" />
+  </div>
+} @else {
+  <div class="d-flex justify-content-center py-5" role="status">
+    <span class="spinner-border text-primary" aria-hidden="true"></span>
+    <span class="visually-hidden">Loading the question</span>
+  </div>
+}
 
 <app-location-dialog #dialog />

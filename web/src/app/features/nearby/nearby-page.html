@@ -1,14 +1,16 @@
 @if (place(); as place) {
   <div class="layout" [class.showing-map]="view() === 'map'">
     <section class="list-panel">
-      <h1 class="mb-1">Questions near {{ place.label }}</h1>
-      <p>
-        <button type="button" class="btn btn-link p-0" (click)="dialog.open()">
+      <div class="heading">
+        <h1>Near {{ place.label }}</h1>
+        <button type="button" class="btn btn-link link-target p-0" (click)="dialog.open()">
+          <app-icon name="pin" />
           Change location
         </button>
-      </p>
+      </div>
+      <p class="summary">{{ summary() }}</p>
 
-      <div class="btn-group mb-3" role="group" aria-label="How far to look">
+      <div class="btn-group radius" role="group" aria-label="How far to look">
         @for (option of radii; track option.label; let index = $index) {
           <input
             type="radio"
@@ -27,6 +29,7 @@
       <app-question-list
         class="list"
         [feed]="feed"
+        [reachKm]="reachKm"
         [(activeId)]="activeId"
         (likeToggled)="toggleLike($event)"
       >
@@ -48,8 +51,12 @@
         label="Map of the questions"
         [markers]="markers()"
         [activeId]="activeId()"
+        [reach]="reach()"
         (markerSelected)="selectFromMap($event)"
       />
+      @if (hasWaiting()) {
+        <p class="key"><span class="key-dot"></span> No answer yet</p>
+      }
       @if (activeQuestion(); as question) {
         <app-question-item
           class="map-card"
@@ -66,7 +73,7 @@
     </button>
   </div>
 } @else {
-  <app-location-prompt (chooseRequested)="dialog.open()" />
+  <app-location-prompt (mapRequested)="dialog.open()" />
 }
 
 <app-location-dialog #dialog />

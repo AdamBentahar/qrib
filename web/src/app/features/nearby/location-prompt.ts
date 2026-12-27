@@ -1,37 +1,25 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
+import { CITIES, City } from '../../core/location/cities';
+import { ViewerLocation } from '../../core/location/viewer-location';
 import { LocateButton } from '../../shared/location/locate-button';
+import { StreetScene } from '../../shared/street-scene/street-scene';
 
 /** Asks for a location before anything can be sorted by distance, and says why. */
 @Component({
   selector: 'app-location-prompt',
-  imports: [LocateButton],
-  template: `
-    <div class="container prompt">
-      <h1>Where are you right now?</h1>
-      <p class="fs-5">
-        Qrib sorts questions by how far they are from you, and lets you answer the ones close by.
-        Other people never see your position.
-      </p>
-      <div class="d-flex flex-wrap gap-2">
-        <app-locate-button (problem)="problem.set($event)" />
-        <button type="button" class="btn btn-outline-primary" (click)="chooseRequested.emit()">
-          Choose a place
-        </button>
-      </div>
-      @if (problem()) {
-        <div class="alert alert-danger mt-3" role="alert">{{ problem() }}</div>
-      }
-    </div>
-  `,
-  styles: `
-    .prompt {
-      max-width: var(--qrib-reading-width);
-      padding-block: clamp(2rem, 12vh, 7rem);
-    }
-  `,
+  imports: [LocateButton, StreetScene],
+  templateUrl: './location-prompt.html',
+  styleUrl: './location-prompt.scss',
 })
 export class LocationPrompt {
-  readonly chooseRequested = output();
+  private readonly viewer = inject(ViewerLocation);
 
+  readonly mapRequested = output();
+
+  protected readonly cities = CITIES;
   protected readonly problem = signal('');
+
+  protected choose({ name, latitude, longitude }: City): void {
+    this.viewer.choose({ latitude, longitude, label: name });
+  }
 }

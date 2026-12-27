@@ -4,6 +4,7 @@ import { MarkerSet } from './marker-set';
 const marker = (id: string, label = id): MapMarker => ({
   id,
   label,
+  tag: '350 m',
   kind: 'question',
   latitude: 34,
   longitude: -6,

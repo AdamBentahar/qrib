@@ -1,7 +1,7 @@
 import * as Leaflet from 'leaflet';
 import { GeoPoint } from '../../core/location/geo-point';
-import { FIT_PADDING_PX, MAX_FIT_ZOOM, OpenMap } from './map-provider';
-import { MarkerSet } from './marker-set';
+import { FIT_PADDING_PX, MAX_FIT_ZOOM, OpenMap, markAsFar } from './map-provider';
+import { MarkerSet, nameOf } from './marker-set';
 
 const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION =
@@ -24,6 +24,9 @@ export const openMap: OpenMap = ({ element, center, zoom, centerOnClick, onMove,
     const { lat, lng } = map.getCenter().wrap();
     onMove({ latitude: lat, longitude: lng });
   });
+  const onZoom = () => markAsFar(element, map.getZoom());
+  map.on('zoomend', onZoom);
+  onZoom();
   if (centerOnClick) {
     map.on('click', ({ latlng }) => map.panTo(latlng));
   }
@@ -41,12 +44,14 @@ export const openMap: OpenMap = ({ element, center, zoom, centerOnClick, onMove,
       if (isQuestion) {
         layer.on('click', () => onSelect(marker.id));
         // Leaflet makes it a button, but only names markers that are images.
-        layer.getElement()?.setAttribute('aria-label', marker.label);
+        layer.getElement()?.setAttribute('aria-label', nameOf(marker));
       }
       return layer;
     },
     (layer) => layer.remove(),
   );
+
+  let circle: Leaflet.Circle | undefined;
 
   const resizes = new ResizeObserver(() => map.invalidateSize());
   resizes.observe(element);
@@ -54,6 +59,17 @@ export const openMap: OpenMap = ({ element, center, zoom, centerOnClick, onMove,
   return Promise.resolve({
     showMarkers: (items) => markers.show(items),
     activate: (id) => markers.activate(id),
+    showReach: (reach) => {
+      circle?.remove();
+      circle =
+        reach === null
+          ? undefined
+          : Leaflet.circle(toLatLng(reach.center), {
+              radius: reach.km * 1_000,
+              className: 'map-reach',
+              interactive: false,
+            }).addTo(map);
+    },
     fit: (points) => {
       map.fitBounds(Leaflet.latLngBounds(points.map(toLatLng)), {
         padding: [FIT_PADDING_PX, FIT_PADDING_PX],

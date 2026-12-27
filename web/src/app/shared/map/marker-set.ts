@@ -41,19 +41,29 @@ export class MarkerSet<T> {
   }
 }
 
-function keyOf({ id, latitude, longitude, label }: MapMarker): string {
-  return [id, latitude, longitude, label].join('|');
+/** What assistive technology calls a marker: what it shows, all of it. */
+export function nameOf({ tag, label }: MapMarker): string {
+  return `${tag} ${label}`.trim();
 }
 
-function createElement({ id, kind, label }: MapMarker): HTMLElement {
+function keyOf({ id, latitude, longitude, label, tag, isWaiting }: MapMarker): string {
+  return [id, latitude, longitude, label, tag, isWaiting].join('|');
+}
+
+function createElement({ id, kind, label, tag, isWaiting }: MapMarker): HTMLElement {
   const text = document.createElement('span');
   text.className = 'map-marker__label';
   text.dir = 'auto';
   text.textContent = label;
 
+  const plate = document.createElement('span');
+  plate.className = 'map-marker__tag';
+  plate.append(tag, ' ', text);
+
   const element = document.createElement('div');
   element.className = `map-marker map-marker--${kind}`;
+  element.classList.toggle('map-marker--waiting', isWaiting ?? false);
   element.dataset['id'] = id;
-  element.append(text);
+  element.append(plate);
   return element;
 }

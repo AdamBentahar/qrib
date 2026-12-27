@@ -53,6 +53,10 @@ export class AnswerForm {
     { submission: submitWith(() => this.post()) },
   );
 
+  focus(): void {
+    this.form.content().focusBoundControl();
+  }
+
   private async post(): Promise<void> {
     const { content } = this.draft();
     const answer = await firstValueFrom(

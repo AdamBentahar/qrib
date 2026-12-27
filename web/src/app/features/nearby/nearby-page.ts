@@ -4,10 +4,12 @@ import { Likes } from '../../core/api/likes';
 import { Question } from '../../core/api/models';
 import { Auth } from '../../core/auth/auth';
 import { ViewerLocation } from '../../core/location/viewer-location';
+import { AppSettings } from '../../core/settings/app-settings';
 import { Icon } from '../../shared/icon/icon';
 import { LocationDialog } from '../../shared/location/location-dialog';
 import { MapComponent } from '../../shared/map/map';
-import { MapMarker } from '../../shared/map/map-provider';
+import { MapMarker, Reach } from '../../shared/map/map-provider';
+import { DistancePipe } from '../../shared/pipes/distance-pipe';
 import { QuestionItem } from '../../shared/question-item/question-item';
 import { QuestionList } from '../../shared/question-list/question-list';
 import { LocationPrompt } from './location-prompt';
@@ -33,6 +35,7 @@ export class NearbyPage {
   private readonly likes = inject(Likes);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly nearby = inject(NearbyQuestions);
+  private readonly distance = new DistancePipe();
   private readonly viewer = inject(ViewerLocation);
 
   protected readonly place = this.viewer.place;
@@ -40,22 +43,48 @@ export class NearbyPage {
   protected readonly radius = this.nearby.radius;
   protected readonly view = this.nearby.view;
   protected readonly feed = this.nearby.feed;
+  protected readonly reachKm = inject(AppSettings).value().answerRadiusKm;
+  protected readonly reach = computed<Reach | null>(() => {
+    const center = this.viewer.point();
+    return center && { center, km: this.reachKm };
+  });
+  protected readonly summary = computed(() => {
+    const { km } = this.radius();
+    const area = km === null ? 'in all' : `within ${km} km`;
+    const questions = this.feed.questions();
+    if (this.feed.status() !== 'ready' || questions.length === 0) {
+      return km === null ? 'All questions, closest first.' : `Questions ${area}, closest first.`;
+    }
+    const count = questions.length === 1 ? '1 question' : `${questions.length} questions`;
+    const found = this.feed.hasMore() ? `The closest ${count}` : count;
+
+    return `${found} ${area}. You can answer within ${this.reachKm} km.`;
+  });
   protected readonly activeId = signal<string | null>(null);
   protected readonly activeQuestion = computed(() =>
     this.feed.questions().find(({ id }) => id === this.activeId()),
   );
 
+  /** Whether the map needs to explain what yellow means. */
+  protected readonly hasWaiting = computed(() =>
+    this.feed.questions().some(({ answersCount }) => answersCount === 0),
+  );
+
   protected readonly markers = computed<MapMarker[]>(() => {
     const position = this.viewer.point();
-    const questions = this.feed.questions().map(({ id, title, location }) => ({
-      id,
-      label: title,
-      kind: 'question' as const,
-      ...location,
-    }));
+    const questions = this.feed
+      .questions()
+      .map(({ id, title, location, distanceM, answersCount }) => ({
+        id,
+        label: title,
+        tag: this.distance.transform(distanceM ?? 0),
+        kind: 'question' as const,
+        isWaiting: answersCount === 0,
+        ...location,
+      }));
 
     return position
-      ? [...questions, { id: 'viewer', label: 'You', kind: 'viewer', ...position }]
+      ? [...questions, { id: 'viewer', label: '', tag: 'You', kind: 'viewer', ...position }]
       : questions;
   });
 
