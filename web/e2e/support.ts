@@ -1,0 +1,57 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { Browser, Page, expect, test } from '@playwright/test';
+
+interface Point {
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Every test gets an area of its own, so that tests running at the same time do not see each
+ * other's questions.
+ */
+export function newArea() {
+  const center = { latitude: Math.random() * 100 - 50, longitude: Math.random() * 300 - 150 };
+
+  return {
+    /** A point this many kilometres north of the centre. */
+    kmNorth: (km: number): Point => ({ ...center, latitude: center.latitude + km / 111.32 }),
+  };
+}
+
+/** Opens a browser of their own for someone who has just signed up at the given place. */
+export async function newPerson(browser: Browser, name: string, at: Point): Promise<Page> {
+  const context = await browser.newContext({ geolocation: at, permissions: ['geolocation'] });
+  // The tests are about our markers, not about the tiles of a public server.
+  await context.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  const page = await context.newPage();
+
+  await page.goto('/sign-up');
+  await page.getByLabel('Email').fill(`${name}-${crypto.randomUUID()}@example.com`.toLowerCase());
+  await page.getByLabel('Password').fill('correct horse');
+  await page.getByLabel('First name').fill(name);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await expect(page.getByRole('heading', { name: 'Questions near' })).toBeVisible();
+  return page;
+}
+
+export async function ask(page: Page, title: string): Promise<void> {
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await page.getByLabel('Your question').fill(title);
+  await page.getByLabel('Details').fill('Any help is welcome.');
+  await page.getByLabel('Name of the place').fill('Main square');
+  await page.getByRole('button', { name: 'Post question' }).click();
+  await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+}
+
+export async function expectAccessible(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(
+    violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join('\n')}`),
+  ).toEqual([]);
+}
+
+export { expect, test };
