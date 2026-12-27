@@ -6,6 +6,7 @@
 
 .welcome {
   display: grid;
+  align-content: end;
   max-width: 82rem;
   height: 100%;
   padding: 5.5rem 0.75rem 0;
@@ -91,6 +92,7 @@ h1 {
 
 @media (min-width: 992px) {
   .welcome {
+    align-content: stretch;
     align-items: center;
     padding: 5rem 3rem 0;
     grid-template-columns: minmax(0, 1fr) 28rem;
