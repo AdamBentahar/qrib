@@ -11,7 +11,7 @@ Built for the DabaDoc web coding challenge with **Ruby on Rails**, **MongoDB**, 
 ![Questions sorted by distance, next to a map](docs/screenshots/desktop-nearby.webp)
 
 The blue plate in front of each question is a Moroccan street plate. It tells how far the question
-is, and its arrow points the way.
+is, and its arrow points the way. Yellow marks the questions that nobody has answered yet.
 
 ## Run it
 
@@ -24,7 +24,7 @@ docker compose up --build
 Then open **http://localhost:8080**. The database is filled with demo content around Casablanca and
 Rabat. Sign in with `amine@example.com` and the password `password123`, or create an account.
 
-> Not in Morocco? Press **Choose a place** and pick a city, or drag the map anywhere.
+> Not in Morocco? Pick a city on the signpost, or press **Pick a spot on the map**.
 
 To see how answers are limited to people close by, open a question as `sara@example.com` from
 Casablanca, then change your location to Rabat.
@@ -50,6 +50,10 @@ The other settings, such as how close "nearby" is, are explained in [`.env.examp
 | 7   | see the list of questions I liked _(optional)_         | **Favorites**                                |
 | 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                      |
 | 9   | see the questions on a map _(optional)_                | next to the list, or **Show map** on a phone |
+
+The rule of the brief, "only people close to his location can answer", is visible everywhere it matters: a
+green line in the list and a green circle on the map show where answers stop, and each question shows where you
+stand on that scale.
 
 ![The same app on a phone](docs/screenshots/phone.webp)
 

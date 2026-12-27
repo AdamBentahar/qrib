@@ -68,6 +68,8 @@ enough of them that a gem would add more to learn than it would remove.
 
 ## Known limits
 
+- **A city is a point.** Someone who picks a city instead of sharing their location stands at its centre, and
+  the distances and walking times start from there.
 - **The position is declared by the browser.** Someone determined can pretend to be elsewhere, as in any
   web app. The rule keeps honest people relevant. It is not a security barrier.
 - **Counters are not transactional.** If the server stops between saving a like and updating its counter,

@@ -3,15 +3,20 @@
 ## The idea
 
 In Moroccan cities, street names are written in white on blue enamel, in Arabic and in Latin letters. Qrib
-borrows those plates, because its job is the same: tell people where things are.
+borrows those plates, because its job is the same: tell people where things are. Around them is the street they
+hang in: a white wall in the sun, tiles, a green door, bougainvillea.
 
-Three principles follow:
+Four principles follow:
 
 1. **Distance comes first.** Every question is led by a plate with its distance and direction.
-2. **The plate is the only loud element.** Everything around it is flat, white and quiet: no shadows, no
-   gradients, no decoration.
-3. **Any language, any direction.** People write in Arabic, French, Darija or English, often in the same
+2. **The rule is always in sight.** Only people close by can answer, so every page shows who is close enough.
+3. **A colour means one thing.** Blue tells where, yellow waits for someone, green is where answers are possible,
+   pink is you.
+4. **Any language, any direction.** People write in Arabic, French, Darija or English, often in the same
    list. Whatever they typed is displayed with `dir="auto"`.
+
+The scenery (tiles, flowers, the door) only appears where people arrive: the welcome page and the choice of a
+location. Pages where they read and write stay plain.
 
 ## Tokens
 
@@ -21,40 +26,52 @@ written in a component.
 
 ### Colour
 
-| Token           | Value     | Use it for                                       | Not for                |
-| --------------- | --------- | ------------------------------------------------ | ---------------------- |
-| `enamel`        | `#17479e` | Plates, primary buttons, links, focus            | Large backgrounds      |
-| `enamel-deep`   | `#0f3277` | The active marker, a hovered link                | Text                   |
-| `enamel-tint`   | `#dfe9f8` | The active question, calm notices                | Buttons                |
-| `limewash`      | `#f2f6fb` | The page                                         | Cards and forms        |
-| `white`         | `#ffffff` | What is read or filled in, text on enamel        |                        |
-| `ink`           | `#14213a` | Text                                             |                        |
-| `slate`         | `#51607a` | Secondary text                                   | Text on enamel         |
-| `line`          | `#cfdae9` | Hairlines between things                         | Borders of form fields |
-| `field-line`    | `#8595ae` | Borders of form fields, dark enough to find them | Dividing content       |
-| `bougainvillea` | `#b81d5b` | What is personal: your likes, your position      | Errors                 |
-| `brick`         | `#b3261e` | Errors                                           | Decoration             |
+| Token                | Value     | Use it for                                               | Not for                |
+| -------------------- | --------- | -------------------------------------------------------- | ---------------------- |
+| `enamel`             | `#17479e` | Plates, the header, primary buttons, links               | Decoration             |
+| `enamel-deep`        | `#0f3277` | What is hovered or active on enamel                      | Text                   |
+| `enamel-tint`        | `#e4edfa` | The active question, the head of a question              | Buttons                |
+| `sun`                | `#ffc629` | "No answer yet", and **Ask**                             | Warnings               |
+| `sun-tint`           | `#fff1c2` | A quiet background for the same                          | Text                   |
+| `palm`               | `#14684a` | Where answers are possible: the limit, "Write an answer" | Success messages       |
+| `palm-tint`          | `#e0f2e8` | The background of "You are close enough to answer"       | Text                   |
+| `bougainvillea`      | `#9c1250` | What is personal: your likes, your position              | Errors                 |
+| `bougainvillea-tint` | `#fbe6ef` | A question you liked                                     | Text                   |
+| `brick`              | `#a81f18` | Errors                                                   | Decoration             |
+| `wall`               | `#f3f6fb` | Calm surfaces next to white                              | Cards in a list        |
+| `white`              | `#ffffff` | What is read or filled in, text on enamel                |                        |
+| `ink`                | `#101c33` | Text, also on `sun`                                      |                        |
+| `slate`              | `#3d4a63` | Secondary text, and plates that are too far to answer    | Text on enamel         |
+| `line`               | `#d3dce9` | Hairlines between things                                 | Borders of form fields |
+| `field-line`         | `#7586a1` | Borders of form fields, dark enough to find them         | Dividing content       |
 
-Text always reaches the 4.5:1 contrast of WCAG AA. The end-to-end tests check it on every page.
+Text aims for a contrast of 7:1 (WCAG AAA) and never goes below 4.5:1 (AA). The end-to-end tests check the latter
+on every page. Colour is never the only sign: yellow comes with "No answer yet", green with "10 km".
 
 ### Type
 
 One family, **Overpass**, whose letterforms come from American highway signs. **Noto Sans Arabic** takes over
 for Arabic, and browsers only download it when a page needs it. Both are served by the app itself.
 
-| Role             | Size            | Weight |
-| ---------------- | --------------- | ------ |
-| Welcome title    | 2rem to 3.25rem | 800    |
-| Page title       | 2rem            | 800    |
-| Section title    | 1.375rem        | 800    |
-| Question in list | 1.1875rem       | 800    |
-| Text             | 1rem            | 400    |
-| Secondary text   | 0.9375rem       | 400    |
+| Role             | Size                | Weight |
+| ---------------- | ------------------- | ------ |
+| Welcome title    | 1.625rem to 3.25rem | 800    |
+| Page title       | 2rem                | 800    |
+| Section title    | 1.375rem            | 800    |
+| Question in list | 1.1875rem           | 800    |
+| Text             | 1rem                | 400    |
+| Secondary text   | 0.9375rem           | 400    |
 
 ### Shape and space
 
-There is one radius, `0.375rem`. Spacing uses the Bootstrap scale. Lists of questions are one block divided
+There is one radius, `0.5rem`. What can be pressed is at least `2.75rem` (44px) high, except links inside a
+sentence. Spacing uses the Bootstrap scale. Lists of questions are one block divided
 by hairlines, not a stack of cards.
+
+### Motion
+
+The plate of a question travels from the list to its page and back, so that people see it is the same one. Nothing
+moves for people who ask their system for less motion.
 
 ### Layout
 
@@ -75,6 +92,7 @@ by hairlines, not a stack of cards.
 | More than 25 m away | The distance, and an arrow pointing there. North is up. |
 | 25 m or less        | "Here" and a pin: a direction would only show GPS noise |
 | Position unknown    | A pin alone                                             |
+| Too far to answer   | The same on `slate`, with the class `out-of-reach`      |
 
 Screen readers hear "810 m to the north-east". Use it once per question, always first. Do not use it for other
 numbers, or it stops meaning distance.
@@ -88,11 +106,30 @@ page has its own next step to offer.
 The whole `<app-question-item>` is a link to its question. The like button sits above that link and keeps its own
 target. `compact` leaves the content out, for the card on the phone's map.
 
+A question without an answer says "No answer yet", in yellow when the reader is close enough to give one. Beyond the
+limit it says "Too far to answer" instead of a walking time. With `[reachKm]`, a list sorted by distance also draws
+a green line where answers stop.
+
+### Answer range
+
+`<app-answer-range [distanceM]>` shows where the reader stands between the place and the limit. It is to scale up to
+the limit, then squeezed, because 11 km and 900 km both have to fit. Close to the place, the reader is nudged aside
+so that the two markers never overlap.
+
+### Street scene
+
+`<app-street-scene>` puts its content in front of the wall, the tiles and the flowers. Use it for moments, not for
+work.
+
+### Avatar
+
+`<app-avatar [name]>` is the initial of someone, always in the same colour. It is decorative: write the name next to it.
+
 ### Like button
 
 `<app-like-button [liked] [count] (toggled)>`
 
-It answers the click at once and is corrected if the server disagrees. It is a toggle for assistive technology
+It answers the click at once and is corrected if the server disagrees. A message says that the question joined the favorites. It is a toggle for assistive technology
 (`aria-pressed`), and colour is never the only sign: the heart fills up.
 
 ### Field
@@ -108,7 +145,9 @@ It answers the click at once and is corrected if the server disagrees. It is a t
 
 ### Map
 
-`<app-map [markers] [activeId] (markerSelected)>` frames all of its markers. Blue is a question, pink is you.
+`<app-map [markers] [activeId] (markerSelected)>` frames all of its markers. Blue is a question, yellow is a
+question without an answer, pink is you. Each carries its distance, or "You". `[reach]` draws the green circle inside
+which people can answer.
 `<app-location-picker [(value)]>` builds on it to choose a point: the map moves under a fixed pin, which works the
 same with a finger, a mouse or the arrow keys.
 
