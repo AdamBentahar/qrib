@@ -1,16 +1,18 @@
-# Demo content: `bin/rails db:seed`. Safe to run again, nothing is created twice.
+# Demo content for an empty database: `bin/rails db:seed`.
 # People, questions and answers are invented. Every account uses DEMO_PASSWORD.
+
+if User.exists?
+  puts "The database already has people in it: nothing to seed."
+  return
+end
 
 DEMO_PASSWORD = "password123"
 
 def seed_user(name)
-  email = "#{name.downcase}@example.com"
-  User.where(email: email).first || User.create!(email: email, name: name, password: DEMO_PASSWORD)
+  User.create!(email: "#{name.downcase}@example.com", name: name, password: DEMO_PASSWORD)
 end
 
 def seed_question(author:, title:, content:, place_name:, at:, asked:, answers: [], liked_by: [])
-  return if Question.where(title: title).exists?
-
   latitude, longitude = at
   question = Question.create!(
     author: author, title: title, content: content, place_name: place_name,
