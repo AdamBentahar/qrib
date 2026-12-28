@@ -8,12 +8,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
+import { FormField, FormRoot, form, maxLength } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { Answer } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { Drafts } from '../../core/drafts/drafts';
 import { ViewerLocation } from '../../core/location/viewer-location';
+import { filledIn } from '../../shared/field/filled-in';
 import { submitWith } from '../../shared/field/form-submission';
 import { Icon } from '../../shared/icon/icon';
 
@@ -67,7 +68,7 @@ export class AnswerForm {
   protected readonly form = form(
     this.draft,
     ({ content }) => {
-      required(content, { message: 'Write your answer first.' });
+      filledIn(content, 'Write your answer first.');
       maxLength(content, 2_000, { message: 'Keep it under 2,000 characters.' });
     },
     { submission: submitWith(() => this.post()) },

@@ -14,10 +14,19 @@ const UNREACHABLE: ApiError = {
   details: {},
 };
 
-export function toApiError(error: unknown): ApiError {
-  const body: unknown = error instanceof HttpErrorResponse ? error.error : null;
+const BROKEN: ApiError = {
+  code: 'broken',
+  message: 'Something went wrong on our side. Try again in a moment.',
+  details: {},
+};
 
-  return isErrorBody(body) ? body.error : UNREACHABLE;
+export function toApiError(error: unknown): ApiError {
+  const response = error instanceof HttpErrorResponse ? error : null;
+  if (isErrorBody(response?.error)) {
+    return response.error.error;
+  }
+  // Without a status, nobody answered at all.
+  return response?.status ? BROKEN : UNREACHABLE;
 }
 
 function isErrorBody(body: unknown): body is { error: ApiError } {

@@ -8,7 +8,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
+import { FormField, FormRoot, form, maxLength } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Conversations } from '../../core/api/conversations';
@@ -22,6 +22,7 @@ import { ViewerLocation } from '../../core/location/viewer-location';
 import { AppSettings } from '../../core/settings/app-settings';
 import { Toaster } from '../../core/toast/toaster';
 import { Field } from '../../shared/field/field';
+import { filledIn } from '../../shared/field/filled-in';
 import { FormError } from '../../shared/field/form-error';
 import { submitWith } from '../../shared/field/form-submission';
 import { Icon } from '../../shared/icon/icon';
@@ -60,9 +61,9 @@ export class AskPage {
   protected readonly form = form(
     this.draft,
     (question) => {
-      required(question.title, { message: 'Write your question in a few words.' });
+      filledIn(question.title, 'Write your question in a few words.');
       maxLength(question.title, 120, { message: 'Keep it under 120 characters.' });
-      required(question.content, { message: 'Add what people need to know to help you.' });
+      filledIn(question.content, 'Add what people need to know to help you.');
       maxLength(question.content, 2_000, { message: 'Keep it under 2,000 characters.' });
       maxLength(question.placeName, 80, { message: 'Keep it under 80 characters.' });
     },
