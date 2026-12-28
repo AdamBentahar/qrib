@@ -6,10 +6,14 @@ class User
   PASSWORD_MIN_LENGTH = 8
   EMAIL_MAX_LENGTH = 254
   NULL_BYTE = "\0"
+  # How many drawn portraits there are to choose from, see web/public/portraits.
+  PORTRAITS = 48
 
   field :email, type: String
   field :name, type: String
   field :password_digest, type: String
+  # The number of the portrait that stands for them.
+  field :portrait, type: Integer, default: -> { rand(PORTRAITS) }
 
   has_many :sessions, dependent: :delete_all
 
@@ -23,6 +27,7 @@ class User
                     format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_blank: true
   validates :name, length: { maximum: 40 }
+  validates :portrait, inclusion: { in: 0...PORTRAITS }
 
   # Returns the user when the credentials match, nil otherwise. A digest is computed even when
   # the email is unknown, so that both cases take the same time.

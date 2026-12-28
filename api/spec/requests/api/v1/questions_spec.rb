@@ -169,7 +169,7 @@ RSpec.describe "Questions" do
         "title" => "Where can I buy a SIM card?",
         "place_name" => "Rabat Ville station",
         "location" => { "latitude" => 34.0163, "longitude" => -6.8357 },
-        "author" => { "id" => user.id.to_s, "name" => user.name }
+        "author" => { "id" => user.id.to_s, "name" => user.name, "portrait" => user.portrait }
       )
     end
 

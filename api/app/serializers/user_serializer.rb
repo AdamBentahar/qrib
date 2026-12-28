@@ -8,7 +8,8 @@ class UserSerializer
     {
       id: @user.id.to_s,
       email: @user.email,
-      name: @user.public_name
+      name: @user.public_name,
+      portrait: @user.portrait
     }
   end
 end

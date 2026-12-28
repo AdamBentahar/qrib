@@ -10,8 +10,9 @@ DEMO_PASSWORD = "password123"
 
 demo = JSON.parse(File.read(File.join(__dir__, "demo.json")), symbolize_names: true)
 
-people = demo[:people].index_with do |name|
-  User.create!(email: "#{name.downcase}@example.com", name: name, password: DEMO_PASSWORD)
+people = demo[:people].to_h do |person|
+  email = "#{person[:name].downcase}@example.com"
+  [ person[:name], User.create!(**person, email: email, password: DEMO_PASSWORD) ]
 end
 
 demo[:questions].each do |item|

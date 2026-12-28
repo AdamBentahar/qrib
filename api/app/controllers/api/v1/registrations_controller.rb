@@ -14,7 +14,7 @@ module Api
       private
 
       def user_params
-        params.expect(user: [ :email, :password, :name ])
+        params.expect(user: [ :email, :password, :name, :portrait ])
       end
     end
   end

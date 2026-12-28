@@ -19,7 +19,7 @@ RSpec.describe "Answers" do
       expect(json["answer"]).to include(
         "content" => "Behind the station, open until 8 pm.",
         "distance_m" => 1_500,
-        "author" => { "id" => user.id.to_s, "name" => user.name }
+        "author" => { "id" => user.id.to_s, "name" => user.name, "portrait" => user.portrait }
       )
       expect(question.reload.answers_count).to eq(1)
     end

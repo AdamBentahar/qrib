@@ -5,6 +5,6 @@ class AuthorSerializer
   end
 
   def as_json(*)
-    { id: @user.id.to_s, name: @user.public_name }
+    { id: @user.id.to_s, name: @user.public_name, portrait: @user.portrait }
   end
 end

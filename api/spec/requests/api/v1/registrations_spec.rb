@@ -18,7 +18,21 @@ RSpec.describe "Registration" do
   it "never returns the password digest" do
     sign_up(email: "amine@example.com", password: "correct horse")
 
-    expect(json["user"].keys).to contain_exactly("id", "email", "name")
+    expect(json["user"].keys).to contain_exactly("id", "email", "name", "portrait")
+  end
+
+  it "keeps the portrait they chose, or picks one" do
+    sign_up(email: "amine@example.com", password: "correct horse", portrait: 41)
+    expect(json["user"]["portrait"]).to eq(41)
+
+    sign_up(email: "sara@example.com", password: "correct horse")
+    expect(json["user"]["portrait"]).to be_in(0...User::PORTRAITS)
+  end
+
+  it "rejects a portrait that does not exist" do
+    sign_up(email: "amine@example.com", password: "correct horse", portrait: 48)
+
+    expect(json["error"]["details"].keys).to eq([ "portrait" ])
   end
 
   it "explains which fields are invalid" do

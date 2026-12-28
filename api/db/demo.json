@@ -1,29 +1,29 @@
 {
   "people": [
-    "Amine",
-    "Sara",
-    "Youssef",
-    "Lina",
-    "Mehdi",
-    "Nora",
-    "Salma",
-    "Hajar",
-    "Khadija",
-    "Imane",
-    "Ghita",
-    "Zineb",
-    "Meryem",
-    "Aya",
-    "Kenza",
-    "Karim",
-    "Omar",
-    "Anas",
-    "Ilyas",
-    "Hamza",
-    "Reda",
-    "Yassine",
-    "Tarik",
-    "Ayoub"
+    { "name": "Amine", "portrait": 41 },
+    { "name": "Sara", "portrait": 23 },
+    { "name": "Youssef", "portrait": 40 },
+    { "name": "Lina", "portrait": 16 },
+    { "name": "Mehdi", "portrait": 24 },
+    { "name": "Nora", "portrait": 0 },
+    { "name": "Salma", "portrait": 25 },
+    { "name": "Hajar", "portrait": 46 },
+    { "name": "Khadija", "portrait": 9 },
+    { "name": "Imane", "portrait": 20 },
+    { "name": "Ghita", "portrait": 45 },
+    { "name": "Zineb", "portrait": 21 },
+    { "name": "Meryem", "portrait": 5 },
+    { "name": "Aya", "portrait": 6 },
+    { "name": "Kenza", "portrait": 39 },
+    { "name": "Karim", "portrait": 3 },
+    { "name": "Omar", "portrait": 30 },
+    { "name": "Anas", "portrait": 44 },
+    { "name": "Ilyas", "portrait": 42 },
+    { "name": "Hamza", "portrait": 47 },
+    { "name": "Reda", "portrait": 37 },
+    { "name": "Yassine", "portrait": 13 },
+    { "name": "Tarik", "portrait": 22 },
+    { "name": "Ayoub", "portrait": 27 }
   ],
   "questions": [
     {
@@ -56,14 +56,7 @@
           "content": "If it is only for an hour, the café inside the station let me leave mine next to the counter."
         }
       ],
-      "liked_by": [
-        "Sara",
-        "Lina",
-        "Mehdi",
-        "Ghita",
-        "Omar",
-        "Aya"
-      ]
+      "liked_by": ["Sara", "Lina", "Mehdi", "Ghita", "Omar", "Aya"]
     },
     {
       "author": "Salma",
@@ -85,13 +78,7 @@
           "content": "I am five minutes away and have an unopened box of the one for children. Tell me if you cannot find any open."
         }
       ],
-      "liked_by": [
-        "Nora",
-        "Khadija",
-        "Anas",
-        "Kenza",
-        "Sara"
-      ]
+      "liked_by": ["Nora", "Khadija", "Anas", "Kenza", "Sara"]
     },
     {
       "author": "Lina",
@@ -118,12 +105,7 @@
           "content": "Bring headphones with a good microphone anyway. The coffee grinder does not care about your meeting."
         }
       ],
-      "liked_by": [
-        "Amine",
-        "Nora",
-        "Reda",
-        "Hamza"
-      ]
+      "liked_by": ["Amine", "Nora", "Reda", "Hamza"]
     },
     {
       "author": "Mehdi",
@@ -155,13 +137,7 @@
           "content": "Same here, I have wanted to start for months. Easier when someone is waiting for you!"
         }
       ],
-      "liked_by": [
-        "Youssef",
-        "Sara",
-        "Ayoub",
-        "Meryem",
-        "Tarik"
-      ]
+      "liked_by": ["Youssef", "Sara", "Ayoub", "Meryem", "Tarik"]
     },
     {
       "author": "Kenza",
@@ -178,15 +154,7 @@
           "content": "I work on the sixth floor. Coming down in five minutes, look for the green backpack."
         }
       ],
-      "liked_by": [
-        "Amine",
-        "Lina",
-        "Hamza",
-        "Aya",
-        "Reda",
-        "Salma",
-        "Ilyas"
-      ]
+      "liked_by": ["Amine", "Lina", "Hamza", "Aya", "Reda", "Salma", "Ilyas"]
     },
     {
       "author": "Khadija",
@@ -208,10 +176,7 @@
           "content": "Khoud l9yassat w tsawer m3ak, ghadi y3tik taman f lblassa."
         }
       ],
-      "liked_by": [
-        "Youssef",
-        "Omar"
-      ]
+      "liked_by": ["Youssef", "Omar"]
     },
     {
       "author": "Nora",
@@ -222,9 +187,7 @@
       "title": "Best time to park near the Corniche on a weekend?",
       "content": "Last Saturday I spent forty minutes driving in circles. When do you usually go, and is it better to leave the car further away?",
       "answers": [],
-      "liked_by": [
-        "Amine"
-      ]
+      "liked_by": ["Amine"]
     },
     {
       "author": "Youssef",
@@ -246,11 +209,7 @@
           "content": "حتى أنا كنتعامل معاه. وصي عليه بكري قبل العيد حيت كيولي عندو الضغط."
         }
       ],
-      "liked_by": [
-        "Lina",
-        "Hajar",
-        "Karim"
-      ]
+      "liked_by": ["Lina", "Hajar", "Karim"]
     },
     {
       "author": "Hamza",
@@ -272,13 +231,7 @@
           "content": "Arrive half an hour early and bring a jacket, the wind picks up as soon as the sun is down."
         }
       ],
-      "liked_by": [
-        "Sara",
-        "Meryem",
-        "Salma",
-        "Nora",
-        "Imane"
-      ]
+      "liked_by": ["Sara", "Meryem", "Salma", "Nora", "Imane"]
     },
     {
       "author": "Ghita",
@@ -289,9 +242,7 @@
       "title": "Un bon kiné qui accepte les urgences ?",
       "content": "Je me suis bloqué le dos ce matin en soulevant un carton. J'aimerais voir quelqu'un aujourd'hui ou demain.",
       "answers": [],
-      "liked_by": [
-        "Anas"
-      ]
+      "liked_by": ["Anas"]
     },
     {
       "author": "Ilyas",
@@ -319,10 +270,7 @@
           "content": "I have twelve, still flat, from my move last week. They are yours."
         }
       ],
-      "liked_by": [
-        "Mehdi",
-        "Kenza"
-      ]
+      "liked_by": ["Mehdi", "Kenza"]
     },
     {
       "author": "Omar",
@@ -339,9 +287,7 @@
           "content": "Everything around the big schools is blocked from 7:45 to 8:20. Come and see for yourself on a Monday, it is the worst day."
         }
       ],
-      "liked_by": [
-        "Ghita"
-      ]
+      "liked_by": ["Ghita"]
     },
     {
       "author": "Aya",
@@ -363,13 +309,7 @@
           "content": "Le meilleur cours, c'est l'épicier du coin. Dix minutes par jour !"
         }
       ],
-      "liked_by": [
-        "Lina",
-        "Amine",
-        "Hajar",
-        "Youssef",
-        "Meryem"
-      ]
+      "liked_by": ["Lina", "Amine", "Hajar", "Youssef", "Meryem"]
     },
     {
       "author": "Karim",
@@ -386,10 +326,7 @@
           "content": "Ask them to do it in front of you, it takes about forty minutes. And back up as soon as it lights up again."
         }
       ],
-      "liked_by": [
-        "Khadija",
-        "Sara"
-      ]
+      "liked_by": ["Khadija", "Sara"]
     },
     {
       "author": "Reda",
@@ -411,11 +348,7 @@
           "content": "If anyone else drops out, call me."
         }
       ],
-      "liked_by": [
-        "Ilyas",
-        "Hamza",
-        "Yassine"
-      ]
+      "liked_by": ["Ilyas", "Hamza", "Yassine"]
     },
     {
       "author": "Sara",
@@ -437,10 +370,7 @@
           "content": "My office is next door. Send it over and I will leave it at the front desk for you."
         }
       ],
-      "liked_by": [
-        "Mehdi",
-        "Kenza"
-      ]
+      "liked_by": ["Mehdi", "Kenza"]
     },
     {
       "author": "Amine",
@@ -451,10 +381,7 @@
       "title": "Un dentiste qui prend les nouveaux patients cette semaine ?",
       "content": "Je viens d'emménager dans le quartier et j'ai cassé un plombage. Pas d'urgence vitale, mais j'aimerais éviter d'attendre deux semaines.",
       "answers": [],
-      "liked_by": [
-        "Nora",
-        "Sara"
-      ]
+      "liked_by": ["Nora", "Sara"]
     },
     {
       "author": "Nora",
@@ -476,9 +403,7 @@
           "content": "Stand near the back doors. More air, and you get out first."
         }
       ],
-      "liked_by": [
-        "Zineb"
-      ]
+      "liked_by": ["Zineb"]
     },
     {
       "author": "Meryem",
@@ -495,10 +420,7 @@
           "content": "Yes, but take the lower gate. The upper streets are all steps."
         }
       ],
-      "liked_by": [
-        "Aya",
-        "Salma"
-      ]
+      "liked_by": ["Aya", "Salma"]
     },
     {
       "author": "Anas",
@@ -509,9 +431,7 @@
       "title": "Which bus goes to the airport early in the morning?",
       "content": "My flight is at 7:00 on Sunday and I would rather not pay for a taxi.",
       "answers": [],
-      "liked_by": [
-        "Reda"
-      ]
+      "liked_by": ["Reda"]
     },
     {
       "author": "Imane",
@@ -528,11 +448,7 @@
           "content": "Go on a weekday morning, when the waves are small and the teacher has time for you. You will love it."
         }
       ],
-      "liked_by": [
-        "Ghita",
-        "Kenza",
-        "Lina"
-      ]
+      "liked_by": ["Ghita", "Kenza", "Lina"]
     },
     {
       "author": "Lina",
@@ -554,10 +470,7 @@
           "content": "Ask for a lock at the same time, you will get a better price for both."
         }
       ],
-      "liked_by": [
-        "Amine",
-        "Youssef"
-      ]
+      "liked_by": ["Amine", "Youssef"]
     },
     {
       "author": "Tarik",
@@ -579,16 +492,7 @@
           "content": "Walking past there now, I will ask too."
         }
       ],
-      "liked_by": [
-        "Sara",
-        "Imane",
-        "Nora",
-        "Aya",
-        "Omar",
-        "Hajar",
-        "Lina",
-        "Kenza"
-      ]
+      "liked_by": ["Sara", "Imane", "Nora", "Aya", "Omar", "Hajar", "Lina", "Kenza"]
     },
     {
       "author": "Hajar",
@@ -605,9 +509,7 @@
           "content": "The first slot of the day, in the middle of the week. By ten the buses arrive."
         }
       ],
-      "liked_by": [
-        "Meryem"
-      ]
+      "liked_by": ["Meryem"]
     },
     {
       "author": "Yassine",
@@ -618,9 +520,7 @@
       "title": "Where do you sharpen kitchen knives?",
       "content": "Mine could not cut a tomato if it asked nicely.",
       "answers": [],
-      "liked_by": [
-        "Karim"
-      ]
+      "liked_by": ["Karim"]
     },
     {
       "author": "Ayoub",
@@ -637,11 +537,7 @@
           "content": "Ask for Rcif square. From there it is flat, and about ten minutes at her pace."
         }
       ],
-      "liked_by": [
-        "Salma",
-        "Khadija",
-        "Tarik"
-      ]
+      "liked_by": ["Salma", "Khadija", "Tarik"]
     },
     {
       "author": "Kenza",
@@ -658,10 +554,7 @@
           "content": "The university one closes late during exams. Bring a jumper, they love the air conditioning."
         }
       ],
-      "liked_by": [
-        "Aya",
-        "Hamza"
-      ]
+      "liked_by": ["Aya", "Hamza"]
     },
     {
       "author": "Mehdi",
@@ -683,11 +576,7 @@
           "content": "Me too, and I will bring the msemen."
         }
       ],
-      "liked_by": [
-        "Lina",
-        "Amine",
-        "Zineb"
-      ]
+      "liked_by": ["Lina", "Amine", "Zineb"]
     },
     {
       "author": "Aya",
@@ -704,10 +593,7 @@
           "content": "Thirty minutes is comfortable. Your mother will say an hour."
         }
       ],
-      "liked_by": [
-        "Imane",
-        "Ayoub"
-      ]
+      "liked_by": ["Imane", "Ayoub"]
     },
     {
       "author": "Hamza",
@@ -718,9 +604,7 @@
       "title": "Good place to fly a kite with children?",
       "content": "We made one. It may or may not fly.",
       "answers": [],
-      "liked_by": [
-        "Meryem"
-      ]
+      "liked_by": ["Meryem"]
     },
     {
       "author": "Zineb",
@@ -737,10 +621,7 @@
           "content": "Flat this morning on the side of the port. The flag was green ten minutes ago."
         }
       ],
-      "liked_by": [
-        "Nora",
-        "Kenza"
-      ]
+      "liked_by": ["Nora", "Kenza"]
     },
     {
       "author": "Reda",
@@ -757,10 +638,7 @@
           "content": "Go right at opening. By eleven you will lose both."
         }
       ],
-      "liked_by": [
-        "Ghita",
-        "Yassine"
-      ]
+      "liked_by": ["Ghita", "Yassine"]
     }
   ]
 }
