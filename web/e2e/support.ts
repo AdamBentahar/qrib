@@ -1,5 +1,16 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { Browser, Page, expect, test } from '@playwright/test';
+import { Browser, Page, expect, test as base } from '@playwright/test';
+
+/** Closes everyone's browser after each test. Their maps would add up until the machine stalls. */
+const test = base.extend<{ closeAll: void }>({
+  closeAll: [
+    async ({ browser }, use) => {
+      await use();
+      await Promise.all(browser.contexts().map((context) => context.close()));
+    },
+    { auto: true },
+  ],
+});
 
 interface Point {
   latitude: number;
