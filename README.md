@@ -56,17 +56,17 @@ The other settings, such as how close "nearby" is, are explained in [`.env.examp
 
 ## Features
 
-| #   | As a user, I can...                                    | Where                                              |
-| --- | ------------------------------------------------------ | -------------------------------------------------- |
-| 1   | sign up with my email and password                     | **Create one**, on the first page                  |
-| 2   | sign in with my email and password                     | the first page                                     |
-| 3   | post a question with a title, a content and a location | **Ask**                                            |
-| 4   | post an answer to a question                           | on the question, when I am close to it             |
-| 5   | see the questions sorted by distance                   | **Nearby**                                         |
-| 6   | like a question, which adds it to my favorites         | the heart                                          |
-| 7   | see the list of questions I liked _(optional)_         | **Favorites**                                      |
-| 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                            |
-| 9   | see the questions on a map _(optional)_                | behind every page. On a phone, pull the sheet down |
+| #   | As a user, I can...                                    | Where                                            |
+| --- | ------------------------------------------------------ | ------------------------------------------------ |
+| 1   | sign up with my email and password                     | **Create one**, on the first page                |
+| 2   | sign in with my email and password                     | the first page                                   |
+| 3   | post a question with a title, a content and a location | **Ask**                                          |
+| 4   | post an answer to a question                           | on the question, when I am close to it           |
+| 5   | see the questions sorted by distance                   | **Nearby**                                       |
+| 6   | like a question, which adds it to my favorites         | the heart                                        |
+| 7   | see the list of questions I liked _(optional)_         | **Favorites**                                    |
+| 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                          |
+| 9   | see the questions on a map _(optional)_                | behind every page. On a phone, tap it to open it |
 
 The rule of the brief, "only people close to his location can answer", is visible where it matters: a line
 in the list and a circle on the map show where answers stop, and each question says whether you are close enough.
