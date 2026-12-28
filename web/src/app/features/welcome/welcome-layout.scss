@@ -6,33 +6,38 @@
   flex-direction: column;
   align-items: center;
   overflow: hidden auto;
-  padding: calc(env(safe-area-inset-top) + 2rem) var(--qrib-gutter)
-    calc(env(safe-area-inset-bottom) + 1.25rem);
-  background: radial-gradient(120% 70% at 50% 30%, rgb(10 11 14 / 82%), rgb(10 11 14 / 30%));
+  padding: calc(env(safe-area-inset-top) + 1.25rem) 0.75rem
+    calc(env(safe-area-inset-bottom) + 0.75rem);
+  // The city stays bright. Only what is behind the words gets darker.
+  background: linear-gradient(transparent 32%, rgb(7 10 22 / 92%) 52%);
   color: #f5f5f7;
   color-scheme: dark;
 }
 
+// Only a picture here: the map below is not for touching.
+app-logo {
+  align-self: start;
+  margin-left: 0.5rem;
+  font-size: 2rem;
+}
+
 header {
-  margin: auto 0;
+  padding: 0 0.75rem;
+  margin-top: auto;
   text-align: center;
 }
 
-app-logo {
-  font-size: 3rem;
-}
-
 h1 {
-  margin: 1rem 0 0.625rem;
+  margin: 0 0 0.5rem;
   color: inherit;
-  font-size: clamp(2.625rem, 1.4rem + 5vw, 5.5rem);
-  letter-spacing: -0.045em;
-  line-height: 1.02;
+  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 7rem);
+  letter-spacing: -0.055em;
+  line-height: 0.94;
 }
 
 p {
   margin: 0;
-  color: #c9c9d1;
+  color: #d3d4de;
   font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
   text-wrap: balance;
 }
@@ -40,25 +45,54 @@ p {
 main {
   flex: none;
   width: min(25rem, 100%);
-  padding: 1.5rem;
+  padding: 1.375rem;
   border-radius: var(--qrib-radius-panel);
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
   color: var(--qrib-label);
-  animation: arrive 0.9s var(--qrib-glide) backwards;
 }
 
-header > * {
-  animation: arrive 0.9s var(--qrib-glide) backwards;
+app-logo,
+header,
+main {
+  animation: arrive 1s var(--qrib-glide) backwards;
 }
 
-@media (min-width: 768px) {
+main {
+  animation-delay: 0.15s;
+}
+
+// As in welcome-layout.ts.
+@media (min-width: 992px) {
+  :host {
+    display: grid;
+    align-items: end;
+    padding: 2.5rem 3.5rem 3.25rem;
+    background:
+      linear-gradient(transparent 45%, rgb(7 10 22 / 82%)),
+      linear-gradient(90deg, transparent 60%, rgb(7 10 22 / 55%));
+    grid-template: auto 1fr / 1fr 24.5rem;
+  }
+
+  app-logo {
+    margin: 0;
+    font-size: 2.5rem;
+  }
+
   header {
-    margin-bottom: 0;
+    padding: 0;
+    grid-area: 2 / 1;
+    text-align: start;
+  }
+
+  h1 {
+    max-width: 8ch;
+    margin-bottom: 1.25rem;
   }
 
   main {
+    align-self: center;
     padding: 2rem;
-    margin-top: 2.5rem;
-    margin-bottom: auto;
+    margin: 0;
+    grid-area: 1 / 2 / 3 / 3;
   }
 }

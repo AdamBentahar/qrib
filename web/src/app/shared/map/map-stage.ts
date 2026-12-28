@@ -3,14 +3,14 @@ import { DEFAULT_CITY } from '../../core/location/cities';
 import { GeoPoint } from '../../core/location/geo-point';
 import { Camera, Insets, Reach } from './map-view';
 
-/** Someone on the map: with a question, or the user themselves. */
+/** Someone on the map: with something to say, or the user themselves. */
 export interface Bubble extends GeoPoint {
   id: string;
-  /** Whose face it shows. */
-  name: string;
-  /** What they ask. Empty for the user. */
+  portrait: number;
+  /** What they say. Empty for the user, and for people who are only there. */
   text: string;
-  kind: 'question' | 'viewer';
+  /** A question opens when it is clicked. A scene is only there to be watched. */
+  kind: 'question' | 'viewer' | 'scene';
   /** Whether it still waits for an answer. */
   isWaiting?: boolean;
 }
@@ -22,7 +22,7 @@ export interface Scene {
   isArrival: boolean;
   reach: Reach | null;
   /** The bubble that stays in the middle while the map moves under it, to choose a place. */
-  picking: Pick<Bubble, 'name' | 'text' | 'kind'> | null;
+  picking: Pick<Bubble, 'portrait' | 'text' | 'kind'> | null;
 }
 
 const OPENING: Scene = {

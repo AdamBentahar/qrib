@@ -5,7 +5,8 @@ export interface Box {
   bottom: number;
 }
 
-const FOLDED_PX = 44;
+const FOLDED_PX = 36;
+const OPEN_PX = 44;
 const MARGINS_PX = 24;
 const GAP_PX = 6;
 
@@ -18,7 +19,7 @@ export function unfold(elements: readonly HTMLElement[]): void {
     return {
       middle: (left + right) / 2,
       bottom,
-      width: FOLDED_PX + (text?.scrollWidth ?? 0) + MARGINS_PX,
+      width: OPEN_PX + (text?.scrollWidth ?? 0) + MARGINS_PX,
     };
   });
   const isOpen = chooseOpen(boxes);
@@ -33,15 +34,15 @@ export function chooseOpen(
   const taken: Box[] = [];
 
   return bubbles.map(({ middle, bottom, width }) => {
-    const boxOf = (size: number): Box => ({
+    const boxOf = (size: number, height: number): Box => ({
       left: middle - size / 2 - GAP_PX,
       right: middle + size / 2 + GAP_PX,
-      top: bottom - FOLDED_PX - GAP_PX,
+      top: bottom - height - GAP_PX,
       bottom: bottom + GAP_PX,
     });
-    const open = boxOf(width);
+    const open = boxOf(width, OPEN_PX);
     const hasRoom = !taken.some((box) => overlap(box, open));
-    taken.push(hasRoom ? open : boxOf(FOLDED_PX));
+    taken.push(hasRoom ? open : boxOf(FOLDED_PX, FOLDED_PX));
     return hasRoom;
   });
 }

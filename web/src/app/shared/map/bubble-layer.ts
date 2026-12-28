@@ -35,7 +35,8 @@ export class BubbleLayer {
     }
     for (const bubble of bubbles) {
       const pinned = this.pinned.get(bubble.id) ?? this.add(view, bubble);
-      pinned.component.setInput('name', bubble.name);
+      pinned.bubble = bubble;
+      pinned.component.setInput('portrait', bubble.portrait);
       pinned.component.setInput('text', bubble.text);
       pinned.component.setInput('waiting', bubble.isWaiting ?? false);
     }
@@ -48,11 +49,13 @@ export class BubbleLayer {
     }
   }
 
-  /** Folds the bubbles that would cover others, the active one and the closest ones last. */
+  /**
+   * Folds the bubbles that would cover others: the active one and the closest ones last, and never
+   * for someone who has nothing to say.
+   */
   makeRoom(activeId: string | null): void {
-    const order = [...this.pinned.values()].sort(
-      (a, b) => Number(b.bubble.id === activeId) - Number(a.bubble.id === activeId),
-    );
+    const rank = ({ bubble }: Pinned) => (bubble.id === activeId ? 0 : bubble.text ? 1 : 2);
+    const order = [...this.pinned.values()].sort((a, b) => rank(a) - rank(b));
     const elements = order.map(({ component }) => component.location.nativeElement as HTMLElement);
     unfold(elements);
     // What can be read goes in front.
@@ -68,7 +71,7 @@ export class BubbleLayer {
 
   private add(view: MapView, bubble: Bubble): Pinned {
     const component = createComponent(MapBubble, { environmentInjector: this.environmentInjector });
-    component.setInput('name', bubble.name);
+    component.setInput('portrait', bubble.portrait);
     component.setInput('kind', bubble.kind);
     component.instance.opened.subscribe(() => this.open(bubble.id));
     this.app.attachView(component.hostView);

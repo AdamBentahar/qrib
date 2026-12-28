@@ -32,6 +32,7 @@
   transition:
     background-color 0.25s,
     color 0.25s,
+    height 0.4s var(--qrib-glide),
     transform 0.4s var(--qrib-glide);
   animation: settle 0.5s var(--qrib-glide) backwards;
 
@@ -94,6 +95,25 @@ app-avatar {
   pointer-events: none;
 }
 
+:host(.folded:not(.scene)) {
+  .bubble {
+    height: 2.25rem;
+    padding: 0.1875rem;
+  }
+
+  app-avatar {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+}
+
+// People who are only there, until it is their turn to speak.
+:host(.scene) .text {
+  max-width: 20rem;
+  white-space: nowrap;
+  animation: speak 0.6s var(--qrib-glide) backwards;
+}
+
 :host(.viewer) {
   // Stands in the middle of its place, not on top of it.
   padding-bottom: 0;
@@ -136,6 +156,13 @@ app-avatar {
   from {
     opacity: 0;
     transform: translateY(0.375rem) scale(0.9);
+  }
+}
+
+@keyframes speak {
+  from {
+    max-width: 0;
+    opacity: 0;
   }
 }
 

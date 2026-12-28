@@ -2,18 +2,29 @@ import { Component, input, output } from '@angular/core';
 import { Avatar } from '../avatar/avatar';
 import type { Bubble } from './map-stage';
 
-/** Someone on the map, with what they ask. It folds into their initial when there is no room. */
+/** Someone on the map, with what they say. It folds into their portrait when there is no room. */
 @Component({
   selector: 'app-map-bubble',
   imports: [Avatar],
   template: `
-    @if (kind() === 'question') {
-      <button type="button" class="bubble" [attr.aria-label]="text()" (click)="opened.emit()">
-        <app-avatar [name]="name()" />
-        <span class="text" dir="auto">{{ text() }}</span>
-      </button>
-    } @else {
-      <span class="you" title="You are here"></span>
+    @switch (kind()) {
+      @case ('question') {
+        <button type="button" class="bubble" [attr.aria-label]="text()" (click)="opened.emit()">
+          <app-avatar [portrait]="portrait()" />
+          <span class="text" dir="auto">{{ text() }}</span>
+        </button>
+      }
+      @case ('scene') {
+        <div class="bubble" aria-hidden="true">
+          <app-avatar [portrait]="portrait()" />
+          @if (text()) {
+            <span class="text" dir="auto">{{ text() }}</span>
+          }
+        </div>
+      }
+      @default {
+        <span class="you" title="You are here"></span>
+      }
     }
     @if (announced()) {
       <span class="wave" aria-hidden="true"></span>
@@ -25,10 +36,11 @@ import type { Bubble } from './map-stage';
     '[class.waiting]': 'waiting()',
     '[class.active]': 'active()',
     '[class.viewer]': "kind() === 'viewer'",
+    '[class.scene]': "kind() === 'scene'",
   },
 })
 export class MapBubble {
-  readonly name = input.required<string>();
+  readonly portrait = input.required<number>();
   readonly text = input('');
   readonly kind = input<Bubble['kind']>('question');
   readonly waiting = input(false);
