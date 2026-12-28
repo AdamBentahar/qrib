@@ -7,14 +7,14 @@ chosen and why, so that each choice is easy to question and to change.
 
 These are product choices. They are worth confirming, and each one lives in a single place.
 
-| The brief says                                        | What the app does                                                                                                                        | To change it                   |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| "only people close to his location can answer"        | Close means **10 km** from the question, about the size of a city. Others can read, not answer.                                          | `ANSWER_RADIUS_KM` in `.env`   |
-| "get answers from **other** users"                    | People cannot answer their own question.                                                                                                 | `AnswerPolicy`                 |
-| "sign up using my email & password"                   | Only those two are required. A first name is optional. Without one, people appear as "Neighbour 4f2a". Emails are never shown to others. | `User#public_name`             |
-| "display the list of questions sorted by distance"    | Any distance can be listed. The page starts at 25 km and offers 1 km, 5 km and Everywhere.                                               | `RADII` in `nearby-page.ts`    |
-| "like a question, so it can be added to my favorites" | Liking **is** adding to favorites. There is one action and one list, not two.                                                            | `Like`                         |
-| "As a **User**, I can..."                             | Every feature needs an account, reading included.                                                                                        | `allow_unauthenticated_access` |
+| The brief says                                        | What the app does                                                                                                                            | To change it                     |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| "only people close to his location can answer"        | Close means **10 km** from the question, about the size of a city. Others can read, not answer.                                              | `ANSWER_RADIUS_KM` in `.env`     |
+| "get answers from **other** users"                    | People cannot answer their own question.                                                                                                     | `AnswerPolicy`                   |
+| "sign up using my email & password"                   | Only those two are required. A first name is optional. Without one, people appear as "Neighbour 4f2a". Emails are never shown to others.     | `User#public_name`               |
+| "display the list of questions sorted by distance"    | Any distance can be listed. The page starts at 25 km, offers 1 km, 5 km and Everywhere, and goes to Everywhere by itself if nothing is near. | `RADII` in `nearby-questions.ts` |
+| "like a question, so it can be added to my favorites" | Liking **is** adding to favorites. There is one action and one list, not two.                                                                | `Like`                           |
+| "As a **User**, I can..."                             | Every feature needs an account, reading included.                                                                                            | `allow_unauthenticated_access`   |
 
 ## Technical choices
 
@@ -75,7 +75,16 @@ everything but the map itself works without it.
 Serializers, queries and the policy are small classes without a library behind them. There are few
 enough of them that a gem would add more to learn than it would remove.
 
+### The app helps, without watching
+
+The app anticipates a few things, and each of them stays on the device: the last location, drafts (until the browser is
+closed or the user signs out), and the name of a place, which is read from the map that is already loaded. Nothing about
+how people use the app is recorded or sent. A name from the map never replaces one that someone has typed.
+
 ## Known limits
+
+- **The name of a place is a suggestion.** It is the closest landmark or street that the map knows, which is not
+  always what people would say. Google Maps does not suggest one: that would need its paid geocoder.
 
 - **The free map depends on a public service.** OpenFreeMap has no key and no quota, and no guarantee either. For
   a product with customers, host the tiles or use the Google Maps key.

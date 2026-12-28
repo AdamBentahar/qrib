@@ -2,118 +2,122 @@
 
 ## The idea
 
-A city is full of people who know things. Qrib makes them visible: everyone has a face, every question is a speech
-bubble that stands on the map, and every page is a layer on top of the same living city.
+The city is the interface. Everything else is a thin, quiet layer over it, that gets out of the way.
 
 Four principles follow:
 
-1. **The map is the place, not a picture of it.** It never goes away. It flies to what the page is about, so that people
-   always know where they are.
-2. **People first.** A question starts with who asks. An answer looks like something that was said.
-3. **A colour means one thing.** Blue acts, yellow waits for someone, pink is what you love.
-4. **Movement answers.** Things move when someone does something, or to show where something went. Nothing
-   blinks for attention, and nobody is rushed, counted or nagged.
+1. **One thing at a time.** Each page has one title, one thing to do, and one colour that says where to do it.
+2. **Content first.** What people ask and answer is large and dark. What describes it is small and grey. What only
+   decorates is not there.
+3. **Think ahead, never instead.** The app fills in what it can know (a location, the name of a place, a draft), and
+   everything it fills in can be changed.
+4. **Movement explains.** Things glide from where they were to where they are. Nothing bounces, blinks or begs.
 
 ## Tokens
 
 They are defined once, in [`_tokens.scss`](../web/src/styles/_tokens.scss). [`_bootstrap.scss`](../web/src/styles/_bootstrap.scss)
 builds the Bootstrap theme from them, and components read them as `--qrib-*` variables. The colours of the map are
-in [`map-style.ts`](../web/src/app/shared/map/map-style.ts), once for the day and once for the night.
+in [`map-style.ts`](../web/src/app/shared/map/map-style.ts).
 
 ### Colour
 
-| Token         | Value     | Use it for                                                    |
-| ------------- | --------- | ------------------------------------------------------------- |
-| `cobalt`      | `#3347ff` | What can be pressed, the active bubble, what you say yourself |
-| `cobalt-deep` | `#2231d9` | Links, and cobalt that is pressed                             |
-| `cobalt-tint` | `#e8ebff` | Quiet buttons, distances                                      |
-| `sun`         | `#ffcb3d` | A question that waits for an answer                           |
-| `sun-tint`    | `#fff4d1` | The card of such a question, when the reader could answer it  |
-| `rose`        | `#d61456` | Likes, and errors                                             |
-| `mint`        | `#0a7a57` | "You are close enough to answer"                              |
-| `ink`         | `#12143a` | Text                                                          |
-| `slate`       | `#50547a` | Secondary text                                                |
-| `canvas`      | `#f4f5ff` | The sheet that pages are on                                   |
-| `white`       | `#ffffff` | Cards, fields and bubbles on the canvas                       |
+Names say what a colour is for, because each one has two values. The appearance follows the system.
 
-Text has a contrast of at least 4.5:1 (WCAG AA). The end-to-end tests check it on every page. Colour is never the only
-sign: yellow comes with "Be the first to answer" or "No answer yet".
+| Token         | Light     | Dark      | Use it for                                                 |
+| ------------- | --------- | --------- | ---------------------------------------------------------- |
+| `label`       | `#1d1d1f` | `#f5f5f7` | What people read                                           |
+| `secondary`   | `#66666b` | `#a6a6ad` | What describes it: distances, times, hints                 |
+| `accent`      | `#1f5eff` | `#2f68f7` | The one thing to do, the active question, what you said    |
+| `accent-text` | `#1550e6` | `#84abff` | The same, as text: links and quiet buttons                 |
+| `ground`      | `#f2f2f6` | `#17181b` | The sheet that pages are on                                |
+| `surface`     | `#ffffff` | `#26272b` | Groups, fields and bubbles on the ground                   |
+| `fill`        | grey 12%  | grey 26%  | Quiet buttons, the row under the pointer                   |
+| `separator`   | grey 15%  | white 12% | Hairlines                                                  |
+| `glass`       | white 80% | black 76% | What floats over the map. The city shines through, blurred |
+| `love`        | `#d3144f` | `#ff7a9c` | Likes                                                      |
+| `good`        | `#197a3c` | `#62d68a` | "You are close enough to answer"                           |
+| `error`       | `#c9184a` | `#ff7a9c` | Errors                                                     |
+
+There is no second accent. If two things on a page are blue, ask which one matters.
+
+The welcome page is always dark: a city at night, with the street lights on. Text has a contrast of at least 4.5:1
+(WCAG AA). The end-to-end tests check it on every page, in light. For people who ask their system for less transparency or
+more contrast, glass becomes solid.
 
 ### Type
 
-[Readex Pro](https://github.com/ThomasJockin/readexpro), for its Arabic and Latin letters that were drawn together: people
-write in Darija, French and English, often in the same list. What they typed is displayed with `dir="auto"`. Titles are
-650 and tight, text is 400, figures are tabular.
+[Inter](https://rsms.me/inter/) with its optical sizes, and Noto Sans Arabic. Titles are 700 and tight, names and buttons
+600, text 400. What people typed is displayed with `dir="auto"`: they write in Darija, French and English, often in the
+same list.
 
 ### Shape
 
-| Token            | Value    | Use it for                  |
-| ---------------- | -------- | --------------------------- |
-| `radius-control` | `1rem`   | Fields                      |
-| `radius-card`    | `1.5rem` | Cards                       |
-| `radius-sheet`   | `2rem`   | The sheet, the panel, menus |
-| pill             | `50rem`  | Whatever can be pressed     |
+| Token            | Value      | Use it for                  |
+| ---------------- | ---------- | --------------------------- |
+| `radius-control` | `0.875rem` | Fields                      |
+| `radius-group`   | `1.25rem`  | Groups of rows              |
+| `radius-panel`   | `1.75rem`  | The panel, the sheet, menus |
+| pill             | `50rem`    | Whatever can be pressed     |
 
-Only what floats over the map has a shadow. What can be pressed is at least `2.75rem` (44px) high, except links inside a
-sentence.
+What can be pressed is at least `2.75rem` (44px) high, except links inside a sentence.
 
 ### Motion
 
-| Token    | Use it for                                                           |
-| -------- | -------------------------------------------------------------------- |
-| `spring` | What appears or is pressed. It goes a little too far, then settles   |
-| `ease`   | What slides, such as the parts of a page (`.rise`) or the navigation |
-
-People who ask their system for less motion get none: the map jumps, and the city stands still.
+There is one curve, `glide`: it starts at once and settles without a bounce. The map takes 1.7 seconds for any trip, a
+street or a country. People who ask their system for less motion get none: the map jumps, and the city stands still.
 
 ### Layout
 
-From 768px: the navigation, a panel and the map, side by side. Below: a sheet over the map. The sheet is an ordinary page
-that scrolls, with a gap at its top through which the map can be touched, so it moves as smoothly as the phone can.
-Each route says how much of the screen the map keeps (`mapShare`), and whether the page needs the room of the navigation
-(`isFocused`).
+From 768px: a glass panel next to the map. Below: a sheet over the map. The sheet is an ordinary page that scrolls, with a
+gap at its top through which the map can be touched, so it moves as smoothly as the phone can. Each route says how much of
+the screen the map keeps (`mapShare`), and whether the page is about one thing and needs no navigation (`isFocused`).
 
 ## Components
 
-### Face
+### Question row
 
-`<app-face [name]>` draws a face from a name, always the same. It is decorative: write the name next to it.
+`<app-question-row [question]>`: what, how far, and whether it needs someone. Rows live in a group, with hairlines that
+start where the text does. "Be the first to answer" is blue, because it is the one thing to do.
 
 ### Map bubble
 
-| State     | Looks like                                                     |
-| --------- | -------------------------------------------------------------- |
-| Open      | A face and a question, in white                                |
-| Waiting   | The same in yellow                                             |
-| Active    | Blue and a little larger, in front of the others               |
-| Folded    | Only the face, when there is no room next to a closer question |
-| Announced | Waves spread from a question that has just been posted         |
-| Viewer    | The face of the user, with a slow radar around it              |
+| State     | Looks like                                                   |
+| --------- | ------------------------------------------------------------ |
+| Open      | An initial and a question                                    |
+| Waiting   | The same with a blue dot: it has no answer yet               |
+| Active    | Blue and a little larger, in front of the others             |
+| Folded    | Only the initial, when there is no room next to a closer one |
+| Announced | Two waves spread from a question that has just been posted   |
+| Viewer    | A blue dot                                                   |
 
 A bubble with a question is a button named after it, and opens it.
 
-### Question card
+### Avatar
 
-`<app-question-card [question]>`: who, how far, what. It turns yellow when the reader could be the first to help. With
-`[reachKm]`, a list sorted by distance draws a dotted line where answers stop.
+`<app-avatar [name]>` is an initial on a gradient, always the same for the same name. It is decorative and silent for
+screen readers: write the name next to it.
 
-### Distance chip
+### Distance
 
 `<app-distance-chip [distanceM] [location]>` shows a distance, and an arrow that points the way. Screen readers hear "530 m
 to the south-west". Closer than 25 m, it says "Here".
 
 ### Like button
 
-The heart answers right away, and sparkles only under a click. It is a toggle for assistive technology (`aria-pressed`).
+The heart answers right away, and beats once under a click. It is a toggle for assistive technology (`aria-pressed`).
 
 ### Field
 
 `<app-field label controlId [field]>` puts the label, the hint and the error around a control, and ties them together for
 screen readers. Errors appear once people have left the field or tried to send the form.
 
+### Buttons
+
+One `.btn-primary` per page. Everything else is `.btn-quiet`.
+
 ## Words
 
 - Say what happens: "Post question", then "Your question is on the map."
-- Talk to one person, in the words they would use. "I am here", not "Confirm location".
+- Use the words people would use. "I am here", not "Confirm location".
+- Leave out what the page already shows.
 - When something fails, say what to do next.
-- An empty page is an invitation: "It is quiet around here."

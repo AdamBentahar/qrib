@@ -10,9 +10,13 @@ Built for the DabaDoc web coding challenge with **Ruby on Rails**, **MongoDB**, 
 
 ![Questions sorted by distance, next to a map](docs/screenshots/desktop-nearby.webp)
 
-The whole app happens on one living map. Questions are speech bubbles with the face of who asks, and answers
-are a conversation. The map flies along: to your neighbourhood, to the question you open, to the place you ask
-about. Yellow marks the questions that nobody has answered yet.
+The whole app happens on one living map, which flies along: to your neighbourhood, to the question you open, to the
+place you ask about. The interface stays quiet on top of it, in light and in dark, and does the small things by itself:
+
+- it finds you without asking twice, once you have allowed it
+- it looks further away when there is nothing near you
+- it fills in the name of the place you point at
+- it keeps what you were writing when you leave to check something
 
 ## Run it
 
@@ -52,8 +56,8 @@ The other settings, such as how close "nearby" is, are explained in [`.env.examp
 | 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                            |
 | 9   | see the questions on a map _(optional)_                | behind every page. On a phone, pull the sheet down |
 
-The rule of the brief, "only people close to his location can answer", is visible where it matters: a dotted line
-in the list and on the map shows where answers stop, and each question says whether you are close enough.
+The rule of the brief, "only people close to his location can answer", is visible where it matters: a line
+in the list and a circle on the map show where answers stop, and each question says whether you are close enough.
 
 ![The same app on a phone](docs/screenshots/phone.webp)
 
@@ -109,8 +113,8 @@ api/app
 web/src
 ├── styles        design tokens, and the Bootstrap theme made from them
 └── app
-    ├── core      one of each: API client, session, location, settings, app frame, toasts
-    ├── shared    building blocks: map, faces, question cards, form fields
+    ├── core      one of each: API client, session, location, drafts, settings, app frame, toasts
+    ├── shared    building blocks: map, avatars, question rows, form fields
     └── features  one folder per page, loaded on demand
 ```
 
