@@ -1,0 +1,766 @@
+{
+  "people": [
+    "Amine",
+    "Sara",
+    "Youssef",
+    "Lina",
+    "Mehdi",
+    "Nora",
+    "Salma",
+    "Hajar",
+    "Khadija",
+    "Imane",
+    "Ghita",
+    "Zineb",
+    "Meryem",
+    "Aya",
+    "Kenza",
+    "Karim",
+    "Omar",
+    "Anas",
+    "Ilyas",
+    "Hamza",
+    "Reda",
+    "Yassine",
+    "Tarik",
+    "Ayoub"
+  ],
+  "questions": [
+    {
+      "author": "Amine",
+      "minutes_ago": 35,
+      "place_name": "Casa-Port station",
+      "latitude": 33.599,
+      "longitude": -7.612,
+      "title": "Is there somewhere to leave a suitcase for the afternoon?",
+      "content": "My train is at 19:00 and I would like to walk to the medina without dragging a 20 kg suitcase behind me. A locker, a shop, anything safe.",
+      "answers": [
+        {
+          "author": "Sara",
+          "metres": 260,
+          "content": "Ask at the small hotels just across the avenue. Several of them keep luggage for a small fee even if you are not a guest."
+        },
+        {
+          "author": "Mehdi",
+          "metres": 820,
+          "content": "Seconding the hotels. Go before 17:00, reception gets busy after that."
+        },
+        {
+          "author": "Hajar",
+          "metres": 400,
+          "content": "I did it last month. Keep your ticket with you, they wrote my name and train time on the bag."
+        },
+        {
+          "author": "Karim",
+          "metres": 1900,
+          "content": "If it is only for an hour, the café inside the station let me leave mine next to the counter."
+        }
+      ],
+      "liked_by": [
+        "Sara",
+        "Lina",
+        "Mehdi",
+        "Ghita",
+        "Omar",
+        "Aya"
+      ]
+    },
+    {
+      "author": "Salma",
+      "minutes_ago": 12,
+      "place_name": "Boulevard Zerktouni",
+      "latitude": 33.5868,
+      "longitude": -7.632,
+      "title": "Which pharmacy is on night duty around here?",
+      "content": "My son has a fever and we just ran out of paracetamol. I moved here last week and do not know the area yet.",
+      "answers": [
+        {
+          "author": "Yassine",
+          "metres": 300,
+          "content": "The list of pharmacies on duty is taped to the door of every closed pharmacy. The one at the corner has tonight's."
+        },
+        {
+          "author": "Imane",
+          "metres": 650,
+          "content": "I am five minutes away and have an unopened box of the one for children. Tell me if you cannot find any open."
+        }
+      ],
+      "liked_by": [
+        "Nora",
+        "Khadija",
+        "Anas",
+        "Kenza",
+        "Sara"
+      ]
+    },
+    {
+      "author": "Lina",
+      "minutes_ago": 180,
+      "place_name": "Maârif",
+      "latitude": 33.579,
+      "longitude": -7.633,
+      "title": "Quiet café with good wifi to work for a few hours?",
+      "content": "I have two video calls this week and my apartment has no internet yet. Somewhere calm, with sockets, where staying three hours is not a problem.",
+      "answers": [
+        {
+          "author": "Youssef",
+          "metres": 430,
+          "content": "Go upstairs in the cafés on the side streets rather than on the boulevard. Much calmer, and there are sockets along the wall."
+        },
+        {
+          "author": "Ghita",
+          "metres": 700,
+          "content": "Mornings before 11 are perfect. After lunch it fills up with students."
+        },
+        {
+          "author": "Anas",
+          "metres": 1200,
+          "content": "Bring headphones with a good microphone anyway. The coffee grinder does not care about your meeting."
+        }
+      ],
+      "liked_by": [
+        "Amine",
+        "Nora",
+        "Reda",
+        "Hamza"
+      ]
+    },
+    {
+      "author": "Mehdi",
+      "minutes_ago": 360,
+      "place_name": "Arab League Park",
+      "latitude": 33.5876,
+      "longitude": -7.6236,
+      "title": "Looking for people who run in the park before work",
+      "content": "I just moved here and I run around 6:30, two or three times a week, at an easy pace. Is there already a group?",
+      "answers": [
+        {
+          "author": "Lina",
+          "metres": 700,
+          "content": "There are a few of us on Tuesdays and Thursdays, meeting at the main entrance at 6:30. Just come along."
+        },
+        {
+          "author": "Sara",
+          "metres": 1100,
+          "content": "Sundays too, a bit later. All levels."
+        },
+        {
+          "author": "Ilyas",
+          "metres": 500,
+          "content": "Count me in for Thursday. I am slow, but I bring dates for after."
+        },
+        {
+          "author": "Zineb",
+          "metres": 900,
+          "content": "Same here, I have wanted to start for months. Easier when someone is waiting for you!"
+        }
+      ],
+      "liked_by": [
+        "Youssef",
+        "Sara",
+        "Ayoub",
+        "Meryem",
+        "Tarik"
+      ]
+    },
+    {
+      "author": "Kenza",
+      "minutes_ago": 22,
+      "place_name": "Twin Center",
+      "latitude": 33.5863,
+      "longitude": -7.6327,
+      "title": "Does anyone have a USB-C charger I could borrow for an hour?",
+      "content": "My laptop is at 4% and I am presenting at 15:00. I am in the lobby, and I will pay you back in coffee.",
+      "answers": [
+        {
+          "author": "Omar",
+          "metres": 250,
+          "content": "I work on the sixth floor. Coming down in five minutes, look for the green backpack."
+        }
+      ],
+      "liked_by": [
+        "Amine",
+        "Lina",
+        "Hamza",
+        "Aya",
+        "Reda",
+        "Salma",
+        "Ilyas"
+      ]
+    },
+    {
+      "author": "Khadija",
+      "minutes_ago": 95,
+      "place_name": "Derb Omar",
+      "latitude": 33.593,
+      "longitude": -7.6085,
+      "title": "Fin kayn chi menuisier mezyan b taman ma39oul?",
+      "content": "Bghit n9ad jouj btat dyal lbiban w placard sghir. Chkoun jerreb chi wahed w kan mradi 3la lkhedma?",
+      "answers": [
+        {
+          "author": "Tarik",
+          "metres": 600,
+          "content": "Kayn wahed f zen9a li mora souk, khdem 3andi lkouzina. Tleb menno devis 9bel."
+        },
+        {
+          "author": "Hajar",
+          "metres": 1300,
+          "content": "Khoud l9yassat w tsawer m3ak, ghadi y3tik taman f lblassa."
+        }
+      ],
+      "liked_by": [
+        "Youssef",
+        "Omar"
+      ]
+    },
+    {
+      "author": "Nora",
+      "minutes_ago": 1440,
+      "place_name": "Corniche Aïn Diab",
+      "latitude": 33.593,
+      "longitude": -7.669,
+      "title": "Best time to park near the Corniche on a weekend?",
+      "content": "Last Saturday I spent forty minutes driving in circles. When do you usually go, and is it better to leave the car further away?",
+      "answers": [],
+      "liked_by": [
+        "Amine"
+      ]
+    },
+    {
+      "author": "Youssef",
+      "minutes_ago": 2880,
+      "place_name": "Old medina",
+      "latitude": 33.6032,
+      "longitude": -7.619,
+      "title": "شكون كيعرف شي خياط مزيان قريب من هنا؟",
+      "content": "عندي جلابة خاصها تتقصر قبل العيد. بغيت شي واحد خدمتو نقية وما كيتعطلش.",
+      "answers": [
+        {
+          "author": "Nora",
+          "metres": 350,
+          "content": "كاين واحد فالزنقة اللي مورا الجامع، خدمتو مزيانة وكيوجدها ف يومين."
+        },
+        {
+          "author": "Khadija",
+          "metres": 800,
+          "content": "حتى أنا كنتعامل معاه. وصي عليه بكري قبل العيد حيت كيولي عندو الضغط."
+        }
+      ],
+      "liked_by": [
+        "Lina",
+        "Hajar",
+        "Karim"
+      ]
+    },
+    {
+      "author": "Hamza",
+      "minutes_ago": 70,
+      "place_name": "Hassan II Mosque",
+      "latitude": 33.6085,
+      "longitude": -7.6326,
+      "title": "Where is the best spot to watch the sunset with my parents?",
+      "content": "They are visiting for the first time and my father cannot walk very far. Somewhere with a bench would be ideal.",
+      "answers": [
+        {
+          "author": "Aya",
+          "metres": 350,
+          "content": "The esplanade itself. Sit on the low wall facing the sea, the light on the minaret is worth it."
+        },
+        {
+          "author": "Reda",
+          "metres": 1500,
+          "content": "Arrive half an hour early and bring a jacket, the wind picks up as soon as the sun is down."
+        }
+      ],
+      "liked_by": [
+        "Sara",
+        "Meryem",
+        "Salma",
+        "Nora",
+        "Imane"
+      ]
+    },
+    {
+      "author": "Ghita",
+      "minutes_ago": 240,
+      "place_name": "Gauthier",
+      "latitude": 33.5905,
+      "longitude": -7.6315,
+      "title": "Un bon kiné qui accepte les urgences ?",
+      "content": "Je me suis bloqué le dos ce matin en soulevant un carton. J'aimerais voir quelqu'un aujourd'hui ou demain.",
+      "answers": [],
+      "liked_by": [
+        "Anas"
+      ]
+    },
+    {
+      "author": "Ilyas",
+      "minutes_ago": 8,
+      "place_name": "Mohammed V square",
+      "latitude": 33.5912,
+      "longitude": -7.619,
+      "title": "Is the tram running normally right now?",
+      "content": "I have been waiting for fifteen minutes and the board is empty. Should I take a taxi?",
+      "answers": [],
+      "liked_by": []
+    },
+    {
+      "author": "Zineb",
+      "minutes_ago": 530,
+      "place_name": "Racine",
+      "latitude": 33.5925,
+      "longitude": -7.64,
+      "title": "Anyone giving away moving boxes?",
+      "content": "I am moving out on Saturday and need about fifteen. I can come and pick them up this evening.",
+      "answers": [
+        {
+          "author": "Mehdi",
+          "metres": 900,
+          "content": "I have twelve, still flat, from my move last week. They are yours."
+        }
+      ],
+      "liked_by": [
+        "Mehdi",
+        "Kenza"
+      ]
+    },
+    {
+      "author": "Omar",
+      "minutes_ago": 2100,
+      "place_name": "Anfa",
+      "latitude": 33.585,
+      "longitude": -7.652,
+      "title": "Which school run traffic should I avoid in the morning?",
+      "content": "We are visiting apartments and I want to know what the streets are really like at 8:00.",
+      "answers": [
+        {
+          "author": "Salma",
+          "metres": 700,
+          "content": "Everything around the big schools is blocked from 7:45 to 8:20. Come and see for yourself on a Monday, it is the worst day."
+        }
+      ],
+      "liked_by": [
+        "Ghita"
+      ]
+    },
+    {
+      "author": "Aya",
+      "minutes_ago": 1700,
+      "place_name": "Bourgogne",
+      "latitude": 33.5995,
+      "longitude": -7.643,
+      "title": "Cours de darija pour débutants, le soir ?",
+      "content": "Je travaille en français toute la journée et j'aimerais enfin pouvoir discuter avec mes voisins.",
+      "answers": [
+        {
+          "author": "Imane",
+          "metres": 400,
+          "content": "On fait un échange le mercredi soir : une heure de darija, une heure de français. Viens, c'est gratuit et on rigole bien."
+        },
+        {
+          "author": "Tarik",
+          "metres": 2300,
+          "content": "Le meilleur cours, c'est l'épicier du coin. Dix minutes par jour !"
+        }
+      ],
+      "liked_by": [
+        "Lina",
+        "Amine",
+        "Hajar",
+        "Youssef",
+        "Meryem"
+      ]
+    },
+    {
+      "author": "Karim",
+      "minutes_ago": 4300,
+      "place_name": "Sidi Belyout",
+      "latitude": 33.597,
+      "longitude": -7.615,
+      "title": "Who repairs a phone screen without losing the data?",
+      "content": "It still rings but I cannot see anything. All the photos of my daughter are on it.",
+      "answers": [
+        {
+          "author": "Ayoub",
+          "metres": 450,
+          "content": "Ask them to do it in front of you, it takes about forty minutes. And back up as soon as it lights up again."
+        }
+      ],
+      "liked_by": [
+        "Khadija",
+        "Sara"
+      ]
+    },
+    {
+      "author": "Reda",
+      "minutes_ago": 150,
+      "place_name": "Oasis",
+      "latitude": 33.556,
+      "longitude": -7.633,
+      "title": "Looking for a fifth player tonight, 20:00",
+      "content": "Five-a-side near the station. Friendly level, someone just cancelled on us.",
+      "answers": [
+        {
+          "author": "Hamza",
+          "metres": 1700,
+          "content": "I am in. I have not played since summer, be kind."
+        },
+        {
+          "author": "Ayoub",
+          "metres": 2600,
+          "content": "If anyone else drops out, call me."
+        }
+      ],
+      "liked_by": [
+        "Ilyas",
+        "Hamza",
+        "Yassine"
+      ]
+    },
+    {
+      "author": "Sara",
+      "minutes_ago": 50,
+      "place_name": "Hassan Tower",
+      "latitude": 34.0241,
+      "longitude": -6.8229,
+      "title": "Where can I print two pages before noon?",
+      "content": "I need a signed copy of my rental contract today and I do not have a printer yet.",
+      "answers": [
+        {
+          "author": "Amine",
+          "metres": 900,
+          "content": "There are copy shops on the streets around the university faculties. They print from a USB key or an email."
+        },
+        {
+          "author": "Meryem",
+          "metres": 300,
+          "content": "My office is next door. Send it over and I will leave it at the front desk for you."
+        }
+      ],
+      "liked_by": [
+        "Mehdi",
+        "Kenza"
+      ]
+    },
+    {
+      "author": "Amine",
+      "minutes_ago": 300,
+      "place_name": "Agdal",
+      "latitude": 34.001,
+      "longitude": -6.848,
+      "title": "Un dentiste qui prend les nouveaux patients cette semaine ?",
+      "content": "Je viens d'emménager dans le quartier et j'ai cassé un plombage. Pas d'urgence vitale, mais j'aimerais éviter d'attendre deux semaines.",
+      "answers": [],
+      "liked_by": [
+        "Nora",
+        "Sara"
+      ]
+    },
+    {
+      "author": "Nora",
+      "minutes_ago": 4320,
+      "place_name": "Salé tram stop",
+      "latitude": 34.0365,
+      "longitude": -6.8165,
+      "title": "Does the tram get crowded in the morning towards Rabat?",
+      "content": "I start a new job on Monday and need to be there at 8:30. Should I plan for an earlier tram?",
+      "answers": [
+        {
+          "author": "Youssef",
+          "metres": 600,
+          "content": "Between 7:30 and 8:15 it is packed. Before 7:20 you can usually sit."
+        },
+        {
+          "author": "Hajar",
+          "metres": 1200,
+          "content": "Stand near the back doors. More air, and you get out first."
+        }
+      ],
+      "liked_by": [
+        "Zineb"
+      ]
+    },
+    {
+      "author": "Meryem",
+      "minutes_ago": 120,
+      "place_name": "Kasbah of the Udayas",
+      "latitude": 34.0309,
+      "longitude": -6.8365,
+      "title": "Can you visit the gardens with a pushchair?",
+      "content": "We have a two-year-old and a lot of ambition.",
+      "answers": [
+        {
+          "author": "Karim",
+          "metres": 200,
+          "content": "Yes, but take the lower gate. The upper streets are all steps."
+        }
+      ],
+      "liked_by": [
+        "Aya",
+        "Salma"
+      ]
+    },
+    {
+      "author": "Anas",
+      "minutes_ago": 900,
+      "place_name": "Hay Riad",
+      "latitude": 33.956,
+      "longitude": -6.869,
+      "title": "Which bus goes to the airport early in the morning?",
+      "content": "My flight is at 7:00 on Sunday and I would rather not pay for a taxi.",
+      "answers": [],
+      "liked_by": [
+        "Reda"
+      ]
+    },
+    {
+      "author": "Imane",
+      "minutes_ago": 2500,
+      "place_name": "Océan",
+      "latitude": 34.023,
+      "longitude": -6.848,
+      "title": "Surf lessons for a complete beginner?",
+      "content": "I am 41, I have never stood on a board, and I have decided this is the year.",
+      "answers": [
+        {
+          "author": "Yassine",
+          "metres": 700,
+          "content": "Go on a weekday morning, when the waves are small and the teacher has time for you. You will love it."
+        }
+      ],
+      "liked_by": [
+        "Ghita",
+        "Kenza",
+        "Lina"
+      ]
+    },
+    {
+      "author": "Lina",
+      "minutes_ago": 5760,
+      "place_name": "Guéliz",
+      "latitude": 31.6347,
+      "longitude": -8.01,
+      "title": "Where do you buy a second-hand bike in Marrakech?",
+      "content": "City bike, nothing fancy, for a ten-minute commute. I would rather buy from a workshop that can also repair it.",
+      "answers": [
+        {
+          "author": "Mehdi",
+          "metres": 1200,
+          "content": "The repair workshops outside the medina walls often have a few for sale. Test the brakes first."
+        },
+        {
+          "author": "Zineb",
+          "metres": 500,
+          "content": "Ask for a lock at the same time, you will get a better price for both."
+        }
+      ],
+      "liked_by": [
+        "Amine",
+        "Youssef"
+      ]
+    },
+    {
+      "author": "Tarik",
+      "minutes_ago": 45,
+      "place_name": "Jemaa el-Fna",
+      "latitude": 31.6258,
+      "longitude": -7.9891,
+      "title": "Lost: a small red backpack near the juice stalls",
+      "content": "It has my daughter's drawing book in it. Nothing valuable to anyone else, and everything to her.",
+      "answers": [
+        {
+          "author": "Khadija",
+          "metres": 150,
+          "content": "One of the juice sellers found a red bag twenty minutes ago and kept it behind the counter. Ask at the row closest to the mosque."
+        },
+        {
+          "author": "Ilyas",
+          "metres": 400,
+          "content": "Walking past there now, I will ask too."
+        }
+      ],
+      "liked_by": [
+        "Sara",
+        "Imane",
+        "Nora",
+        "Aya",
+        "Omar",
+        "Hajar",
+        "Lina",
+        "Kenza"
+      ]
+    },
+    {
+      "author": "Hajar",
+      "minutes_ago": 700,
+      "place_name": "Majorelle",
+      "latitude": 31.6415,
+      "longitude": -8.003,
+      "title": "Is there a quiet hour at the garden?",
+      "content": "I would like to draw there, not queue there.",
+      "answers": [
+        {
+          "author": "Reda",
+          "metres": 800,
+          "content": "The first slot of the day, in the middle of the week. By ten the buses arrive."
+        }
+      ],
+      "liked_by": [
+        "Meryem"
+      ]
+    },
+    {
+      "author": "Yassine",
+      "minutes_ago": 1300,
+      "place_name": "Mellah",
+      "latitude": 31.62,
+      "longitude": -7.983,
+      "title": "Where do you sharpen kitchen knives?",
+      "content": "Mine could not cut a tomato if it asked nicely.",
+      "answers": [],
+      "liked_by": [
+        "Karim"
+      ]
+    },
+    {
+      "author": "Ayoub",
+      "minutes_ago": 60,
+      "place_name": "Bab Boujloud",
+      "latitude": 34.0617,
+      "longitude": -4.984,
+      "title": "Can a taxi get close to the tanneries?",
+      "content": "My grandmother wants to see them again and she walks with a cane.",
+      "answers": [
+        {
+          "author": "Ghita",
+          "metres": 350,
+          "content": "Ask for Rcif square. From there it is flat, and about ten minutes at her pace."
+        }
+      ],
+      "liked_by": [
+        "Salma",
+        "Khadija",
+        "Tarik"
+      ]
+    },
+    {
+      "author": "Kenza",
+      "minutes_ago": 1900,
+      "place_name": "Ville nouvelle",
+      "latitude": 34.037,
+      "longitude": -5.001,
+      "title": "A calm library to study at in the evening?",
+      "content": "My exams are in three weeks and my little brothers have discovered drums.",
+      "answers": [
+        {
+          "author": "Anas",
+          "metres": 600,
+          "content": "The university one closes late during exams. Bring a jumper, they love the air conditioning."
+        }
+      ],
+      "liked_by": [
+        "Aya",
+        "Hamza"
+      ]
+    },
+    {
+      "author": "Mehdi",
+      "minutes_ago": 7200,
+      "place_name": "Grand Socco",
+      "latitude": 35.7845,
+      "longitude": -5.813,
+      "title": "Anyone up for a weekly board game evening in Tangier?",
+      "content": "I have about fifteen games and a big table, but only two players.",
+      "answers": [
+        {
+          "author": "Omar",
+          "metres": 500,
+          "content": "Finally! I can do Wednesdays."
+        },
+        {
+          "author": "Salma",
+          "metres": 900,
+          "content": "Me too, and I will bring the msemen."
+        }
+      ],
+      "liked_by": [
+        "Lina",
+        "Amine",
+        "Zineb"
+      ]
+    },
+    {
+      "author": "Aya",
+      "minutes_ago": 200,
+      "place_name": "Tangier Ville station",
+      "latitude": 35.771,
+      "longitude": -5.785,
+      "title": "How early should I be there for the fast train?",
+      "content": "It is my first time, with two big bags and a very organised mother.",
+      "answers": [
+        {
+          "author": "Tarik",
+          "metres": 300,
+          "content": "Thirty minutes is comfortable. Your mother will say an hour."
+        }
+      ],
+      "liked_by": [
+        "Imane",
+        "Ayoub"
+      ]
+    },
+    {
+      "author": "Hamza",
+      "minutes_ago": 3000,
+      "place_name": "Marshan",
+      "latitude": 35.79,
+      "longitude": -5.822,
+      "title": "Good place to fly a kite with children?",
+      "content": "We made one. It may or may not fly.",
+      "answers": [],
+      "liked_by": [
+        "Meryem"
+      ]
+    },
+    {
+      "author": "Zineb",
+      "minutes_ago": 100,
+      "place_name": "Agadir beach",
+      "latitude": 30.418,
+      "longitude": -9.606,
+      "title": "Is the water calm enough for children today?",
+      "content": "We are three streets away and they already have their swimsuits on.",
+      "answers": [
+        {
+          "author": "Ilyas",
+          "metres": 250,
+          "content": "Flat this morning on the side of the port. The flag was green ten minutes ago."
+        }
+      ],
+      "liked_by": [
+        "Nora",
+        "Kenza"
+      ]
+    },
+    {
+      "author": "Reda",
+      "minutes_ago": 2600,
+      "place_name": "Souk El Had",
+      "latitude": 30.41,
+      "longitude": -9.579,
+      "title": "What time does the souk get crowded?",
+      "content": "I am looking for argan oil and for my patience.",
+      "answers": [
+        {
+          "author": "Hajar",
+          "metres": 900,
+          "content": "Go right at opening. By eleven you will lose both."
+        }
+      ],
+      "liked_by": [
+        "Ghita",
+        "Yassine"
+      ]
+    }
+  ]
+}
