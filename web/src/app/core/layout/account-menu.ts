@@ -67,7 +67,7 @@ import { Toaster } from '../toast/toaster';
       font-size: 0.9375rem;
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
       .menu {
         inset: 4.5rem 1rem auto auto;
       }

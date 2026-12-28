@@ -17,6 +17,8 @@ body {
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  // No waiting for a second tap.
+  touch-action: manipulation;
 }
 
 h1,
@@ -125,7 +127,7 @@ a {
 
 // How a page takes its place.
 .arrive {
-  animation: arrive 0.5s var(--qrib-glide) backwards;
+  animation: arrive 0.3s var(--qrib-glide) backwards;
 }
 
 @keyframes arrive {

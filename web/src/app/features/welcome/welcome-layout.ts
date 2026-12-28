@@ -22,7 +22,7 @@ import { SCENES, Scene } from './scenes';
 const STEP_MS = 2_600;
 const STEPS = ['question', 'answer', 'pause'] as const;
 /** As in welcome-layout.scss. */
-const WIDE_SCREEN = '(min-width: 992px)';
+const WIDE_SCREEN = '(min-width: 992px), (orientation: landscape) and (max-height: 500px)';
 
 /** What a visitor sees first: a city at night whose people help each other, and the way in. */
 @Component({
@@ -34,7 +34,7 @@ const WIDE_SCREEN = '(min-width: 992px)';
       <h1>Someone nearby knows.</h1>
       <p>Ask about any place. People within {{ radiusKm }}&nbsp;km answer.</p>
     </header>
-    <main class="glass" (focusin)="isBusy.set(true)" (focusout)="isBusy.set(false)">
+    <main #form class="glass" (focusin)="isBusy.set(true)" (focusout)="isBusy.set(false)">
       <ng-content />
     </main>
   `,
@@ -48,6 +48,7 @@ export class WelcomeLayout {
   protected readonly isBusy = signal(false);
   private readonly step = signal(0);
   private readonly words = viewChild.required<ElementRef<HTMLElement>>('words');
+  private readonly form = viewChild.required<ElementRef<HTMLElement>>('form');
   private readonly isWide = signal(true);
   /** Whether enough of the city can be seen to put people in it. */
   private readonly hasRoom = signal(true);
@@ -101,7 +102,7 @@ export class WelcomeLayout {
       const bubbles = this.people();
       const speaking = bubbles.filter(({ text }) => text);
       this.stage.show({
-        camera: { kind: 'orbit', center: DEFAULT_CITY },
+        camera: { kind: 'orbit', center: DEFAULT_CITY, isPaused: this.isBusy() },
         // Whoever speaks comes first, and gets the room.
         bubbles: [...speaking, ...bubbles.filter(({ text }) => !text)],
         isArrival: true,
@@ -119,11 +120,12 @@ export class WelcomeLayout {
   /** The city turns in what the words and the form leave of the screen. */
   private measure(): void {
     const { offsetTop } = this.words().nativeElement;
+    const { clientWidth } = this.form().nativeElement;
     this.isWide.set(matchMedia(WIDE_SCREEN).matches);
-    this.hasRoom.set(this.isWide() || offsetTop > 260);
+    this.hasRoom.set(offsetTop > 260 || (this.isWide() && innerHeight > 500));
     this.stage.insets.set(
       this.isWide()
-        ? { top: 40, right: 460, bottom: innerHeight * 0.34, left: 0 }
+        ? { top: 40, right: clientWidth + 56, bottom: innerHeight - offsetTop, left: 0 }
         : { top: 64, right: 0, bottom: innerHeight - offsetTop, left: 0 },
     );
   }

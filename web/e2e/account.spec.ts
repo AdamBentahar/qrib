@@ -76,3 +76,13 @@ test('people choose their portrait, and others see it', async ({ page }) => {
   await expect(mine).toBeVisible();
   expect(await picture(mine)).toBe(chosen);
 });
+
+test('the whole form can be reached on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto('/sign-up');
+
+  const title = page.getByRole('heading', { name: 'Create your account' });
+  await expect(title).toBeInViewport();
+  await page.getByRole('button', { name: 'Create account' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: 'Create account' })).toBeInViewport();
+});

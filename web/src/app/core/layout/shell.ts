@@ -3,6 +3,7 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  Injector,
   effect,
   inject,
   signal,
@@ -18,7 +19,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { filter, fromEvent, map, startWith } from 'rxjs';
+import { debounceTime, filter, fromEvent, map, startWith } from 'rxjs';
 import { Icon } from '../../shared/icon/icon';
 import { Logo } from '../../shared/logo/logo';
 import { MapStage } from '../../shared/map/map-stage';
@@ -32,9 +33,11 @@ export interface SheetData {
   isFocused?: boolean;
 }
 
+/** The pages that people come back to, and expect as they left them. */
+const LISTS = ['/', '/favorites'];
 const DEFAULTS: SheetData = { mapShare: 0.4 };
 /** As in shell.scss. */
-const WIDE_SCREEN = '(min-width: 768px)';
+const WIDE_SCREEN = '(min-width: 768px), (orientation: landscape) and (max-height: 500px)';
 
 /**
  * The frame around the pages of a user. On a computer they are in a panel next to the map. On a
@@ -49,6 +52,7 @@ const WIDE_SCREEN = '(min-width: 768px)';
   host: { '[class.focused]': 'layout().isFocused', '[class.risen]': 'isRisen()' },
 })
 export class Shell {
+  private readonly injector = inject(Injector);
   private readonly router = inject(Router);
   private readonly stage = inject(MapStage);
   private readonly sheet = viewChild.required<ElementRef<HTMLElement>>('sheet');
@@ -57,6 +61,9 @@ export class Shell {
   /** How far each page was scrolled, to find it like that again when going back. */
   private readonly positions = new Map<string, number>();
   private isGoingBack = false;
+  /** Whether they press the tab of the page they are on, which means: back to the top. */
+  private isStaying = false;
+  private lastWidth = 0;
 
   protected readonly layout = toSignal(
     this.router.events.pipe(
@@ -71,8 +78,11 @@ export class Shell {
   protected readonly isRisen = signal(false);
   private readonly size = toSignal(
     fromEvent(window, 'resize').pipe(
+      debounceTime(120),
+      // The keyboard of a phone takes half of the screen. The map has nothing to do with it.
+      filter(() => innerWidth !== this.lastWidth || !isTyping()),
       startWith(null),
-      map(() => ({ width: innerWidth, height: innerHeight })),
+      map(() => ({ width: (this.lastWidth = innerWidth), height: innerHeight })),
     ),
     { requireSync: true },
   );
@@ -94,10 +104,14 @@ export class Shell {
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.positions.set(this.router.url, this.sheet().nativeElement.scrollTop);
-        this.isGoingBack = event.navigationTrigger === 'popstate';
+        this.isGoingBack =
+          event.navigationTrigger === 'popstate' ||
+          // From a question to the list it came from, whatever the way.
+          (this.router.url.startsWith('/questions/') && LISTS.includes(event.url));
+        this.isStaying = event.url === this.router.url;
       } else if (event instanceof NavigationEnd) {
-        // Once the new page is there.
-        setTimeout(() => this.settle(event.urlAfterRedirects));
+        // Once the new page is there, and before it is painted.
+        afterNextRender(() => this.settle(event.urlAfterRedirects), { injector: this.injector });
       }
     });
     afterNextRender(() => this.settle(this.router.url));
@@ -119,7 +133,7 @@ export class Shell {
 
   private settle(url: string): void {
     const position = this.isGoingBack ? this.positions.get(url) : undefined;
-    this.scrollTo(position ?? this.restingPosition(), 'instant');
+    this.scrollTo(position ?? this.restingPosition(), this.isStaying ? 'smooth' : 'instant');
   }
 
   private scrollTo(top: number, behavior: ScrollBehavior): void {
@@ -132,6 +146,10 @@ export class Shell {
       ? 0
       : this.surface().nativeElement.offsetTop - this.size().height * this.layout().mapShare;
   }
+}
+
+function isTyping(): boolean {
+  return document.activeElement?.matches('input, textarea') ?? false;
 }
 
 function dataOf(route: ActivatedRouteSnapshot): Partial<SheetData> {

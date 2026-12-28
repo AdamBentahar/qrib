@@ -221,3 +221,48 @@ test('a question that was left half written is still there', async ({ browser })
   await page.getByRole('link', { name: 'Ask', exact: true }).click();
   await expect(page.getByLabel('Your question')).toHaveValue('Where is the');
 });
+
+test('on a slow connection, what is already known is there at once', async ({ browser }) => {
+  const area = newArea();
+  const asker = await newPerson(browser, 'Amine', area.kmNorth(0));
+  const [id] = await askMany(asker, 1, () => area.kmNorth(0));
+  const reader = await newPerson(browser, 'Sara', area.kmNorth(0));
+  const answer = { content: 'Behind the station.', location: area.kmNorth(0) };
+  await reader.request.post(`/api/v1/questions/${id}/answers`, { data: { answer } });
+  await reader.reload();
+  const link = reader.getByRole('link', { name: 'Question 1' });
+  await expect(link).toBeVisible();
+
+  await reader.route(`**/api/v1/questions/${id}**`, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+    await route.continue().catch(() => undefined);
+  });
+  await link.click();
+
+  const soon = { timeout: 2_500 };
+  await expect(reader.getByRole('heading', { name: 'Question 1' })).toBeVisible(soon);
+  await expect(reader.getByText('Behind the station.')).toBeVisible(soon);
+});
+
+test('the way back leads to where they were in the list they came from', async ({ browser }) => {
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  const [liked] = await askMany(page, 15, (index) => area.kmNorth(index));
+  await page.request.put(`/api/v1/questions/${liked}/like`);
+  await page.reload();
+  const sheet = page.locator('main.sheet');
+  const scrolled = () => sheet.evaluate((element) => Math.round(element.scrollTop));
+
+  const far = page.getByRole('link', { name: 'Question 12' });
+  await far.scrollIntoViewIfNeeded();
+  await far.click();
+  await expect(page.getByRole('heading', { name: 'Question 12' })).toBeVisible();
+  await page.getByRole('link', { name: 'Nearby' }).first().click();
+  await expect(far).toBeInViewport();
+  expect(await scrolled()).toBeGreaterThan(100);
+
+  await page.goto('/favorites');
+  await page.getByRole('link', { name: 'Question 1' }).click();
+  await page.locator('.back', { hasText: 'Favorites' }).click();
+  await expect(page.getByRole('heading', { name: 'Favorites' })).toBeVisible();
+});
