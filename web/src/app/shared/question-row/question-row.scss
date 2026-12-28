@@ -34,6 +34,12 @@ h2 {
   line-height: 1.3;
   text-wrap: pretty;
 
+  // The whole of it is one tap away.
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
   a {
     color: inherit;
     text-decoration: none;

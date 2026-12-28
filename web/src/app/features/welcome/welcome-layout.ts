@@ -82,6 +82,8 @@ export class WelcomeLayout {
   });
 
   constructor() {
+    // The page before this one may have been scrolled.
+    scrollTo(0, 0);
     afterNextRender(() => this.measure());
     fromEvent(window, 'resize')
       .pipe(takeUntilDestroyed())
