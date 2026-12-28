@@ -14,11 +14,12 @@ import { Auth } from '../../core/auth/auth';
 import { Field } from '../../shared/field/field';
 import { FormError } from '../../shared/field/form-error';
 import { submitWith } from '../../shared/field/form-submission';
+import { PortraitPicker } from './portrait-picker';
 import { WelcomeLayout } from './welcome-layout';
 
 @Component({
   selector: 'app-sign-up-page',
-  imports: [Field, FormError, FormField, FormRoot, RouterLink, WelcomeLayout],
+  imports: [Field, FormError, FormField, FormRoot, PortraitPicker, RouterLink, WelcomeLayout],
   templateUrl: './sign-up-page.html',
 })
 export class SignUpPage {
@@ -28,7 +29,7 @@ export class SignUpPage {
   /** From the query string: the page the visitor was on their way to. */
   readonly returnTo = input('/');
 
-  private readonly registration = signal({ email: '', password: '', name: '' });
+  private readonly registration = signal({ email: '', password: '', name: '', portrait: 0 });
 
   protected readonly form = form(
     this.registration,

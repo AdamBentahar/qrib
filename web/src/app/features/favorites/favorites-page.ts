@@ -63,7 +63,10 @@ export class FavoritesPage {
             : { kind: 'place', center: position ?? DEFAULT_CITY, zoom: 13 },
         bubbles:
           user && position
-            ? [{ id: 'viewer', name: user.name, text: '', kind: 'viewer', ...position }, ...bubbles]
+            ? [
+                { id: 'viewer', portrait: user.portrait, text: '', kind: 'viewer', ...position },
+                ...bubbles,
+              ]
             : bubbles,
       });
     });

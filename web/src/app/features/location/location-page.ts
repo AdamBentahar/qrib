@@ -36,7 +36,7 @@ export class LocationPage {
     effect(() =>
       this.stage.show({
         camera: { kind: 'place', center: pointOf(this.preview() ?? this.start), zoom: 13.5 },
-        picking: { name: this.auth.user()?.name ?? '', text: '', kind: 'viewer' },
+        picking: { portrait: this.auth.user()?.portrait ?? 0, text: '', kind: 'viewer' },
       }),
     );
   }

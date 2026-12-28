@@ -12,6 +12,7 @@ export interface Credentials {
 
 export interface Registration extends Credentials {
   name: string;
+  portrait: number;
 }
 
 interface UserBody<T = User> {

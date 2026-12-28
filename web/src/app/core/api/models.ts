@@ -5,11 +5,14 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  /** The number of the drawing that stands for them. */
+  portrait: number;
 }
 
 export interface Author {
   id: string;
   name: string;
+  portrait: number;
 }
 
 export type AnswerRefusal = 'own_question' | 'location_required' | 'too_far';
@@ -24,6 +27,8 @@ export interface Question {
   distanceM: number | null;
   author: Author;
   answersCount: number;
+  /** Up to three, newest first. */
+  latestAnswers: Answer[];
   likesCount: number;
   liked: boolean;
   answering: { allowed: boolean; reason: AnswerRefusal | null; message: string | null };

@@ -32,7 +32,7 @@ import { prefersDark } from './prefers-dark';
         [style.top]="middle().y"
       >
         <app-map-bubble
-          [name]="pick.name"
+          [portrait]="pick.portrait"
           [text]="pick.text"
           [kind]="pick.kind"
           [class.folded]="!pick.text"

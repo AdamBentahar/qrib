@@ -86,7 +86,11 @@ export class AskPage {
       });
       this.stage.show({
         camera: { kind: 'place', center: this.start, zoom: 15.5 },
-        picking: { name: this.auth.user()?.name ?? '', text: title || 'Here?', kind: 'question' },
+        picking: {
+          portrait: this.auth.user()?.portrait ?? 0,
+          text: title || 'Here?',
+          kind: 'question',
+        },
       });
     });
     effect(() => {

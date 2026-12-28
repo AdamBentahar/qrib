@@ -11,10 +11,10 @@ import { Toaster } from '../toast/toaster';
   template: `
     @if (user(); as user) {
       <button type="button" class="open" aria-label="Your account" popovertarget="account">
-        <app-avatar [name]="user.name" />
+        <app-avatar [portrait]="user.portrait" />
       </button>
       <div id="account" class="menu glass" popover>
-        <app-avatar [name]="user.name" />
+        <app-avatar [portrait]="user.portrait" />
         <p>
           <strong class="d-block">{{ user.name }}</strong>
           <span class="email">{{ user.email }}</span>

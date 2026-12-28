@@ -1,6 +1,10 @@
 <app-welcome-layout>
   <h2 class="mb-3">Create your account</h2>
   <form [formRoot]="form">
+    <app-portrait-picker
+      [portrait]="form.portrait().value()"
+      (portraitChange)="form.portrait().value.set($event)"
+    />
     <app-field
       label="Email"
       controlId="email"

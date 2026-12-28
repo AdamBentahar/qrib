@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { emailOf, expect, newArea, newPerson, signOut, test } from './support';
 
 test('a user signs out, then in again, and lands where they were going', async ({ browser }) => {
@@ -54,4 +55,24 @@ test('a new user reaches the questions of a city in one step', async ({ page }) 
   await page.getByRole('button', { name: 'Tangier' }).click();
 
   await expect(page.getByRole('heading', { name: 'Near Tangier' })).toBeVisible();
+});
+
+test('people choose their portrait, and others see it', async ({ page }) => {
+  await page.goto('/sign-up');
+  await expect(page.getByRole('radio', { name: 'Portrait' }).first()).toBeChecked();
+  await page.getByRole('button', { name: 'Show others' }).click();
+  const choice = page.getByRole('radio', { name: 'Portrait' }).nth(3);
+  await choice.check({ force: true });
+  await expect(choice).toBeChecked();
+  const picture = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).backgroundImage);
+  const chosen = await picture(page.locator('label:has(:checked) app-avatar'));
+
+  await page.getByLabel('Email').fill(`${crypto.randomUUID()}@example.com`);
+  await page.getByLabel('Password').fill('correct horse');
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  const mine = page.getByRole('button', { name: 'Your account' }).locator('app-avatar');
+  await expect(mine).toBeVisible();
+  expect(await picture(mine)).toBe(chosen);
 });
