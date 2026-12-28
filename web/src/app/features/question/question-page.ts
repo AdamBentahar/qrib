@@ -9,8 +9,9 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { EMPTY, Observable, catchError, filter, interval, switchMap } from 'rxjs';
 import { toApiError } from '../../core/api/api-error';
 import { Likes } from '../../core/api/likes';
 import { Answer, Question } from '../../core/api/models';
@@ -29,6 +30,9 @@ import { OnFootPipe } from '../../shared/pipes/on-foot-pipe';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago-pipe';
 import { NearbyQuestions } from '../nearby/nearby-questions';
 import { AnswerForm } from './answer-form';
+
+/** How often to look for new answers. Someone who has just asked is waiting for them. */
+const REFRESH_MS = 8_000;
 
 /** A question and its answers, as a conversation that the people close to it can join. */
 @Component({
@@ -70,6 +74,14 @@ export class QuestionPage {
     stream: ({ params }) => this.api.answers(params),
   });
 
+  /** Whose answer weighs more: the one closest to the place, if one of them is. */
+  protected readonly closestId = computed(() => {
+    const answers = this.answers.hasValue() ? this.answers.value() : [];
+    const nearest = Math.min(...answers.map(({ distanceM }) => distanceM));
+    const closest = answers.filter(({ distanceM }) => distanceM === nearest);
+    return answers.length > 1 && closest.length === 1 ? closest[0].id : null;
+  });
+
   protected readonly error = computed(() => {
     const error = this.question.error();
     return error && toApiError(error.cause ?? error);
@@ -89,7 +101,7 @@ export class QuestionPage {
       const others = this.nearby.feed.questions().filter(({ id }) => id !== question.id);
       const viewer: Bubble[] =
         user && position
-          ? [{ id: 'viewer', name: user.name, text: '', kind: 'viewer', ...position }]
+          ? [{ id: 'viewer', portrait: user.portrait, text: '', kind: 'viewer', ...position }]
           : [];
 
       this.stage.show({
@@ -99,6 +111,13 @@ export class QuestionPage {
       });
       this.stage.activeId.set(question.id);
     });
+    interval(REFRESH_MS)
+      .pipe(
+        filter(() => document.visibilityState === 'visible' && this.answers.hasValue()),
+        switchMap(() => this.newAnswers(this.id())),
+        takeUntilDestroyed(),
+      )
+      .subscribe((answers) => this.receive(answers));
     inject(DestroyRef).onDestroy(() => {
       this.stage.activeId.set(null);
       this.stage.announcedId.set(null);
@@ -116,13 +135,37 @@ export class QuestionPage {
     });
   }
 
-  protected addAnswer(question: Question, answer: Answer): void {
-    const answersCount = question.answersCount + 1;
-    this.question.update((current) => current && { ...current, answersCount });
-    this.nearby.feed.update(question.id, { answersCount });
+  private newAnswers(id: string): Observable<Answer[]> {
+    return this.api.answers(id).pipe(
+      // They may have gone to another question in the meantime.
+      filter(() => id === this.id()),
+      catchError(() => EMPTY),
+    );
+  }
 
+  /** Shows the answers that others gave in the meantime, without moving what is being read. */
+  private receive(answers: Answer[]): void {
+    if (this.answers.hasValue() && answers.length > this.answers.value().length) {
+      this.answers.set(answers);
+      if (this.question.hasValue()) {
+        this.count(this.question.value(), answers);
+      }
+    }
+  }
+
+  /** Keeps the question, here and in the list, in step with its answers. */
+  private count(question: Question, answers: Answer[]): void {
+    const changes = { answersCount: answers.length, latestAnswers: answers.slice(-3).reverse() };
+    this.question.update((current) => current && { ...current, ...changes });
+    this.nearby.feed.update(question.id, changes);
+  }
+
+  protected addAnswer(question: Question, answer: Answer): void {
     if (this.answers.hasValue()) {
-      this.answers.update((answers = []) => [...answers, answer]);
+      // It may have come in with the others already.
+      const answers = [...this.answers.value().filter(({ id }) => id !== answer.id), answer];
+      this.answers.set(answers);
+      this.count(question, answers);
       afterNextRender(
         () =>
           this.host.nativeElement

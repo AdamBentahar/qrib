@@ -21,7 +21,7 @@
 
     <article class="question">
       <div class="who arrive">
-        <app-avatar [name]="item.author.name" />
+        <app-avatar [portrait]="item.author.portrait" />
         <p class="mb-0">
           <strong>{{ refusal === 'own_question' ? 'You' : item.author.name }}</strong>
           <span class="d-block detail">{{ item.createdAt | timeAgo }}</span>
@@ -48,13 +48,16 @@
       @if (answers.hasValue()) {
         @for (answer of answers.value(); track answer.id) {
           <article class="answer arrive" [class.mine]="isMine(answer)">
-            <app-avatar [name]="answer.author.name" />
+            <app-avatar [portrait]="answer.author.portrait" />
             <div class="said">
               <p class="by">
                 <strong>{{ isMine(answer) ? 'You' : answer.author.name }}</strong>&ngsp;<span
                   >within {{ answer.distanceM | distance }}</span
                 >&ngsp;
                 <span>{{ answer.createdAt | timeAgo }}</span>
+                @if (answer.id === closestId()) {
+                  <span class="closest">Closest</span>
+                }
               </p>
               <p class="user-text mb-0" dir="auto">{{ answer.content }}</p>
             </div>

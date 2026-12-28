@@ -15,9 +15,30 @@ test('someone new in town asks a question and a neighbour answers it', async ({ 
   await expect(sara.getByRole('heading', { name: '1 answer' })).toBeVisible();
   await expect(sara.getByLabel('Your answer')).toHaveValue('');
 
-  await amine.reload();
-  await expect(amine.getByText('Behind the station.')).toBeVisible();
+  // Amine does not have to do anything.
+  await expect(amine.getByText('Behind the station.')).toBeVisible({ timeout: 20_000 });
   await expect(amine.locator('.answer')).toContainText('Sara within 1.5 km');
+});
+
+test('the list shows what the last neighbour said', async ({ browser }) => {
+  const area = newArea();
+  const amine = await newPerson(browser, 'Amine', area.kmNorth(0));
+  const [id] = await askMany(amine, 1, () => area.kmNorth(0));
+  for (const [name, content] of [
+    ['Sara', 'Try the market.'],
+    ['Mehdi', 'Closed on Mondays.'],
+  ]) {
+    const neighbour = await newPerson(browser, name, area.kmNorth(0));
+    const answer = { content, location: area.kmNorth(0.2) };
+    await neighbour.request.post(`/api/v1/questions/${id}/answers`, { data: { answer } });
+  }
+
+  await amine.reload();
+
+  const row = amine.locator('app-question-row', { hasText: 'Question 1' });
+  await expect(row).toContainText('Closed on Mondays.');
+  await expect(row).toContainText('2 answers');
+  await expect(row.locator('.faces app-avatar')).not.toHaveCount(0);
 });
 
 test('questions are sorted by distance, and can be limited to a radius', async ({ browser }) => {

@@ -96,6 +96,15 @@ h2 {
   }
 }
 
+// The one who was the closest to the place is the one most likely to know.
+.closest {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--qrib-good) 14%, transparent);
+  color: var(--qrib-good);
+  font-weight: 600;
+}
+
 // What you say yourself is on your side.
 .mine {
   flex-direction: row-reverse;
@@ -107,8 +116,13 @@ h2 {
   }
 
   .by,
-  .by strong {
+  .by strong,
+  .closest {
     color: inherit;
+  }
+
+  .closest {
+    background: rgb(255 255 255 / 20%);
   }
 }
 
