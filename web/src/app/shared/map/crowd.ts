@@ -1,0 +1,51 @@
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const FOLDED_PX = 48;
+const MARGINS_PX = 24;
+const GAP_PX = 6;
+
+/** Unfolds as many bubbles as there is room for, the first ones first. */
+export function unfold(elements: readonly HTMLElement[]): void {
+  // All of the measures first, then all of the changes: mixing them would lay out the page each time.
+  const boxes = elements.map((element) => {
+    const text = element.querySelector('.text');
+    const { left, right, bottom } = element.getBoundingClientRect();
+    return {
+      middle: (left + right) / 2,
+      bottom,
+      width: FOLDED_PX + (text?.scrollWidth ?? 0) + MARGINS_PX,
+    };
+  });
+  const isOpen = chooseOpen(boxes);
+
+  elements.forEach((element, index) => element.classList.toggle('folded', !isOpen[index]));
+}
+
+/** For each bubble, whether it can show its text without covering one that comes before it. */
+export function chooseOpen(
+  bubbles: readonly { middle: number; bottom: number; width: number }[],
+): boolean[] {
+  const taken: Box[] = [];
+
+  return bubbles.map(({ middle, bottom, width }) => {
+    const boxOf = (size: number): Box => ({
+      left: middle - size / 2 - GAP_PX,
+      right: middle + size / 2 + GAP_PX,
+      top: bottom - FOLDED_PX - GAP_PX,
+      bottom: bottom + GAP_PX,
+    });
+    const open = boxOf(width);
+    const hasRoom = !taken.some((box) => overlap(box, open));
+    taken.push(hasRoom ? open : boxOf(FOLDED_PX));
+    return hasRoom;
+  });
+}
+
+function overlap(a: Box, b: Box): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
