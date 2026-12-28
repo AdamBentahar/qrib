@@ -2,9 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  afterNextRender,
   computed,
-  Injector,
   effect,
   inject,
   signal,
@@ -14,7 +12,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRouteSnapshot,
   NavigationEnd,
-  NavigationStart,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -25,6 +22,8 @@ import { Icon } from '../../shared/icon/icon';
 import { Logo } from '../../shared/logo/logo';
 import { MapStage } from '../../shared/map/map-stage';
 import { AccountMenu } from './account-menu';
+import { welcomePages } from './page-arrival';
+import { SheetGrip } from './sheet-grip';
 
 /** How a page wants to share the screen of a phone, in the data of its route. */
 export interface SheetData {
@@ -34,8 +33,6 @@ export interface SheetData {
   isFocused?: boolean;
 }
 
-/** The pages that people come back to, and expect as they left them. */
-const LISTS = ['/', '/favorites'];
 /** What is left of the sheet when the map is open: 6.5rem, as in shell.scss. */
 const PEEK_PX = 104;
 const DEFAULTS: SheetData = { mapShare: 0.4 };
@@ -48,7 +45,7 @@ const WIDE_SCREEN = '(min-width: 768px), (orientation: landscape) and (max-heigh
  */
 @Component({
   selector: 'app-shell',
-  imports: [AccountMenu, Icon, Logo, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AccountMenu, Icon, Logo, RouterLink, RouterLinkActive, RouterOutlet, SheetGrip],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   host: {
@@ -61,17 +58,12 @@ const WIDE_SCREEN = '(min-width: 768px), (orientation: landscape) and (max-heigh
   },
 })
 export class Shell {
-  private readonly injector = inject(Injector);
   private readonly router = inject(Router);
   private readonly stage = inject(MapStage);
   private readonly sheet = viewChild.required<ElementRef<HTMLElement>>('sheet');
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
 
-  /** How far each page was scrolled, to find it like that again when going back. */
-  private readonly positions = new Map<string, number>();
-  private isGoingBack = false;
-  /** Whether they press the tab of the page they are on, which means: back to the top. */
-  private isStaying = false;
   private lastWidth = 0;
 
   protected readonly layout = toSignal(
@@ -88,9 +80,6 @@ export class Shell {
   protected readonly isRisen = signal(false);
   /** How far a finger has pulled the sheet, in pixels. Null when nobody holds it. */
   protected readonly pull = signal<number | null>(null);
-  private grabbedAt = 0;
-  private wasDragged = false;
-
   private readonly size = toSignal(
     fromEvent(window, 'resize').pipe(
       debounceTime(120),
@@ -105,11 +94,12 @@ export class Shell {
   private readonly isWide = computed(
     () => this.size().width > 0 && matchMedia(WIDE_SCREEN).matches,
   );
+  /** How far down the sheet is when the map is open, as in shell.scss. */
+  protected readonly travel = computed(
+    () => (1 - this.layout().mapShare) * this.size().height - PEEK_PX,
+  );
 
   constructor() {
-    // The app says itself where a page starts.
-    history.scrollRestoration = 'manual';
-
     effect(() => {
       const { height } = this.size();
       const { right } = this.surface().nativeElement.getBoundingClientRect();
@@ -131,7 +121,7 @@ export class Shell {
 
     this.stage.tapped.pipe(takeUntilDestroyed()).subscribe(() => {
       if (!this.isWide() && !this.stage.isPicking() && !this.isMapOpen()) {
-        this.toggleMap();
+        this.showMap(true);
       }
     });
     fromEvent(window, 'scroll', { passive: true })
@@ -144,79 +134,18 @@ export class Shell {
           this.isMapOpen.set(false);
         }
       });
-    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
-      if (event instanceof NavigationStart) {
-        this.positions.set(this.router.url, this.isWide() ? this.panel.scrollTop : scrollY);
-        this.isGoingBack =
-          event.navigationTrigger === 'popstate' ||
-          // From a question to the list it came from, whatever the way.
-          (this.router.url.startsWith('/questions/') && LISTS.includes(event.url));
-        this.isStaying = event.url === this.router.url;
-      } else if (event instanceof NavigationEnd) {
-        this.isMapOpen.set(false);
-        // Once the new page is there, and before it is painted.
-        afterNextRender(() => this.settle(event.urlAfterRedirects), { injector: this.injector });
-      }
+    welcomePages({
+      scroller: () => (this.isWide() ? this.sheet().nativeElement : window),
+      page: () => this.page().nativeElement,
+      onArrival: () => this.isMapOpen.set(false),
     });
   }
 
-  protected toggleMap(): void {
-    if (this.wasDragged) {
-      // The end of a pull, which has already been dealt with.
-      this.wasDragged = false;
-      return;
-    }
-    this.showMap(!this.isMapOpen());
-  }
-
-  protected grab(event: PointerEvent): void {
-    this.wasDragged = false;
-    if (scrollY === 0) {
-      this.grabbedAt = event.clientY - (this.isMapOpen() ? this.openPull() : 0);
-      this.pull.set(event.clientY - this.grabbedAt);
-      (event.target as Element).setPointerCapture(event.pointerId);
-    }
-  }
-
-  protected drag({ clientY }: PointerEvent): void {
-    if (this.pull() !== null) {
-      const start = this.isMapOpen() ? this.openPull() : 0;
-      const pull = Math.min(Math.max(clientY - this.grabbedAt, 0), this.openPull());
-      this.wasDragged ||= Math.abs(pull - start) > 6;
-      this.pull.set(pull);
-    }
-  }
-
-  /** Goes on to where the finger was heading. */
-  protected release({ type }: PointerEvent): void {
-    const pull = this.pull();
-    this.pull.set(null);
-    if (pull !== null && this.wasDragged && type === 'pointerup') {
-      const share = pull / this.openPull();
-      this.showMap(this.isMapOpen() ? share > 0.8 : share > 0.2);
-    }
-  }
-
-  private showMap(isOpen: boolean): void {
+  protected showMap(isOpen: boolean): void {
     if (isOpen) {
       scrollTo({ top: 0, behavior: 'instant' });
     }
     this.isMapOpen.set(isOpen);
-  }
-
-  /** How far down the sheet is when the map is open, as in shell.scss. */
-  private openPull(): number {
-    return (1 - this.layout().mapShare) * this.size().height - PEEK_PX;
-  }
-
-  private get panel(): HTMLElement {
-    return this.sheet().nativeElement;
-  }
-
-  private settle(url: string): void {
-    const top = (this.isGoingBack && this.positions.get(url)) || 0;
-    const scroller = this.isWide() ? this.panel : window;
-    scroller.scrollTo({ top, behavior: this.isStaying ? 'smooth' : 'instant' });
   }
 }
 
