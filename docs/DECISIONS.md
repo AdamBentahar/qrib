@@ -105,6 +105,13 @@ The map is the most expensive thing on the screen, so everything else comes firs
 - **The next page is prepared.** The code of the other pages loads while people read, and the answers of a question as
   soon as a pointer or a finger is on it.
 
+### On a phone, the page is a page
+
+The first version put a scrolling sheet above a map that could be moved. It looked right and felt wrong: a swipe on the
+map, the tabs or the reply did nothing, which was more than half of the screen. Now the document itself scrolls, as on any
+website, and the map waits for a tap. The end-to-end tests swipe with touch events: a mouse wheel scrolls what a finger
+cannot, and had hidden the problem.
+
 ## Known limits
 
 - **The name of a place is a suggestion.** It is the closest landmark or street that the map knows, which is not

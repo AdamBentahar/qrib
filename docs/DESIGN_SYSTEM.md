@@ -69,9 +69,11 @@ stop taking turns. They also stop while someone fills in the form next to them.
 
 ### Layout
 
-From 768px, and on a phone on its side: a glass panel next to the map. Below: a sheet over the map. The sheet is an ordinary page that scrolls, with a
-gap at its top through which the map can be touched, so it moves as smoothly as the phone can. Each route says how much of
-the screen the map keeps (`mapShare`), and whether the page is about one thing and needs no navigation (`isFocused`).
+From 768px, and on a phone on its side: a glass panel next to the map. Below: an ordinary page that scrolls over the map,
+from wherever a finger is, the map included. A tap on the map, or a pull on the handle, gives it the screen, and a swipe
+brings the page back. The map only follows a finger while it is open, or while someone chooses a place on it. Each route
+says how much of the screen the map keeps (`mapShare`), and whether the page is about one thing and needs no navigation
+(`isFocused`). Text in fields is at least 16px: an iPhone zooms in on anything smaller.
 
 ## Components
 
