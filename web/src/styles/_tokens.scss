@@ -41,7 +41,7 @@ $radius-control: 0.875rem;
   --qrib-radius-control: #{$radius-control};
   --qrib-radius-group: 1.25rem;
   --qrib-radius-panel: 1.75rem;
-  --qrib-blur: blur(2rem) saturate(180%);
+  --qrib-blur: blur(1.25rem) saturate(180%);
   --qrib-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 14%), 0 0.125rem 0.5rem rgb(0 0 0 / 6%);
 
   // Starts at once and settles without a bounce, like something with weight.
@@ -51,6 +51,13 @@ $radius-control: 0.875rem;
   --qrib-gutter: 1.25rem;
   --qrib-top-bar: 4.25rem;
   --qrib-dock: 6.25rem;
+}
+
+// Blur is the most expensive thing on the screen. See core/device/detail.ts.
+:root[data-detail='light'],
+:root[data-detail='still'] {
+  --qrib-glass: light-dark(rgb(246 246 249 / 97%), rgb(27 28 32 / 97%));
+  --qrib-blur: none;
 }
 
 // Some people find it hard to read on glass, and tell their system so.

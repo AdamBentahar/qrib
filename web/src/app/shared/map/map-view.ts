@@ -1,3 +1,4 @@
+import type { Detail } from '../../core/device/detail';
 import { GeoPoint } from '../../core/location/geo-point';
 
 /** What the map looks at. */
@@ -6,8 +7,8 @@ export type Camera =
   | { kind: 'fit'; points: readonly GeoPoint[] }
   /** Flies over to a place, close enough to see its streets. */
   | { kind: 'place'; center: GeoPoint; zoom: number }
-  /** Turns slowly above a city. */
-  | { kind: 'orbit'; center: GeoPoint };
+  /** Turns slowly above a city, or holds still for a moment. */
+  | { kind: 'orbit'; center: GeoPoint; isPaused?: boolean };
 
 /** The part of the map that is covered by the interface, in pixels from each side. */
 export interface Insets {
@@ -31,6 +32,9 @@ export interface MapOptions {
   camera: Camera;
   insets: Insets;
   mood: Mood;
+  detail: Detail;
+  /** The device cannot follow: go down a step, or to the given level. */
+  onSlow: (to?: Detail) => void;
   /** The map starts to move, by itself or under a hand. */
   onMove: () => void;
   /** The map stands still, or has just finished drawing. */
@@ -49,6 +53,7 @@ export interface MapView {
   look(camera: Camera, insets: Insets): void;
   showReach(reach: Reach | null): void;
   setMood(mood: Mood): void;
+  setDetail(detail: Detail): void;
   /** What people call this place: a landmark, a street. Null when the map does not know. */
   nameOf(place: GeoPoint): string | null;
   destroy(): void;

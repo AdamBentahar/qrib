@@ -14,6 +14,7 @@ const ATTRIBUTION =
 
 export const REACH_SOURCE = 'reach';
 export const TILE_SOURCE = 'tiles';
+export const BUILDINGS = 'building';
 export const LANDMARKS = 'poi';
 export const STREET_NAMES = 'transportation_name';
 
@@ -236,7 +237,7 @@ function layersFor(colors: Palette): LayerSpecification[] {
       layout: { 'line-cap': 'round' },
     },
     {
-      id: 'building',
+      id: BUILDINGS,
       type: 'fill-extrusion',
       ...tiles,
       'source-layer': 'building',
@@ -254,7 +255,7 @@ function layersFor(colors: Palette): LayerSpecification[] {
         ],
         'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
         'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-        'fill-extrusion-opacity': 0.85,
+        'fill-extrusion-opacity': 1,
       },
     },
     {
@@ -312,7 +313,7 @@ export function mapStyle(mood: Mood): StyleSpecification {
   return {
     version: 8,
     glyphs: GLYPHS,
-    transition: { duration: 900, delay: 0 },
+    transition: { duration: 500, delay: 0 },
     sources: {
       tiles: { type: 'vector', url: TILES, attribution: ATTRIBUTION },
       [REACH_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },

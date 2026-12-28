@@ -82,6 +82,9 @@ export function googleMaps(key: string): OpenMap {
     });
 
     const look = (next: Camera, nextInsets: Insets) => {
+      if (next.kind === 'orbit' && next.isPaused) {
+        return;
+      }
       covered = nextInsets;
       if (next.kind === 'fit') {
         const bounds = new LatLngBounds();
@@ -126,6 +129,8 @@ export function googleMaps(key: string): OpenMap {
       },
       // Google does not let an open map change its colours.
       setMood: () => undefined,
+      // Google adapts its map to the device by itself.
+      setDetail: () => undefined,
       // This would need Google's geocoder, and its bill.
       nameOf: () => null,
       destroy: () => {

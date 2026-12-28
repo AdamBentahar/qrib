@@ -1,8 +1,11 @@
 import type { Geometry, Position } from 'geojson';
 import { LngLat, Map as MapLibre, Marker, MercatorCoordinate, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource, LngLatLike } from 'maplibre-gl';
+import type { Detail } from '../../core/device/detail';
 import { GeoPoint, pointAt } from '../../core/location/geo-point';
+import { watchFrames } from './frame-watch';
 import {
+  BUILDINGS,
   LANDMARKS,
   REACH_SOURCE,
   STREET_NAMES,
@@ -16,11 +19,18 @@ import { Camera, fitMargin, Insets, MAX_FIT_ZOOM, MapView, OpenMap, Reach } from
 const TILE_SIZE = 512;
 const TILT = 50;
 /** The same for a street or a country. With `maxDuration`, MapLibre would jump to what is far. */
-const FLIGHT_MS = 1_700;
+const FLIGHT_MS = 900;
+/** Over the strip of map that a phone shows, a long trip is only a wait. */
+const SHORT_FLIGHT_MS = 600;
 const ORBIT_ZOOM = 14.6;
 const ORBIT_MS = 240_000;
 /** Drawing without a pause drains the battery of a phone. */
 const CAN_ORBIT = '(min-width: 992px) and (prefers-reduced-motion: no-preference)';
+
+/** Each pixel costs time, and more than two for each point can hardly be seen. */
+const SHARPNESS: Record<Detail, number> = { full: 2, light: 1.25, still: 1 };
+/** What browsers call the graphics chip of a computer that has none. */
+const NO_CHIP = /swiftshader|llvmpipe|softpipe|basic render/i;
 
 const toLngLat = ({ latitude, longitude }: GeoPoint): LngLatLike => [longitude, latitude];
 
@@ -30,6 +40,8 @@ export const openMap: OpenMap = async ({
   camera,
   insets,
   mood,
+  detail,
+  onSlow,
   onMove,
   onRest,
   onPick,
@@ -37,15 +49,26 @@ export const openMap: OpenMap = async ({
   // Bundlers do not see the worker. It is copied next to the app, see angular.json.
   setWorkerUrl(new URL('maplibre-gl-worker.mjs', document.baseURI).href);
 
+  if (detail === 'full' && hasNoChip()) {
+    detail = 'still';
+    onSlow('still');
+  }
+
   const map = new MapLibre({
     container: element,
     style: mapStyle(mood),
     center: toLngLat(centerOf(camera)),
     zoom: ORBIT_ZOOM - 1.5,
     maxPitch: 60,
+    pixelRatio: sharpness(detail),
+    fadeDuration: detail === 'still' ? 0 : 100,
+    renderWorldCopies: false,
+    refreshExpiredTiles: false,
     attributionControl: { compact: true },
   });
   map.touchZoomRotate.disableRotation();
+  const onFrame = watchFrames(onSlow);
+  map.on('render', () => onFrame(map.isMoving() ? performance.now() : null));
   map.on('movestart', onMove);
   // Again once every street is there, which can be after the move.
   map.on('idle', onRest);
@@ -63,14 +86,17 @@ export const openMap: OpenMap = async ({
     credits?.removeAttribute('open');
   });
   await map.once('style.load');
+  showBuildings(map, detail);
 
+  let shownMood = mood;
+  const pilot = new Pilot(map, detail);
   const view: MapView = {
     pin: (pinned, at) => {
       const marker = new Marker({ element: pinned, anchor: 'bottom', subpixelPositioning: true });
       marker.setLngLat(toLngLat(at)).addTo(map);
       return () => marker.remove();
     },
-    look: (next, covered) => look(map, next, covered),
+    look: (next, covered) => pilot.look(next, covered),
     showReach: (reach) =>
       map.getSource<GeoJSONSource>(REACH_SOURCE)?.setData({
         type: 'Feature',
@@ -78,10 +104,21 @@ export const openMap: OpenMap = async ({
         geometry: { type: 'Polygon', coordinates: reach ? [circle(reach)] : [] },
       }),
     setMood: (next) => {
+      if (next === shownMood) {
+        return;
+      }
+      shownMood = next;
       map.setSky(skyFor(next));
       repaint(next).forEach(({ layer, property, value }) =>
         map.setPaintProperty(layer, property as 'fill-color', value),
       );
+    },
+    setDetail: (next) => {
+      if (map.getPixelRatio() !== sharpness(next)) {
+        map.setPixelRatio(sharpness(next));
+      }
+      showBuildings(map, next);
+      pilot.setDetail(next);
     },
     nameOf: (place) => nearestName(map, place),
     destroy: () => map.remove(),
@@ -90,39 +127,88 @@ export const openMap: OpenMap = async ({
   return view;
 };
 
-function look(map: MapLibre, camera: Camera, insets: Insets): void {
-  switch (camera.kind) {
-    case 'fit':
-      map.flyTo({
-        ...frame(map, camera.points, insets),
-        pitch: 0,
-        bearing: 0,
-        padding: insets,
-        duration: FLIGHT_MS,
-      });
-      break;
-    case 'place':
-      map.flyTo({
-        center: toLngLat(camera.center),
-        zoom: camera.zoom,
-        // Low over a wide map. Over a strip of one, that would mostly show the sky.
-        pitch: map.getContainer().clientHeight - insets.top - insets.bottom > 400 ? TILT : 0,
-        bearing: 0,
-        padding: insets,
-        duration: FLIGHT_MS,
-      });
-      break;
-    case 'orbit':
-      map.jumpTo({
-        center: toLngLat(camera.center),
-        zoom: ORBIT_ZOOM,
-        pitch: 58,
-        bearing: -20,
-        padding: insets,
-      });
-      if (matchMedia(CAN_ORBIT).matches) {
-        map.rotateTo(160, { duration: ORBIT_MS, easing: (progress) => progress });
+const sharpness = (detail: Detail) => Math.min(devicePixelRatio, SHARPNESS[detail]);
+
+/** Whether the processor has to draw everything, which it can do, but not many times a second. */
+function hasNoChip(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const names = gl?.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl?.getParameter(names?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return NO_CHIP.test(name);
+}
+
+function showBuildings(map: MapLibre, detail: Detail): void {
+  map.setLayoutProperty(BUILDINGS, 'visibility', detail === 'still' ? 'none' : 'visible');
+}
+
+/** Takes the map where the page wants it: in flight if the device can follow, at once if not. */
+class Pilot {
+  private last: Camera | null = null;
+  private lastGoal = '';
+
+  constructor(
+    private readonly map: MapLibre,
+    private detail: Detail,
+  ) {}
+
+  setDetail(detail: Detail): void {
+    this.detail = detail;
+    if (detail === 'still' && this.last?.kind === 'orbit') {
+      this.map.stop();
+    }
+  }
+
+  look(camera: Camera, insets: Insets): void {
+    const { map, last } = this;
+    const goalKey = JSON.stringify([camera, insets]);
+    if (goalKey === this.lastGoal) {
+      return;
+    }
+    this.lastGoal = goalKey;
+    this.last = camera;
+
+    if (camera.kind === 'orbit') {
+      if (last?.kind !== 'orbit' || !camera.isPaused) {
+        this.orbit(camera.center, insets, last?.kind === 'orbit' ? map.getBearing() : -20);
       }
+      if (camera.isPaused) {
+        map.stop();
+      }
+      return;
+    }
+
+    const goal =
+      camera.kind === 'fit'
+        ? { ...frame(map, camera.points, insets), pitch: 0 }
+        : { center: toLngLat(camera.center), zoom: camera.zoom, pitch: this.tilt(insets) };
+    const view = { ...goal, bearing: 0, padding: insets };
+    // The first time, there is nowhere to come from.
+    if (last === null || this.detail === 'still') {
+      map.jumpTo(view);
+    } else {
+      const isNarrow = map.getContainer().clientWidth < 768;
+      map.flyTo({ ...view, duration: isNarrow ? SHORT_FLIGHT_MS : FLIGHT_MS });
+    }
+  }
+
+  /** Low over a wide map. Over a strip of one, that would mostly show the sky. */
+  private tilt({ top, bottom }: Insets): number {
+    const height = this.map.getContainer().clientHeight - top - bottom;
+    return height > 400 && this.detail !== 'still' ? TILT : 0;
+  }
+
+  private orbit(center: GeoPoint, insets: Insets, bearing: number): void {
+    this.map.jumpTo({
+      center: toLngLat(center),
+      zoom: ORBIT_ZOOM,
+      pitch: this.detail === 'still' ? 0 : 58,
+      bearing,
+      padding: insets,
+    });
+    if (matchMedia(CAN_ORBIT).matches && this.detail !== 'still') {
+      this.map.rotateTo(bearing + 179, { duration: ORBIT_MS, easing: (progress) => progress });
+    }
   }
 }
 
