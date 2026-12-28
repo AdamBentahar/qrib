@@ -44,6 +44,8 @@ export interface MapOptions {
    * flights of the map itself do not count: they can be cut short anywhere.
    */
   onPick: (center: GeoPoint) => void;
+  /** Someone taps the map itself, and nobody on it. */
+  onTap: () => void;
 }
 
 /** What the app needs from a map, whoever draws it. */
@@ -54,6 +56,8 @@ export interface MapView {
   showReach(reach: Reach | null): void;
   setMood(mood: Mood): void;
   setDetail(detail: Detail): void;
+  /** Whether a hand moves the map. If not, a swipe over it scrolls the page. */
+  setTouchable(isTouchable: boolean): void;
   /** What people call this place: a landmark, a street. Null when the map does not know. */
   nameOf(place: GeoPoint): string | null;
   destroy(): void;

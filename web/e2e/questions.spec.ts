@@ -1,4 +1,4 @@
-import { ask, askMany, expect, goHome, newArea, newPerson, test } from './support';
+import { ask, askMany, expect, goHome, newArea, newPerson, swipeUp, test } from './support';
 
 test('someone new in town asks a question and a neighbour answers it', async ({ browser }) => {
   const area = newArea();
@@ -250,8 +250,9 @@ test('the way back leads to where they were in the list they came from', async (
   const [liked] = await askMany(page, 15, (index) => area.kmNorth(index));
   await page.request.put(`/api/v1/questions/${liked}/like`);
   await page.reload();
-  const sheet = page.locator('main.sheet');
-  const scrolled = () => sheet.evaluate((element) => Math.round(element.scrollTop));
+  // The panel scrolls on a computer, and the page itself on a phone.
+  const scrolled = () =>
+    page.evaluate(() => Math.max(scrollY, document.querySelector('main.sheet')!.scrollTop));
 
   const far = page.getByRole('link', { name: 'Question 12' });
   await far.scrollIntoViewIfNeeded();
@@ -265,4 +266,42 @@ test('the way back leads to where they were in the list they came from', async (
   await page.getByRole('link', { name: 'Question 1' }).click();
   await page.locator('.back', { hasText: 'Favorites' }).click();
   await expect(page.getByRole('heading', { name: 'Favorites' })).toBeVisible();
+});
+
+test('a finger scrolls the page from wherever it is on a phone', async ({ browser, isMobile }) => {
+  test.skip(!isMobile);
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  await askMany(page, 12, (index) => area.kmNorth(index));
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Question 1', exact: true })).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+
+  const places = { map: 0.25, list: 0.6, tabs: 0.93 };
+  for (const [place, share] of Object.entries(places)) {
+    await page.evaluate(() => scrollTo(0, 0));
+    await swipeUp(page, width / 2, height * share, 150);
+    await expect.poll(() => page.evaluate(() => scrollY), place).toBeGreaterThan(80);
+  }
+});
+
+test('a tap opens the map of a phone, and a swipe brings the list back', async ({
+  browser,
+  isMobile,
+}) => {
+  test.skip(!isMobile);
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  await askMany(page, 8, (index) => area.kmNorth(index));
+  await page.reload();
+  await expect(page.locator('app-question-row')).toHaveCount(8);
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+
+  await page.touchscreen.tap(30, 130);
+  await expect(page.getByRole('button', { name: 'Show list' })).toBeVisible();
+
+  await page.waitForTimeout(600);
+  await swipeUp(page, width / 2, height - 30, 150);
+  await expect(page.getByRole('button', { name: 'Show map' })).toBeAttached();
 });

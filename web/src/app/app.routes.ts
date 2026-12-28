@@ -26,13 +26,13 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 'Nearby questions | Qrib',
-        data: sheet({ mapShare: 0.42 }),
+        data: sheet({ mapShare: 0.38 }),
         loadComponent: () => import('./features/nearby/nearby-page').then((m) => m.NearbyPage),
       },
       {
         path: 'location',
         title: 'Where are you? | Qrib',
-        data: sheet({ mapShare: 0.42, isFocused: true }),
+        data: sheet({ mapShare: 0.4, isFocused: true }),
         loadComponent: () =>
           import('./features/location/location-page').then((m) => m.LocationPage),
       },

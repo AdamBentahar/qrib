@@ -1,6 +1,8 @@
 :host {
   position: fixed;
   inset: 0;
+  // Not the height of the window: that changes while a phone hides its address bar.
+  height: 100svh;
   // Keeps the z-indexes of the map below the interface.
   isolation: isolate;
   background: var(--qrib-map);

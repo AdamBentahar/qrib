@@ -1,18 +1,10 @@
-// The map is behind all of this, and gets every touch that is not for the interface.
+// On a phone, this is an ordinary page that scrolls over the map, from wherever it is touched.
 :host {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-
-header,
-nav,
-.surface {
-  pointer-events: auto;
+  display: block;
 }
 
 header {
-  position: absolute;
+  position: fixed;
   z-index: 2;
   top: calc(env(safe-area-inset-top) + 0.75rem);
   right: 0.875rem;
@@ -47,7 +39,7 @@ header {
 // The navigation floats over the page, within reach of a thumb. Asking stands apart: it is the one
 // thing that people come here to do.
 nav {
-  position: absolute;
+  position: fixed;
   z-index: 3;
   bottom: calc(env(safe-area-inset-bottom) + 1rem);
   left: 0;
@@ -75,7 +67,8 @@ nav {
     pointer-events: none;
   }
 
-  :host(.focused) & {
+  :host(.focused) &,
+  :host(.map-open) & {
     opacity: 0;
     transform: translateY(1.5rem);
     visibility: hidden;
@@ -137,25 +130,19 @@ nav {
   }
 }
 
+// Leaves the map its share of the screen, see SheetData.
 .sheet {
-  position: absolute;
-  inset: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-
-  &:focus {
-    outline: none;
-  }
-}
-
-.gap {
-  height: calc(100dvh - 11.5rem);
+  padding-top: calc(var(--map-share) * 100svh);
+  // Nothing here: a touch goes through to the map.
+  pointer-events: none;
 }
 
 .surface {
   position: relative;
-  min-height: calc(100dvh - var(--qrib-top-bar));
+  z-index: 1;
+  pointer-events: auto;
+  transition: transform 0.45s var(--qrib-glide);
+  min-height: calc(100svh - var(--qrib-top-bar));
   padding: 0 var(--qrib-gutter) var(--qrib-dock);
   border-radius: var(--qrib-radius-panel) var(--qrib-radius-panel) 0 0;
   background: var(--qrib-ground);
@@ -163,6 +150,17 @@ nav {
 
   :host(.focused) & {
     padding-bottom: 0;
+  }
+
+  // Just enough is left to bring it back.
+  :host(.map-open) & {
+    transform: translateY(calc((1 - var(--map-share)) * 100svh - 6.5rem));
+  }
+
+  // Under the finger.
+  :host(.dragged) & {
+    transform: translateY(var(--drag));
+    transition: none;
   }
 }
 
@@ -175,6 +173,7 @@ nav {
   border: 0;
   margin: 0 auto;
   background: none;
+  touch-action: none;
 
   &::before {
     display: block;
@@ -207,7 +206,11 @@ nav {
   .sheet {
     --qrib-surface: light-dark(rgb(255 255 255 / 86%), rgb(255 255 255 / 7%));
 
+    position: fixed;
     inset: 1rem auto 1rem 1rem;
+    overflow: hidden auto;
+    padding: 0;
+    overscroll-behavior: contain;
     width: clamp(21rem, 31vw, 27rem);
     border: 1px solid var(--qrib-rim);
     border-radius: var(--qrib-radius-panel);
@@ -230,7 +233,6 @@ nav {
     }
   }
 
-  .gap,
   .grip {
     display: none;
   }

@@ -8,9 +8,12 @@
   --bs-form-invalid-color: var(--qrib-error);
 }
 
+html {
+  // Pulling past the end stays in the page, and does not close or reload what is around it.
+  overscroll-behavior-y: contain;
+}
+
 body {
-  overflow: hidden;
-  height: 100dvh;
   font-feature-settings: 'tnum', 'ss03', 'cv11';
   letter-spacing: -0.011em;
   // What people type can hold a word longer than the screen.

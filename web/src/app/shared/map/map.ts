@@ -111,6 +111,10 @@ export class MapComponent {
       untracked(() => view?.setDetail(detail));
     });
     effect(() => {
+      const [view, isTouchable] = [this.view(), this.stage.isTouchable()];
+      untracked(() => view?.setTouchable(isTouchable));
+    });
+    effect(() => {
       const [view, mood] = [this.view(), this.mood()];
       untracked(() => view?.setMood(mood));
     });
@@ -149,6 +153,7 @@ export class MapComponent {
           this.makeRoom();
           this.nameThePick();
         },
+        onTap: () => this.stage.tapped.next(),
         onPick: (center) => {
           this.stage.picked.set(center);
           this.nameThePick();

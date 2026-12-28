@@ -102,3 +102,18 @@ export async function expectAccessible(page: Page): Promise<void> {
 }
 
 export { expect, test };
+
+/** Moves a real finger, unlike `mouse.wheel`, which also scrolls what a finger cannot. */
+export async function swipeUp(page: Page, x: number, y: number, distance: number): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: at === undefined ? [] : [{ x, y: at }],
+    });
+  await send('touchStart', y);
+  for (let step = 1; step <= 10; step++) {
+    await send('touchMove', y - (distance * step) / 10);
+  }
+  await send('touchEnd');
+}

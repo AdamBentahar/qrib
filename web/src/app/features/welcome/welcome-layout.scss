@@ -1,11 +1,10 @@
 // Always at night, whatever the appearance of the system.
 :host {
-  position: fixed;
-  inset: 0;
+  position: relative;
   display: flex;
+  min-height: 100svh;
   flex-direction: column;
   align-items: center;
-  overflow: hidden auto;
   padding: calc(env(safe-area-inset-top) + 1.25rem) 0.75rem
     calc(env(safe-area-inset-bottom) + 0.75rem);
   // The city stays bright. Only what is behind the words gets darker.
@@ -51,6 +50,13 @@ main {
   color: var(--qrib-label);
 }
 
+// The link to the other form, large enough for a thumb.
+main ::ng-deep .switch a {
+  display: inline-block;
+  padding: 0.75rem 0.5rem;
+  margin: -0.75rem -0.5rem;
+}
+
 app-logo,
 header,
 main {
@@ -66,6 +72,7 @@ main {
   :host {
     display: grid;
     align-items: end;
+    overflow: hidden;
     padding: 2.5rem 3.5rem 3.25rem;
     background:
       linear-gradient(transparent 45%, rgb(7 10 22 / 82%)),

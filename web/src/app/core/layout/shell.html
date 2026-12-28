@@ -22,12 +22,19 @@
   </a>
 </nav>
 
-<main #sheet class="sheet" (scroll)="onScroll()">
-  <div class="gap"></div>
+<main #sheet class="sheet">
   <div #surface class="surface">
-    <button type="button" class="grip" (click)="toggleMap()">
+    <button
+      type="button"
+      class="grip"
+      (click)="toggleMap()"
+      (pointerdown)="grab($event)"
+      (pointermove)="drag($event)"
+      (pointerup)="release($event)"
+      (pointercancel)="release($event)"
+    >
       <span class="visually-hidden">{{ isMapOpen() ? 'Show list' : 'Show map' }}</span>
     </button>
-    <router-outlet />
+    <div class="page" [inert]="isMapOpen()"><router-outlet /></div>
   </div>
 </main>

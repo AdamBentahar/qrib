@@ -28,7 +28,7 @@ const ORBIT_MS = 240_000;
 const CAN_ORBIT = '(min-width: 992px) and (prefers-reduced-motion: no-preference)';
 
 /** Each pixel costs time, and more than two for each point can hardly be seen. */
-const SHARPNESS: Record<Detail, number> = { full: 2, light: 1.25, still: 1 };
+const SHARPNESS: Record<Detail, number> = { full: 2, light: 1.5, still: 1 };
 /** What browsers call the graphics chip of a computer that has none. */
 const NO_CHIP = /swiftshader|llvmpipe|softpipe|basic render/i;
 
@@ -45,6 +45,7 @@ export const openMap: OpenMap = async ({
   onMove,
   onRest,
   onPick,
+  onTap,
 }) => {
   // Bundlers do not see the worker. It is copied next to the app, see angular.json.
   setWorkerUrl(new URL('maplibre-gl-worker.mjs', document.baseURI).href);
@@ -77,6 +78,12 @@ export const openMap: OpenMap = async ({
     if (originalEvent) {
       const { lat, lng } = map.getCenter().wrap();
       onPick({ latitude: lat, longitude: lng });
+    }
+  });
+  map.on('click', ({ originalEvent }) => {
+    // Not when it is for someone who stands on the map.
+    if (originalEvent.target === map.getCanvas()) {
+      onTap();
     }
   });
   // The credits start folded into their icon, which opens them.
@@ -119,6 +126,22 @@ export const openMap: OpenMap = async ({
       }
       showBuildings(map, next);
       pilot.setDetail(next);
+    },
+    setTouchable: (isTouchable) => {
+      // Without these, MapLibre also leaves the swipes to the browser.
+      for (const gesture of [
+        map.dragPan,
+        map.touchZoomRotate,
+        map.touchPitch,
+        map.doubleClickZoom,
+      ]) {
+        if (isTouchable) {
+          gesture.enable();
+        } else {
+          gesture.disable();
+        }
+      }
+      map.touchZoomRotate.disableRotation();
     },
     nameOf: (place) => nearestName(map, place),
     destroy: () => map.remove(),

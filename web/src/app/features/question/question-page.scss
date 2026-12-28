@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   // As high as the sheet, so that the reply stays at the bottom of a short conversation.
-  min-height: calc(100dvh - var(--qrib-top-bar) - 1.5rem);
+  min-height: calc(100svh - var(--qrib-top-bar) - 1.5rem);
 }
 
 .talk {
@@ -182,7 +182,7 @@ h2 {
 
 @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
   :host {
-    min-height: calc(100dvh - 3.625rem);
+    min-height: calc(100svh - 3.625rem);
   }
 
   .reply {

@@ -24,7 +24,7 @@ const colorOf = (element: HTMLElement, token: string): string => {
 export function googleMaps(key: string): OpenMap {
   setOptions({ key, v: 'weekly' });
 
-  return async ({ element, camera, insets, onMove, onRest, onPick }) => {
+  return async ({ element, camera, insets, onMove, onRest, onPick, onTap }) => {
     const [{ Map: GoogleMap, Circle }, { AdvancedMarkerElement }, { LatLngBounds, Point }] =
       await Promise.all([importLibrary('maps'), importLibrary('marker'), importLibrary('core')]);
 
@@ -69,6 +69,7 @@ export function googleMaps(key: string): OpenMap {
     };
 
     map.addListener('bounds_changed', onMove);
+    map.addListener('click', onTap);
     let isMovedByHand = false;
     map.addListener('dragstart', () => (isMovedByHand = true));
     map.addListener('idle', () => {
@@ -131,6 +132,8 @@ export function googleMaps(key: string): OpenMap {
       setMood: () => undefined,
       // Google adapts its map to the device by itself.
       setDetail: () => undefined,
+      setTouchable: (isTouchable) =>
+        map.setOptions({ gestureHandling: isTouchable ? 'greedy' : 'none' }),
       // This would need Google's geocoder, and its bill.
       nameOf: () => null,
       destroy: () => {

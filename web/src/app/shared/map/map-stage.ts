@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { DEFAULT_CITY } from '../../core/location/cities';
 import { GeoPoint } from '../../core/location/geo-point';
 import { Camera, Insets, Reach } from './map-view';
@@ -51,6 +52,10 @@ export class MapStage {
   readonly picked = signal<GeoPoint | null>(null);
   /** What people call the place in the middle of the map, if the map knows. */
   readonly pickedName = signal<string | null>(null);
+  /** Whether a hand moves the map, rather than the page over it. */
+  readonly isTouchable = signal(true);
+  /** Someone taps the map itself. */
+  readonly tapped = new Subject<void>();
   readonly isPicking = computed(() => this.current().picking !== null);
 
   /** What is left out goes back to nothing. */
