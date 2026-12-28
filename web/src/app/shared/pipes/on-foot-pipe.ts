@@ -1,5 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+/** Closer than this, people are already there. */
+const HERE_M = 25;
 /** Further than this, people take a taxi or a tram. */
 const WALKABLE_M = 3_000;
 const METRES_PER_MINUTE = 80;
@@ -10,7 +12,7 @@ const DETOUR = 1.3;
 @Pipe({ name: 'onFoot' })
 export class OnFootPipe implements PipeTransform {
   transform(metres: number | null): string | null {
-    if (metres === null || metres > WALKABLE_M) {
+    if (metres === null || metres < HERE_M || metres > WALKABLE_M) {
       return null;
     }
     return `${Math.max(1, Math.round((metres * DETOUR) / METRES_PER_MINUTE))} min walk`;

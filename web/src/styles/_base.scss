@@ -1,21 +1,43 @@
 body {
+  overflow: hidden;
+  height: 100dvh;
+  font-feature-settings: 'tnum';
   // What people type can hold a word longer than the screen.
   overflow-wrap: anywhere;
-  min-height: 100dvh;
-  // Overpass sits high on the line; kerning and tabular figures suit distances.
-  font-feature-settings: 'kern', 'tnum';
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 0.1875rem solid var(--qrib-enamel);
+  outline: 0.1875rem solid var(--qrib-cobalt);
   outline-offset: 0.125rem;
+}
+
+// Buttons give way under the finger.
+.btn {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.35s var(--qrib-spring);
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.btn-soft {
+  --bs-btn-color: var(--qrib-cobalt-deep);
+  --bs-btn-bg: var(--qrib-cobalt-tint);
+  --bs-btn-hover-color: var(--qrib-white);
+  --bs-btn-hover-bg: var(--qrib-cobalt);
+  --bs-btn-active-color: var(--qrib-white);
+  --bs-btn-active-bg: var(--qrib-cobalt-deep);
 }
 
 // What people wrote, with their line breaks.
@@ -23,54 +45,26 @@ h3 {
   white-space: pre-line;
 }
 
-.skip-link {
-  position: absolute;
-  z-index: 1100;
-  inset: 0.5rem auto auto 0.5rem;
+// How a page takes its place on the sheet: its parts rise one after the other.
+.rise {
+  animation: rise 0.45s var(--qrib-ease) backwards;
+  animation-delay: calc(min(var(--index, 0), 8) * 45ms);
+}
 
-  &:not(:focus) {
-    transform: translateY(-200%);
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
   }
-}
-
-// What asks for attention first: one per screen, on blue or white.
-.btn-sun {
-  --bs-btn-color: var(--qrib-ink);
-  --bs-btn-bg: var(--qrib-sun);
-  --bs-btn-border-color: var(--qrib-sun);
-  --bs-btn-hover-color: var(--qrib-ink);
-  --bs-btn-hover-bg: var(--qrib-white);
-  --bs-btn-hover-border-color: var(--qrib-white);
-  --bs-btn-active-color: var(--qrib-ink);
-  --bs-btn-active-bg: var(--qrib-white);
-  --bs-btn-active-border-color: var(--qrib-white);
-}
-
-// A link that stands alone gets a finger-sized target, a link in a sentence does not need one.
-.link-target {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--qrib-touch-target);
-  font-weight: 700;
-}
-
-// The plate of a question travels from the list to its page, and back.
-::view-transition-group(question-plate) {
-  animation-duration: 0.35s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

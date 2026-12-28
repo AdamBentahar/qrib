@@ -12,34 +12,21 @@ import { Question } from '../../core/api/models';
 import { QuestionFeed } from '../../core/api/question-feed';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { ViewerLocation } from '../../core/location/viewer-location';
+import { Auth } from '../../core/auth/auth';
+import { DEFAULT_CITY } from '../../core/location/cities';
 import { Toaster } from '../../core/toast/toaster';
+import { MapStage } from '../../shared/map/map-stage';
+import { toBubble } from '../../shared/map/question-bubble';
 import { QuestionList } from '../../shared/question-list/question-list';
 
 /** The questions the user liked, most recently liked first. */
 @Component({
   selector: 'app-favorites-page',
   imports: [QuestionList, RouterLink],
-  template: `
-    <div class="container page">
-      <h1 #heading class="mb-1" tabindex="-1">Favorites</h1>
-      <p class="intro">The questions you liked, most recently liked first.</p>
-      <app-question-list [feed]="feed" (likeToggled)="remove($event)">
-        <h2>No favorites yet</h2>
-        <p>Like a question to find it here again, for example to come back for its answers.</p>
-        <a class="btn btn-primary" routerLink="/">See nearby questions</a>
-      </app-question-list>
-    </div>
-  `,
+  templateUrl: './favorites-page.html',
   styles: `
-    .page {
-      max-width: calc(var(--qrib-reading-width) + 6rem);
-      padding-block: 1.5rem 3rem;
-    }
-
-    // On a phone the rows reach the edges, as on the nearby page.
-    app-question-list {
-      display: block;
-      margin-inline: -0.75rem;
+    h1 {
+      outline: none;
     }
 
     .intro {
@@ -53,14 +40,32 @@ export class FavoritesPage {
   private readonly toaster = inject(Toaster);
   private readonly viewer = inject(ViewerLocation);
 
+  private readonly stage = inject(MapStage);
+  private readonly auth = inject(Auth);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   protected readonly feed = new QuestionFeed();
+  protected readonly activeId = this.stage.activeId;
 
   constructor() {
     effect(() => {
       const position = this.viewer.point();
       untracked(() => this.feed.open((page) => this.api.favorites(position, page)));
+    });
+    effect(() => {
+      const user = this.auth.user();
+      const position = this.viewer.point();
+      const bubbles = this.feed.questions().map(toBubble);
+      this.stage.show({
+        camera:
+          bubbles.length > 0
+            ? { kind: 'fit', points: bubbles }
+            : { kind: 'place', center: position ?? DEFAULT_CITY, zoom: 13 },
+        bubbles:
+          user && position
+            ? [{ id: 'viewer', name: user.name, text: '', kind: 'viewer', ...position }, ...bubbles]
+            : bubbles,
+      });
     });
     inject(DestroyRef).onDestroy(() => this.feed.close());
   }

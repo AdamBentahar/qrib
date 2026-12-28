@@ -6,89 +6,82 @@ import {
   computed,
   effect,
   inject,
-  input,
-  linkedSignal,
-  output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { DEFAULT_CITY } from '../../core/location/cities';
-import { GeoPoint, isSamePoint, pointAt } from '../../core/location/geo-point';
+import { Router } from '@angular/router';
+import { BubbleLayer } from './bubble-layer';
+import { MapBubble } from './map-bubble';
 import { MapLoader } from './map-loader';
-import { MapMarker, MapView, Reach } from './map-provider';
+import { MapStage } from './map-stage';
+import { MapView } from './map-view';
 
-/**
- * A map that shows markers. It frames them all whenever they change, or follows `center` when
- * one is given.
- */
+/** Draws what is on the stage, behind the pages. */
 @Component({
   selector: 'app-map',
-  template: `<div
-    #canvas
-    class="h-100 w-100"
-    role="application"
-    [attr.aria-label]="label()"
-  ></div>`,
-  // Isolated, so that the z-indexes of the map stay below the page's own.
-  styles: `
-    :host {
-      display: block;
-      isolation: isolate;
+  imports: [MapBubble],
+  template: `
+    <div #canvas class="canvas" role="application" aria-label="Map"></div>
+    @if (scene().picking; as pick) {
+      <div
+        class="pick"
+        [class.moving]="isMoving()"
+        [style.left]="middle().x"
+        [style.top]="middle().y"
+      >
+        <app-map-bubble
+          [name]="pick.name"
+          [text]="pick.text"
+          [kind]="pick.kind"
+          [class.folded]="!pick.text"
+          [active]="true"
+          inert
+        />
+        @if (pick.kind === 'question') {
+          <span class="spot"></span>
+        }
+      </div>
     }
   `,
+  styleUrl: './map.scss',
+  host: { '[class.night]': "scene().mood === 'night'" },
 })
 export class MapComponent {
   private readonly loader = inject(MapLoader);
+  private readonly stage = inject(MapStage);
+  private readonly router = inject(Router);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly view = signal<MapView | null>(null);
-  /** False while the map is hidden, behind the list on a phone for example. */
-  private readonly visible = signal(false);
-  /** Stays true once the map has been shown. Before that, there is nothing worth downloading. */
-  private readonly seen = linkedSignal<boolean, boolean>({
-    source: this.visible,
-    computation: (visible, previous) => visible || (previous?.value ?? false),
+  private readonly bubbles = new BubbleLayer((id) => this.openQuestion(id));
+
+  protected readonly scene = this.stage.scene;
+  protected readonly isMoving = signal(false);
+  /** The middle of what the interface leaves free. */
+  protected readonly middle = computed(() => {
+    const { top, right, bottom, left } = this.stage.insets();
+    return {
+      x: `calc(50% + ${(left - right) / 2}px)`,
+      y: `calc(50% + ${(top - bottom) / 2}px)`,
+    };
   });
-  private lastMove: GeoPoint | null = null;
 
-  readonly label = input('Map');
-  readonly zoom = input(13);
-  readonly markers = input<readonly MapMarker[]>([]);
-  readonly activeId = input<string | null>(null);
-  readonly center = input<GeoPoint | null>(null);
-  /** Draws how far people can answer. */
-  readonly reach = input<Reach | null>(null);
-
-  readonly centerMoved = output<GeoPoint>();
-  readonly markerSelected = output<string>();
-
-  /** Where the markers are, compared by value: a new title must not move the map. */
-  private readonly frame = computed(
-    () => this.markers().map(({ latitude, longitude }) => ({ latitude, longitude })),
-    { equal: (a, b) => a.length === b.length && a.every((point, i) => isSamePoint(point, b[i])) },
+  /** Compared by value: a new list of the same places must not move the map. */
+  private readonly camera = computed(
+    () => ({ camera: this.scene().camera, insets: this.stage.insets() }),
+    { equal: isSame },
   );
-
-  /** Names the edge of the reach at its four ends, so that it explains itself wherever it shows. */
-  private readonly limits = computed<MapMarker[]>(() => {
-    const reach = this.reach();
-    if (!reach) {
-      return [];
-    }
-    return [0, 90, 180, 270].map((bearing) => ({
-      id: `limit-${bearing}`,
-      label: '',
-      tag: `${reach.km} km: answers stop here`,
-      kind: 'limit',
-      ...pointAt(reach.center, bearing, reach.km * 1_000),
-    }));
-  });
+  private readonly reach = computed(() => this.scene().reach, { equal: isSame });
+  private readonly mood = computed(() => this.scene().mood);
 
   constructor() {
-    this.trackVisibility();
+    const isRendered = signal(false);
+    // After the page has painted: the map is heavy, and nobody has to wait for it.
+    afterNextRender(() => setTimeout(() => isRendered.set(true)));
 
     effect((onCleanup) => {
       this.loader.provider();
-      if (!this.seen()) {
+      if (!isRendered()) {
         return;
       }
       let cancelled = false;
@@ -98,33 +91,21 @@ export class MapComponent {
       });
       void untracked(() => this.open(() => cancelled));
     });
-    effect(() => this.view()?.showMarkers([...this.markers(), ...this.limits()]));
+    effect(() => {
+      const { camera, insets } = this.camera();
+      this.view()?.look(camera, insets);
+    });
+    effect(() => this.view()?.setMood(this.mood()));
     effect(() => this.view()?.showReach(this.reach()));
     effect(() => {
-      this.markers();
-      this.view()?.activate(this.activeId());
-    });
-    effect(() => {
       const view = this.view();
-      const center = this.center();
-      if (!this.visible()) {
-        return;
-      }
-      if (center) {
-        this.follow(view, center);
-      } else if (this.frame().length > 0) {
-        view?.fit(this.frame());
+      if (view) {
+        this.bubbles.show(view, this.scene().bubbles);
+        this.bubbles.highlight(this.stage.activeId(), this.stage.announcedId());
+        requestAnimationFrame(() => this.bubbles.makeRoom(this.stage.activeId()));
       }
     });
-  }
-
-  private trackVisibility(): void {
-    const sizes = new ResizeObserver(([{ contentRect }]) =>
-      this.visible.set(contentRect.width > 0),
-    );
-
-    afterNextRender(() => sizes.observe(this.canvas().nativeElement));
-    inject(DestroyRef).onDestroy(() => sizes.disconnect());
+    inject(DestroyRef).onDestroy(() => this.close());
   }
 
   private async open(isCancelled: () => boolean): Promise<void> {
@@ -133,23 +114,27 @@ export class MapComponent {
       if (isCancelled()) {
         return;
       }
+      const { camera, mood } = this.scene();
       const view = await openMap({
         element: this.canvas().nativeElement,
-        center: this.center() ?? this.markers()[0] ?? DEFAULT_CITY,
-        zoom: this.zoom(),
-        centerOnClick: this.center() !== null,
-        onMove: (center) => {
-          this.lastMove = center;
-          this.centerMoved.emit(center);
+        camera,
+        insets: this.stage.insets(),
+        mood,
+        onMove: () => this.isMoving.set(true),
+        onRest: () => {
+          this.isMoving.set(false);
+          this.bubbles.makeRoom(this.stage.activeId());
         },
-        onSelect: (id) => this.markerSelected.emit(id),
+        onPick: (center) => this.stage.picked.set(center),
       });
       if (isCancelled()) {
         view.destroy();
       } else {
         this.view.set(view);
       }
-    } catch {
+    } catch (error) {
+      // Everything but the map itself works without it, on a computer without WebGL for example.
+      console.warn('The map could not be opened.', error);
       if (!isCancelled() && this.loader.provider() === 'google') {
         this.loader.fallBack();
       }
@@ -157,14 +142,16 @@ export class MapComponent {
   }
 
   private close(): void {
+    this.bubbles.clear();
     this.view()?.destroy();
     this.view.set(null);
   }
 
-  /** Ignores the centres that come back from the map itself, or it would chase its own tail. */
-  private follow(view: MapView | null, center: GeoPoint): void {
-    if (!this.lastMove || !isSamePoint(this.lastMove, center)) {
-      view?.moveTo(center);
-    }
+  private openQuestion(id: string): void {
+    void this.router.navigate(['/questions', id]);
   }
+}
+
+function isSame(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
 }

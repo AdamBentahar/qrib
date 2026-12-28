@@ -6,7 +6,7 @@ const STORAGE_KEY = 'qrib.location';
 const MEASURE_LIFETIME_MS = 60 * 60 * 1_000;
 
 export interface ViewerPlace extends GeoPoint {
-  /** What to call the place in the interface: "Casablanca", "your current location"... */
+  /** What to call the place in the interface: "Casablanca", "you"... */
   label: string;
   /** When the device measured it, as a timestamp. Absent from a place chosen by hand. */
   measuredAt?: number;
@@ -43,7 +43,7 @@ export class ViewerLocation {
     const place = {
       latitude: coords.latitude,
       longitude: coords.longitude,
-      label: 'your current location',
+      label: 'you',
       measuredAt: Date.now(),
     };
     this.choose(place);

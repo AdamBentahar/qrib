@@ -1,0 +1,31 @@
+<header>
+  <a class="brand" routerLink="/" aria-label="Qrib, home"><app-logo /></a>
+  <app-account-menu class="account" />
+</header>
+
+<nav aria-label="Main">
+  <a
+    routerLink="/"
+    routerLinkActive="current"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+  >
+    <app-icon name="compass" /> Nearby
+  </a>
+  <a class="ask" routerLink="/ask" routerLinkActive="current" ariaCurrentWhenActive="page">
+    <app-icon name="plus" /> Ask
+  </a>
+  <a routerLink="/favorites" routerLinkActive="current" ariaCurrentWhenActive="page">
+    <app-icon name="heart" /> Favorites
+  </a>
+</nav>
+
+<main #sheet class="sheet" (scroll)="onScroll()">
+  <div class="gap"></div>
+  <div #surface class="surface">
+    <button type="button" class="grip" (click)="toggleMap()">
+      <span class="visually-hidden">{{ isMapOpen() ? 'Show list' : 'Show map' }}</span>
+    </button>
+    <router-outlet />
+  </div>
+</main>

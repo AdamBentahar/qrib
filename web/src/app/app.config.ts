@@ -6,12 +6,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
-import {
-  provideRouter,
-  withComponentInputBinding,
-  withInMemoryScrolling,
-  withViewTransitions,
-} from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { routes } from './app.routes';
 import { caseInterceptor } from './core/api/case-interceptor';
@@ -22,12 +17,7 @@ import { AppSettings } from './core/settings/app-settings';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(
-      routes,
-      withComponentInputBinding(),
-      withViewTransitions({ skipInitialTransition: true }),
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
-    ),
+    provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([sessionInterceptor, caseInterceptor])),
     provideSignalFormsConfig({
       classes: { 'is-invalid': ({ state }) => state().touched() && state().invalid() },

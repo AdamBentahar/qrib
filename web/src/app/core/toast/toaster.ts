@@ -1,13 +1,13 @@
 import { Injectable, signal } from '@angular/core';
 
-const DURATION_MS = 8_000;
+const DURATION_MS = 6_000;
 
 export interface Toast {
   message: string;
   action?: { label: string; run: () => void };
 }
 
-/** Short confirmations at the bottom of the screen. A new one replaces the previous one. */
+/** Short confirmations at the top of the screen. A new one replaces the previous one. */
 @Injectable({ providedIn: 'root' })
 export class Toaster {
   private readonly current = signal<Toast | null>(null);

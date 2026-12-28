@@ -1,57 +1,57 @@
-// Design tokens. Bootstrap is themed from these values and components read them through the
-// CSS variables below, so a colour or a radius is only ever written here.
-// See docs/DESIGN_SYSTEM.md for when to use which.
+// The design tokens, the only place where raw values are written. See docs/DESIGN_SYSTEM.md.
 
-// Colour: a street in Morocco. White on blue enamel plates, a white wall in the sun, a green door,
-// yellow and green tiles, bougainvillea.
-$enamel: #17479e;
-$enamel-deep: #0f3277;
-$enamel-tint: #e4edfa;
-$wall: #f3f6fb;
-$white: #ffffff;
-$ink: #101c33;
-$slate: #3d4a63;
-$line: #d3dce9;
-$field-line: #7586a1;
-$sun: #ffc629;
-$sun-tint: #fff1c2;
-$palm: #14684a;
-$palm-tint: #e0f2e8;
-$bougainvillea: #9c1250;
-$bougainvillea-tint: #fbe6ef;
-$brick: #a81f18;
+$cobalt: #3347ff;
+$cobalt-deep: #2231d9;
+$cobalt-tint: #e8ebff;
+$sun: #ffcb3d;
+$sun-tint: #fff4d1;
+$mint: #0a7a57;
+$mint-tint: #d8f8e9;
+$rose: #d61456;
+$rose-tint: #ffe4ed;
+$ink: #12143a;
+$slate: #50547a;
+$line: #dfe2f5;
+$field-line: #8185ad;
+$canvas: #f4f5ff;
+$white: #fff;
+$map: #f1f2fb;
 
-// Shape
-$radius-plate: 0.5rem;
-$radius-control: 0.5rem;
-$touch-target: 2.75rem;
+$font-family: 'Readex Pro Variable', system-ui, sans-serif;
 
-// Type
-$font-family: 'Overpass Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
-
-// Layout
-$header-height: 4.25rem;
-$tab-bar-height: 4.25rem;
-$reading-width: 42rem;
+$radius-control: 1rem;
+$radius-card: 1.5rem;
+$radius-sheet: 2rem;
 
 :root {
-  --qrib-enamel: #{$enamel};
-  --qrib-enamel-deep: #{$enamel-deep};
-  --qrib-enamel-tint: #{$enamel-tint};
-  --qrib-wall: #{$wall};
-  --qrib-white: #{$white};
+  --qrib-cobalt: #{$cobalt};
+  --qrib-cobalt-deep: #{$cobalt-deep};
+  --qrib-cobalt-tint: #{$cobalt-tint};
+  --qrib-sun: #{$sun};
+  --qrib-sun-tint: #{$sun-tint};
+  --qrib-mint: #{$mint};
+  --qrib-mint-tint: #{$mint-tint};
+  --qrib-rose: #{$rose};
+  --qrib-rose-tint: #{$rose-tint};
   --qrib-ink: #{$ink};
   --qrib-slate: #{$slate};
   --qrib-line: #{$line};
-  --qrib-sun: #{$sun};
-  --qrib-sun-tint: #{$sun-tint};
-  --qrib-palm: #{$palm};
-  --qrib-palm-tint: #{$palm-tint};
-  --qrib-bougainvillea: #{$bougainvillea};
-  --qrib-bougainvillea-tint: #{$bougainvillea-tint};
-  --qrib-radius-plate: #{$radius-plate};
-  --qrib-touch-target: #{$touch-target};
-  --qrib-header-height: #{$header-height};
-  --qrib-tab-bar-height: #{$tab-bar-height};
-  --qrib-reading-width: #{$reading-width};
+  --qrib-field-line: #{$field-line};
+  --qrib-canvas: #{$canvas};
+  --qrib-white: #{$white};
+  --qrib-map: #{$map};
+
+  --qrib-radius-control: #{$radius-control};
+  --qrib-radius-card: #{$radius-card};
+  --qrib-radius-sheet: #{$radius-sheet};
+  --qrib-shadow-float: 0 0.5rem 1.5rem rgb(18 20 58 / 18%), 0 0.0625rem 0.25rem rgb(18 20 58 / 12%);
+
+  // Goes a little too far, then settles. For what appears, and for what is pressed.
+  --qrib-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --qrib-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --qrib-touch-target: 2.75rem;
+  --qrib-gutter: 1.25rem;
+  --qrib-top-bar: 4.25rem;
+  --qrib-dock: 5.5rem;
 }

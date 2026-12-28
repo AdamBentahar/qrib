@@ -28,12 +28,15 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist"
               }
             ],
             "styles": [
-              "node_modules/@fontsource-variable/overpass/wght.css",
-              "node_modules/@fontsource-variable/noto-sans-arabic/wght.css",
-              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/@fontsource-variable/readex-pro/wght.css",
+              "node_modules/maplibre-gl/dist/maplibre-gl.css",
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {
@@ -46,8 +49,7 @@
                 ]
               },
               "includePaths": ["src/styles"]
-            },
-            "allowedCommonJsDependencies": ["leaflet"]
+            }
           },
           "configurations": {
             "production": {

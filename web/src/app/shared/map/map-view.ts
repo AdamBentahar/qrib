@@ -1,0 +1,61 @@
+import { GeoPoint } from '../../core/location/geo-point';
+
+/** What the map looks at. */
+export type Camera =
+  /** Frames all of these points. */
+  | { kind: 'fit'; points: readonly GeoPoint[] }
+  /** Flies over to a place, close enough to see its streets. */
+  | { kind: 'place'; center: GeoPoint; zoom: number }
+  /** Turns slowly above a city. */
+  | { kind: 'orbit'; center: GeoPoint };
+
+/** The part of the map that is covered by the interface, in pixels from each side. */
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/** How far around a point people are close enough to answer. */
+export interface Reach {
+  center: GeoPoint;
+  km: number;
+}
+
+export type Mood = 'day' | 'night';
+
+export interface MapOptions {
+  element: HTMLElement;
+  camera: Camera;
+  insets: Insets;
+  mood: Mood;
+  /** The map starts to move, by itself or under a hand. */
+  onMove: () => void;
+  onRest: () => void;
+  /**
+   * The point in the middle of what is not covered, after someone has moved the map there. The
+   * flights of the map itself do not count: they can be cut short anywhere.
+   */
+  onPick: (center: GeoPoint) => void;
+}
+
+/** What the app needs from a map, whoever draws it. */
+export interface MapView {
+  /** Pins an element by the middle of its bottom edge. Returns how to take it away. */
+  pin(element: HTMLElement, at: GeoPoint): () => void;
+  look(camera: Camera, insets: Insets): void;
+  showReach(reach: Reach | null): void;
+  setMood(mood: Mood): void;
+  destroy(): void;
+}
+
+/** Opens a map in an element. One implementation per provider, loaded on demand. */
+export type OpenMap = (options: MapOptions) => Promise<MapView>;
+
+export const MAX_FIT_ZOOM = 15.5;
+/** Room for the bubbles around the points they are pinned to, as far as the map is wide enough. */
+export function fitMargin(freeWidth: number): Insets {
+  const side = Math.min(freeWidth * 0.18, 136);
+  return { top: 88, right: side, bottom: 40, left: side };
+}

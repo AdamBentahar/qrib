@@ -1,0 +1,33 @@
+<h1 class="rise">Where are you right now?</h1>
+<p class="rise lead">We show you the closest questions. Nobody else sees where you are.</p>
+
+<div class="d-grid rise">
+  <app-locate-button
+    class="d-grid"
+    look="btn-primary btn-lg"
+    (located)="leave()"
+    (problem)="problem.set($event)"
+  />
+</div>
+<p role="status" class="problem">{{ problem() }}</p>
+
+<h2 class="rise">Or start in a city</h2>
+<ul class="cities">
+  @for (city of cities; track city.name; let index = $index) {
+    <li class="rise" [style.--index]="index">
+      <button
+        type="button"
+        (mouseenter)="look(city)"
+        (focus)="look(city)"
+        (click)="chooseCity(city)"
+      >
+        {{ city.name }}
+      </button>
+    </li>
+  }
+</ul>
+
+<div class="pin rise">
+  <p>Somewhere else? Move the map until your face is on the right spot.</p>
+  <button type="button" class="btn btn-dark" (click)="choosePin()">I am here</button>
+</div>

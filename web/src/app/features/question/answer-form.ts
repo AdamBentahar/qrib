@@ -1,38 +1,44 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { Answer } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { ViewerLocation } from '../../core/location/viewer-location';
-import { Field } from '../../shared/field/field';
-import { FormError } from '../../shared/field/form-error';
 import { submitWith } from '../../shared/field/form-submission';
+import { Icon } from '../../shared/icon/icon';
 
+/** Where people write an answer. It grows with what they say. */
 @Component({
   selector: 'app-answer-form',
-  imports: [Field, FormError, FormField, FormRoot],
+  imports: [FormField, FormRoot, Icon],
   template: `
     <form [formRoot]="form">
-      <app-field
-        label="Your answer"
-        controlId="answer"
-        hint="People will see roughly how far you are from this place, not where you are."
-        [field]="form.content"
-      >
+      <label for="answer">
+        <span class="visually-hidden">Your answer</span>
+        You are close enough to answer
+      </label>
+      <div class="box" [class.is-invalid]="problem()">
         <textarea
           id="answer"
-          class="form-control"
           dir="auto"
-          rows="4"
+          rows="1"
+          placeholder="What do you know?"
+          aria-describedby="answer-problem"
           [formField]="form.content"
         ></textarea>
-      </app-field>
-      <app-form-error [form]="form" />
-      <button type="submit" class="btn btn-primary" [disabled]="form().submitting()">
-        {{ form().submitting() ? 'Posting…' : 'Post answer' }}
-      </button>
+        <button
+          type="submit"
+          aria-label="Post answer"
+          [class.ready]="form.content().value().trim()"
+          [disabled]="form().submitting()"
+        >
+          <app-icon name="send" />
+        </button>
+      </div>
+      <p id="answer-problem" class="problem" role="alert">{{ problem() }}</p>
     </form>
   `,
+  styleUrl: './answer-form.scss',
 })
 export class AnswerForm {
   private readonly api = inject(QuestionsApi);
@@ -53,9 +59,11 @@ export class AnswerForm {
     { submission: submitWith(() => this.post()) },
   );
 
-  focus(): void {
-    this.form.content().focusBoundControl();
-  }
+  protected readonly problem = computed(() => {
+    const content = this.form.content();
+    const errors = content.touched() ? content.errors() : [];
+    return [...errors, ...this.form().errors()][0]?.message ?? '';
+  });
 
   private async post(): Promise<void> {
     const { content } = this.draft();

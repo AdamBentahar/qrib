@@ -20,8 +20,6 @@ export class NearbyQuestions {
 
   readonly feed = new QuestionFeed();
   readonly radius = signal<Radius>(RADII[2]);
-  /** On a phone, the list and the map take turns. */
-  readonly view = signal<'list' | 'map'>('list');
 
   /** Loads the questions around a position. With `keep`, does nothing if they already are there. */
   show(userId: string, position: GeoPoint, { keep }: { keep: boolean }): void {

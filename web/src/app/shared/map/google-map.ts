@@ -1,7 +1,8 @@
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { GeoPoint } from '../../core/location/geo-point';
-import { FIT_PADDING_PX, MAX_FIT_ZOOM, OpenMap, markAsFar } from './map-provider';
-import { MarkerSet, nameOf } from './marker-set';
+import { Camera, fitMargin, Insets, MAX_FIT_ZOOM, OpenMap } from './map-view';
+
+const ORBIT_ZOOM = 14;
 
 const toLatLng = ({ latitude, longitude }: GeoPoint): google.maps.LatLngLiteral => ({
   lat: latitude,
@@ -16,87 +17,108 @@ const colorOf = (element: HTMLElement, token: string): string =>
 export function googleMaps(key: string): OpenMap {
   setOptions({ key, v: 'weekly' });
 
-  return async ({ element, center, zoom, centerOnClick, onMove, onSelect }) => {
-    const [{ Map: GoogleMap, Circle }, { AdvancedMarkerElement }, { LatLngBounds }] =
+  return async ({ element, camera, insets, onMove, onRest, onPick }) => {
+    const [{ Map: GoogleMap, Circle }, { AdvancedMarkerElement }, { LatLngBounds, Point }] =
       await Promise.all([importLibrary('maps'), importLibrary('marker'), importLibrary('core')]);
 
     const map = new GoogleMap(element, {
-      center: toLatLng(center),
-      zoom,
+      center: toLatLng(camera.kind === 'fit' ? camera.points[0] : camera.center),
+      zoom: ORBIT_ZOOM,
       // Advanced markers need a map id. This one is provided by Google for the default style.
       mapId: 'DEMO_MAP_ID',
       disableDefaultUI: true,
-      zoomControl: true,
       clickableIcons: false,
       gestureHandling: 'greedy',
     });
 
-    map.addListener('idle', () => {
-      const position = map.getCenter();
-      if (position) {
-        onMove({ latitude: position.lat(), longitude: position.lng() });
-      }
-    });
-    const onZoom = () => markAsFar(element, map.getZoom() ?? zoom);
-    map.addListener('zoom_changed', onZoom);
-    onZoom();
-    map.addListener('click', ({ latLng }: google.maps.MapMouseEvent) => {
-      if (latLng && centerOnClick) {
-        map.panTo(latLng);
-      }
-    });
-
-    const markers = new MarkerSet<google.maps.marker.AdvancedMarkerElement>(
-      (marker, content) => {
-        const isQuestion = marker.kind === 'question';
-        const layer = new AdvancedMarkerElement({
-          map,
-          content,
-          position: toLatLng(marker),
-          title: nameOf(marker),
-          // Centres the marker on its point. By default it would stand on top of it.
-          anchorLeft: '-50%',
-          anchorTop: '-50%',
-          gmpClickable: isQuestion,
-        });
-        if (isQuestion) {
-          layer.addEventListener('gmp-click', () => onSelect(marker.id));
-        }
-        return layer;
-      },
-      (layer) => (layer.map = null),
-    );
-
+    let covered = insets;
     let circle: google.maps.Circle | undefined;
 
+    /**
+     * Google only knows the middle of its whole element. This moves a point by as much as the
+     * interface shifts the middle of what can be seen, or back with a `sign` of -1.
+     */
+    const shift = (point: google.maps.LatLng, zoom: number, sign: 1 | -1) => {
+      const projection = map.getProjection();
+      const world = projection?.fromLatLngToPoint(point);
+      if (!projection || !world) {
+        return point;
+      }
+      const scale = 2 ** zoom * 2 * sign;
+      return (
+        projection.fromPointToLatLng(
+          new Point(
+            world.x + (covered.left - covered.right) / scale,
+            world.y + (covered.top - covered.bottom) / scale,
+          ),
+        ) ?? point
+      );
+    };
+
+    const goTo = (center: GeoPoint, zoom: number) => {
+      map.setZoom(zoom);
+      map.panTo(shift(new google.maps.LatLng(toLatLng(center)), zoom, -1));
+    };
+
+    map.addListener('bounds_changed', onMove);
+    let isMovedByHand = false;
+    map.addListener('dragstart', () => (isMovedByHand = true));
+    map.addListener('idle', () => {
+      onRest();
+      const center = map.getCenter();
+      if (center && isMovedByHand) {
+        isMovedByHand = false;
+        const middle = shift(center, map.getZoom() ?? ORBIT_ZOOM, 1);
+        onPick({ latitude: middle.lat(), longitude: middle.lng() });
+      }
+    });
+
+    const look = (next: Camera, nextInsets: Insets) => {
+      covered = nextInsets;
+      if (next.kind === 'fit') {
+        const bounds = new LatLngBounds();
+        next.points.forEach((point) => bounds.extend(toLatLng(point)));
+        const margin = fitMargin(element.clientWidth - covered.left - covered.right);
+        map.setOptions({ maxZoom: MAX_FIT_ZOOM });
+        map.fitBounds(bounds, {
+          top: covered.top + margin.top,
+          right: covered.right + margin.right,
+          bottom: covered.bottom + margin.bottom,
+          left: covered.left + margin.left,
+        });
+        google.maps.event.addListenerOnce(map, 'idle', () => map.setOptions({ maxZoom: null }));
+      } else {
+        goTo(next.center, next.kind === 'place' ? next.zoom : ORBIT_ZOOM);
+      }
+    };
+
+    google.maps.event.addListenerOnce(map, 'projection_changed', () => look(camera, covered));
+
     return {
-      showMarkers: (items) => markers.show(items),
-      activate: (id) => markers.activate(id),
+      pin: (content, at) => {
+        const marker = new AdvancedMarkerElement({ map, content, position: toLatLng(at) });
+        return () => (marker.map = null);
+      },
+      look,
       showReach: (reach) => {
         circle?.setMap(null);
-        circle =
-          reach === null
-            ? undefined
-            : new Circle({
-                map,
-                center: toLatLng(reach.center),
-                radius: reach.km * 1_000,
-                clickable: false,
-                fillOpacity: 0,
-                strokeColor: colorOf(element, '--qrib-palm'),
-                strokeWeight: 4,
-              });
+        circle = reach
+          ? new Circle({
+              map,
+              center: toLatLng(reach.center),
+              radius: reach.km * 1_000,
+              clickable: false,
+              fillColor: colorOf(element, '--qrib-cobalt'),
+              fillOpacity: 0.05,
+              strokeColor: colorOf(element, '--qrib-cobalt'),
+              strokeOpacity: 0.5,
+              strokeWeight: 2,
+            })
+          : undefined;
       },
-      fit: (points) => {
-        const bounds = new LatLngBounds();
-        points.forEach((point) => bounds.extend(toLatLng(point)));
-        map.setOptions({ maxZoom: MAX_FIT_ZOOM });
-        map.fitBounds(bounds, FIT_PADDING_PX);
-        google.maps.event.addListenerOnce(map, 'idle', () => map.setOptions({ maxZoom: null }));
-      },
-      moveTo: (point) => map.panTo(toLatLng(point)),
+      // Google does not let an open map change its colours.
+      setMood: () => undefined,
       destroy: () => {
-        markers.show([]);
         google.maps.event.clearInstanceListeners(map);
         element.replaceChildren();
       },

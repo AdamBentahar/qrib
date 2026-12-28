@@ -2,7 +2,8 @@ import { OnFootPipe } from './on-foot-pipe';
 
 describe('OnFootPipe', () => {
   it.each([
-    [0, '1 min walk'],
+    [0, null],
+    [30, '1 min walk'],
     [530, '9 min walk'],
     [3_000, '49 min walk'],
     [3_001, null],

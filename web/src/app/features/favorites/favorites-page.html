@@ -1,0 +1,7 @@
+<h1 #heading class="rise" tabindex="-1">Favorites</h1>
+<p class="intro rise">What you liked, latest first.</p>
+<app-question-list [feed]="feed" [(activeId)]="activeId" (likeToggled)="remove($event)">
+  <h2>No favorites yet</h2>
+  <p>Tap the heart on a question to find it here, and come back for its answers.</p>
+  <a class="btn btn-primary" routerLink="/">See nearby questions</a>
+</app-question-list>

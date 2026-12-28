@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AppSettings } from '../../core/settings/app-settings';
-import { OpenMap } from './map-provider';
+import { OpenMap } from './map-view';
 
 declare global {
   interface Window {
@@ -31,7 +31,7 @@ export class MapLoader {
     return openMap;
   }
 
-  /** Switches every map to OpenStreetMap for the rest of the visit. */
+  /** Switches to OpenStreetMap for the rest of the visit. */
   fallBack(): void {
     console.warn('Google Maps is not available, using OpenStreetMap instead.');
     this.googleRefused.set(true);

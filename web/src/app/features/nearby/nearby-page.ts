@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Likes } from '../../core/api/likes';
 import { Question } from '../../core/api/models';
@@ -6,118 +6,80 @@ import { Auth } from '../../core/auth/auth';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { AppSettings } from '../../core/settings/app-settings';
 import { Icon } from '../../shared/icon/icon';
-import { LocationDialog } from '../../shared/location/location-dialog';
-import { MapComponent } from '../../shared/map/map';
-import { MapMarker, Reach } from '../../shared/map/map-provider';
-import { DistancePipe } from '../../shared/pipes/distance-pipe';
-import { QuestionItem } from '../../shared/question-item/question-item';
+import { MapStage } from '../../shared/map/map-stage';
+import { toBubble } from '../../shared/map/question-bubble';
 import { QuestionList } from '../../shared/question-list/question-list';
-import { LocationPrompt } from './location-prompt';
 import { NearbyQuestions, RADII } from './nearby-questions';
 
-/** The questions around the user, closest first, as a list and on a map. */
+/** The questions around the user, closest first, in a list and on the map. */
 @Component({
   selector: 'app-nearby-page',
-  imports: [
-    Icon,
-    LocationDialog,
-    LocationPrompt,
-    MapComponent,
-    QuestionItem,
-    QuestionList,
-    RouterLink,
-  ],
+  imports: [Icon, QuestionList, RouterLink],
   templateUrl: './nearby-page.html',
   styleUrl: './nearby-page.scss',
 })
 export class NearbyPage {
   private readonly auth = inject(Auth);
   private readonly likes = inject(Likes);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly nearby = inject(NearbyQuestions);
-  private readonly distance = new DistancePipe();
   private readonly viewer = inject(ViewerLocation);
+  private readonly stage = inject(MapStage);
 
   protected readonly place = this.viewer.place;
   protected readonly radii = RADII;
   protected readonly radius = this.nearby.radius;
-  protected readonly view = this.nearby.view;
+  protected readonly radiusIndex = computed(() => RADII.indexOf(this.radius()));
   protected readonly feed = this.nearby.feed;
   protected readonly reachKm = inject(AppSettings).value().answerRadiusKm;
-  protected readonly reach = computed<Reach | null>(() => {
-    const center = this.viewer.point();
-    return center && { center, km: this.reachKm };
-  });
+  protected readonly activeId = this.stage.activeId;
+
   protected readonly summary = computed(() => {
-    const { km } = this.radius();
-    const area = km === null ? 'in all' : `within ${km} km`;
-    const questions = this.feed.questions();
-    if (this.feed.status() !== 'ready' || questions.length === 0) {
-      return km === null ? 'All questions, closest first.' : `Questions ${area}, closest first.`;
+    const { length } = this.feed.questions();
+    if (this.feed.status() !== 'ready' || length === 0) {
+      return 'Closest first';
     }
-    const count = questions.length === 1 ? '1 question' : `${questions.length} questions`;
-    const found = this.feed.hasMore() ? `The closest ${count}` : count;
-
-    return `${found} ${area}. You can answer within ${this.reachKm} km.`;
-  });
-  protected readonly activeId = signal<string | null>(null);
-  protected readonly activeQuestion = computed(() =>
-    this.feed.questions().find(({ id }) => id === this.activeId()),
-  );
-
-  /** Whether the map needs to explain what yellow means. */
-  protected readonly hasWaiting = computed(() =>
-    this.feed.questions().some(({ answersCount }) => answersCount === 0),
-  );
-
-  protected readonly markers = computed<MapMarker[]>(() => {
-    const position = this.viewer.point();
-    const questions = this.feed
-      .questions()
-      .map(({ id, title, location, distanceM, answersCount }) => ({
-        id,
-        label: title,
-        tag: this.distance.transform(distanceM ?? 0),
-        kind: 'question' as const,
-        isWaiting: answersCount === 0,
-        ...location,
-      }));
-
-    return position
-      ? [...questions, { id: 'viewer', label: '', tag: 'You', kind: 'viewer', ...position }]
-      : questions;
+    const count = length === 1 ? '1 question' : `${length} questions`;
+    return this.feed.hasMore() ? `The closest ${count}` : `${count}, closest first`;
   });
 
   constructor() {
-    let isGoingBack = inject(Router).currentNavigation()?.trigger === 'popstate';
+    const router = inject(Router);
+    let isGoingBack = router.currentNavigation()?.trigger === 'popstate';
 
     effect(() => {
       const user = this.auth.user();
       const position = this.viewer.point();
       this.radius();
       if (user && position) {
-        untracked(() => {
-          this.activeId.set(null);
-          this.nearby.show(user.id, position, { keep: isGoingBack });
-        });
+        untracked(() => this.nearby.show(user.id, position, { keep: isGoingBack }));
         isGoingBack = false;
+      } else if (user) {
+        // Nothing can be sorted by distance before we know from where.
+        void router.navigate(['/location'], { replaceUrl: true });
       }
     });
-  }
-
-  protected switchView(): void {
-    this.activeId.set(null);
-    this.view.update((view) => (view === 'list' ? 'map' : 'list'));
+    effect(() => {
+      const user = this.auth.user();
+      const position = this.viewer.point();
+      if (!user || !position) {
+        return;
+      }
+      const bubbles = this.feed.questions().map(toBubble);
+      this.stage.show({
+        camera:
+          bubbles.length > 0
+            ? { kind: 'fit', points: [position, ...bubbles] }
+            : { kind: 'place', center: position, zoom: 14 },
+        bubbles: [
+          { id: 'viewer', name: user.name, text: '', kind: 'viewer', ...position },
+          ...bubbles,
+        ],
+        reach: { center: position, km: this.reachKm },
+      });
+    });
   }
 
   protected toggleLike(question: Question): void {
     this.likes.toggle(question).subscribe((state) => this.feed.update(question.id, state));
-  }
-
-  protected selectFromMap(id: string): void {
-    this.activeId.set(id);
-    this.host.nativeElement
-      .querySelector(`[data-question="${CSS.escape(id)}"]`)
-      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }

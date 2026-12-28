@@ -1,79 +1,43 @@
 @if (place(); as place) {
-  <div class="layout" [class.showing-map]="view() === 'map'">
-    <section class="list-panel">
-      <div class="heading">
-        <h1>Near {{ place.label }}</h1>
-        <button type="button" class="btn btn-link link-target p-0" (click)="dialog.open()">
-          <app-icon name="pin" />
-          Change location
-        </button>
-      </div>
-      <p class="summary">{{ summary() }}</p>
-
-      <div class="btn-group radius" role="group" aria-label="How far to look">
-        @for (option of radii; track option.label; let index = $index) {
-          <input
-            type="radio"
-            class="btn-check"
-            name="radius"
-            [id]="'radius-' + index"
-            [checked]="option === radius()"
-            (change)="radius.set(option)"
-          />
-          <label class="btn btn-outline-primary" [for]="'radius-' + index">
-            {{ option.label }}
-          </label>
-        }
-      </div>
-
-      <app-question-list
-        class="list"
-        [feed]="feed"
-        [reachKm]="reachKm"
-        [(activeId)]="activeId"
-        (likeToggled)="toggleLike($event)"
-      >
-        <h2>No questions here yet</h2>
-        <p>
-          @if (radius().km) {
-            Look further away, or be the first to ask something around here.
-          } @else {
-            Be the first to ask something.
-          }
-        </p>
-        <a class="btn btn-primary" routerLink="/ask">Ask a question</a>
-      </app-question-list>
-    </section>
-
-    <section class="map-panel" aria-label="Map of the questions">
-      <app-map
-        class="h-100"
-        label="Map of the questions"
-        [markers]="markers()"
-        [activeId]="activeId()"
-        [reach]="reach()"
-        (markerSelected)="selectFromMap($event)"
-      />
-      @if (hasWaiting()) {
-        <p class="key"><span class="key-dot"></span> No answer yet</p>
-      }
-      @if (activeQuestion(); as question) {
-        <app-question-item
-          class="map-card"
-          [question]="question"
-          [compact]="true"
-          (likeToggled)="toggleLike(question)"
-        />
-      }
-    </section>
-
-    <button type="button" class="btn btn-primary view-switch" (click)="switchView()">
-      <app-icon class="me-2" [name]="view() === 'list' ? 'map' : 'list'" />
-      {{ view() === 'list' ? 'Show map' : 'Show list' }}
-    </button>
+  <div class="head rise">
+    <h1>Near {{ place.label }}</h1>
+    <a class="btn btn-sm btn-soft" routerLink="/location" aria-label="Change location">
+      <app-icon name="pin" /> Change
+    </a>
   </div>
-} @else {
-  <app-location-prompt (mapRequested)="dialog.open()" />
-}
 
-<app-location-dialog #dialog />
+  <fieldset class="radius rise">
+    <legend class="visually-hidden">How far to look</legend>
+    <span class="thumb" [style.--index]="radiusIndex()"></span>
+    @for (option of radii; track option.label; let index = $index) {
+      <input
+        type="radio"
+        class="visually-hidden"
+        name="radius"
+        [id]="'radius-' + index"
+        [checked]="option === radius()"
+        (change)="radius.set(option)"
+      />
+      <label [for]="'radius-' + index">{{ option.label }}</label>
+    }
+  </fieldset>
+
+  <p class="summary">{{ summary() }}</p>
+
+  <app-question-list
+    [feed]="feed"
+    [reachKm]="reachKm"
+    [(activeId)]="activeId"
+    (likeToggled)="toggleLike($event)"
+  >
+    <h2>It is quiet around here</h2>
+    <p>
+      {{
+        radius().km
+          ? 'Look further away, or be the first to ask something.'
+          : 'Be the first to ask something.'
+      }}
+    </p>
+    <a class="btn btn-primary" routerLink="/ask">Ask a question</a>
+  </app-question-list>
+}

@@ -1,0 +1,165 @@
+:host {
+  --bubble: var(--qrib-white);
+  --bubble-text: var(--qrib-ink);
+
+  display: block;
+  position: relative;
+  // The point it stands on, below its tail.
+  padding-bottom: 0.625rem;
+}
+
+:host(.waiting) {
+  --bubble: var(--qrib-sun);
+}
+
+:host(.active) {
+  --bubble: var(--qrib-cobalt);
+  --bubble-text: var(--qrib-white);
+}
+
+.bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--bubble);
+  color: var(--bubble-text);
+  box-shadow: var(--qrib-shadow-float);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
+  transform-origin: 50% 120%;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.35s var(--qrib-spring);
+  animation: pop 0.5s var(--qrib-spring) backwards;
+
+  &::after {
+    position: absolute;
+    bottom: -0.4375rem;
+    left: 50%;
+    width: 1.125rem;
+    height: 0.5625rem;
+    margin-left: -0.5625rem;
+    background: var(--bubble);
+    clip-path: path('M0 0h18c-5 0-6.5 9-9 9s-4-9-9-9z');
+    content: '';
+    transition: background-color 0.2s;
+  }
+
+  &:hover {
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 0.1875rem solid var(--qrib-ink);
+    outline-offset: 0.1875rem;
+  }
+}
+
+:host(.active) .bubble {
+  transform: scale(1.1);
+}
+
+app-face {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  width: max-content;
+  max-width: 11.5rem;
+  margin: 0 0.875rem 0 0.625rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+// No room next to its neighbours.
+:host(.folded) .text {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.you {
+  position: relative;
+  display: block;
+  padding: 0.25rem;
+  border-radius: 50%;
+  background: var(--qrib-cobalt);
+  box-shadow: var(--qrib-shadow-float);
+  animation: pop 0.5s var(--qrib-spring) backwards;
+
+  app-face {
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+:host(.viewer) {
+  // Stands in the middle of its place, not on top of it.
+  padding-bottom: 0;
+  translate: 0 50%;
+}
+
+.radar,
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 7rem;
+  height: 7rem;
+  margin: 0 0 -3.5rem -3.5rem;
+  border-radius: 50%;
+  background: var(--qrib-cobalt);
+  opacity: 0;
+  pointer-events: none;
+  animation: spread 3s ease-out infinite;
+}
+
+.radar {
+  bottom: 50%;
+}
+
+.wave {
+  z-index: -1;
+  width: 40rem;
+  height: 40rem;
+  margin: 0 0 -20rem -20rem;
+  animation: spread 2.4s ease-out 2 backwards;
+
+  & + & {
+    animation-delay: 0.5s;
+  }
+
+  & + & + & {
+    animation-delay: 1s;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes spread {
+  from {
+    opacity: 0.35;
+    transform: scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}

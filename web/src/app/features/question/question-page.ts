@@ -1,39 +1,45 @@
-import { Component, computed, inject, input, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api/api-error';
 import { Likes } from '../../core/api/likes';
 import { Answer, Question } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
+import { Auth } from '../../core/auth/auth';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { AppSettings } from '../../core/settings/app-settings';
-import { AnswerRange } from '../../shared/answer-range/answer-range';
-import { Avatar } from '../../shared/avatar/avatar';
-import { DistancePlate } from '../../shared/distance-plate/distance-plate';
+import { DistanceChip } from '../../shared/distance/distance-chip';
+import { Face } from '../../shared/face/face';
 import { Icon } from '../../shared/icon/icon';
 import { LikeButton } from '../../shared/like-button/like-button';
-import { LocationDialog } from '../../shared/location/location-dialog';
-import { MapComponent } from '../../shared/map/map';
-import { MapMarker, Reach } from '../../shared/map/map-provider';
+import { Bubble, MapStage } from '../../shared/map/map-stage';
+import { toBubble } from '../../shared/map/question-bubble';
 import { DistancePipe } from '../../shared/pipes/distance-pipe';
 import { OnFootPipe } from '../../shared/pipes/on-foot-pipe';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago-pipe';
 import { NearbyQuestions } from '../nearby/nearby-questions';
 import { AnswerForm } from './answer-form';
 
-/** A question, its answers, and a way to answer for the people close to it. */
+/** A question and its answers, as a conversation that the people close to it can join. */
 @Component({
   selector: 'app-question-page',
   imports: [
     AnswerForm,
-    AnswerRange,
-    Avatar,
+    DistanceChip,
     DistancePipe,
-    DistancePlate,
+    Face,
     Icon,
     LikeButton,
-    LocationDialog,
-    MapComponent,
     OnFootPipe,
     RouterLink,
     TimeAgoPipe,
@@ -42,13 +48,15 @@ import { AnswerForm } from './answer-form';
   styleUrl: './question-page.scss',
 })
 export class QuestionPage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly api = inject(QuestionsApi);
+  private readonly auth = inject(Auth);
   private readonly likes = inject(Likes);
   /** The list the user may go back to, which has to agree with what they do here. */
   private readonly nearby = inject(NearbyQuestions);
+  private readonly stage = inject(MapStage);
   private readonly viewer = inject(ViewerLocation);
-  private readonly distance = new DistancePipe();
-  private readonly answerForm = viewChild(AnswerForm);
 
   /** From the route. */
   readonly id = input.required<string>();
@@ -67,34 +75,38 @@ export class QuestionPage {
     return error && toApiError(error.cause ?? error);
   });
 
-  protected readonly radiusKm = inject(AppSettings).value().answerRadiusKm;
-  protected readonly markers = computed<MapMarker[]>(() => {
-    if (!this.question.hasValue()) {
-      return [];
-    }
-    const { id, title, location, distanceM, answersCount } = this.question.value();
-    const position = this.viewer.point();
-    const marker: MapMarker = {
-      id,
-      label: title,
-      tag: distanceM === null ? '' : this.distance.transform(distanceM),
-      kind: 'question',
-      isWaiting: answersCount === 0,
-      ...location,
-    };
+  constructor() {
+    const reachKm = inject(AppSettings).value().answerRadiusKm;
 
-    return position
-      ? [marker, { id: 'viewer', label: '', tag: 'You', kind: 'viewer', ...position }]
-      : [marker];
-  });
+    effect(() => {
+      if (!this.question.hasValue()) {
+        return;
+      }
+      const question = this.question.value();
+      const user = this.auth.user();
+      const position = this.viewer.point();
+      // The neighbours stay on the map, and are one tap away.
+      const others = this.nearby.feed.questions().filter(({ id }) => id !== question.id);
+      const viewer: Bubble[] =
+        user && position
+          ? [{ id: 'viewer', name: user.name, text: '', kind: 'viewer', ...position }]
+          : [];
 
-  /** Who can answer: everyone inside this circle, drawn around the question. */
-  protected readonly reach = computed<Reach | null>(() =>
-    this.question.hasValue() ? { center: this.question.value().location, km: this.radiusKm } : null,
-  );
+      this.stage.show({
+        camera: { kind: 'place', center: question.location, zoom: 15.8 },
+        bubbles: [...viewer, toBubble(question), ...others.map(toBubble)],
+        reach: { center: question.location, km: reachKm },
+      });
+      this.stage.activeId.set(question.id);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.stage.activeId.set(null);
+      this.stage.announcedId.set(null);
+    });
+  }
 
-  protected writeAnswer(): void {
-    this.answerForm()?.focus();
+  protected isMine(answer: Answer): boolean {
+    return answer.author.id === this.auth.user()?.id;
   }
 
   protected toggleLike(question: Question): void {
@@ -111,6 +123,13 @@ export class QuestionPage {
 
     if (this.answers.hasValue()) {
       this.answers.update((answers = []) => [...answers, answer]);
+      afterNextRender(
+        () =>
+          this.host.nativeElement
+            .querySelector('.answer:last-of-type')
+            ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+        { injector: this.injector },
+      );
     } else {
       this.answers.reload();
     }

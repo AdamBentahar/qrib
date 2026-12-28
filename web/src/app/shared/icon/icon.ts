@@ -5,7 +5,17 @@ import { ICONS, IconName } from './icons';
 @Component({
   selector: 'app-icon',
   template: `
-    <svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      [attr.fill]="filled() ? 'currentColor' : 'none'"
+      stroke="currentColor"
+      stroke-width="2.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
       <path [attr.d]="path()" />
     </svg>
   `,
@@ -13,12 +23,14 @@ import { ICONS, IconName } from './icons';
     :host {
       display: inline-flex;
       flex: none;
-      vertical-align: -0.125em;
+      font-size: 1.25em;
+      vertical-align: -0.2em;
     }
   `,
 })
 export class Icon {
   readonly name = input.required<IconName>();
+  readonly filled = input(false);
 
   protected readonly path = computed(() => ICONS[this.name()]);
 }
