@@ -1,23 +1,21 @@
 import { Component, input, output } from '@angular/core';
-import { Face } from '../face/face';
+import { Avatar } from '../avatar/avatar';
 import type { Bubble } from './map-stage';
 
-/** Someone on the map, with what they ask. It folds into their face when there is no room. */
+/** Someone on the map, with what they ask. It folds into their initial when there is no room. */
 @Component({
   selector: 'app-map-bubble',
-  imports: [Face],
+  imports: [Avatar],
   template: `
     @if (kind() === 'question') {
       <button type="button" class="bubble" [attr.aria-label]="text()" (click)="opened.emit()">
-        <app-face [name]="name()" />
+        <app-avatar [name]="name()" />
         <span class="text" dir="auto">{{ text() }}</span>
       </button>
     } @else {
-      <span class="radar" aria-hidden="true"></span>
-      <span class="you" title="You are here"><app-face [name]="name()" /></span>
+      <span class="you" title="You are here"></span>
     }
     @if (announced()) {
-      <span class="wave" aria-hidden="true"></span>
       <span class="wave" aria-hidden="true"></span>
       <span class="wave" aria-hidden="true"></span>
     }

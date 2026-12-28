@@ -28,7 +28,6 @@ export class NearbyPage {
   protected readonly place = this.viewer.place;
   protected readonly radii = RADII;
   protected readonly radius = this.nearby.radius;
-  protected readonly radiusIndex = computed(() => RADII.indexOf(this.radius()));
   protected readonly feed = this.nearby.feed;
   protected readonly reachKm = inject(AppSettings).value().answerRadiusKm;
   protected readonly activeId = this.stage.activeId;
@@ -36,10 +35,10 @@ export class NearbyPage {
   protected readonly summary = computed(() => {
     const { length } = this.feed.questions();
     if (this.feed.status() !== 'ready' || length === 0) {
-      return 'Closest first';
+      return '';
     }
     const count = length === 1 ? '1 question' : `${length} questions`;
-    return this.feed.hasMore() ? `The closest ${count}` : `${count}, closest first`;
+    return this.feed.hasMore() ? `The closest ${count}` : count;
   });
 
   constructor() {
@@ -58,6 +57,7 @@ export class NearbyPage {
         void router.navigate(['/location'], { replaceUrl: true });
       }
     });
+    effect(() => this.nearby.widenIfEmpty());
     effect(() => {
       const user = this.auth.user();
       const position = this.viewer.point();
@@ -77,6 +77,11 @@ export class NearbyPage {
         reach: { center: position, km: this.reachKm },
       });
     });
+  }
+
+  protected look({ target }: Event): void {
+    const { selectedIndex } = target as HTMLSelectElement;
+    this.nearby.lookWithin(RADII[selectedIndex]);
   }
 
   protected toggleLike(question: Question): void {

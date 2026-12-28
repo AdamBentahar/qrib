@@ -1,11 +1,14 @@
-import { Map as MapLibre, Marker, MercatorCoordinate, setWorkerUrl } from 'maplibre-gl';
+import type { Geometry, Position } from 'geojson';
+import { LngLat, Map as MapLibre, Marker, MercatorCoordinate, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource, LngLatLike } from 'maplibre-gl';
 import { GeoPoint, pointAt } from '../../core/location/geo-point';
-import { REACH_SOURCE, mapStyle, repaint } from './map-style';
+import { LANDMARKS, REACH_SOURCE, STREET_NAMES, TILE_SOURCE, mapStyle, repaint } from './map-style';
 import { Camera, fitMargin, Insets, MAX_FIT_ZOOM, MapView, OpenMap, Reach } from './map-view';
 
 const TILE_SIZE = 512;
 const TILT = 50;
+/** The same for a street or a country. With `maxDuration`, MapLibre would jump to what is far. */
+const FLIGHT_MS = 1_700;
 const ORBIT_ZOOM = 14.6;
 const ORBIT_MS = 240_000;
 /** Drawing without a pause drains the battery of a phone. */
@@ -36,6 +39,8 @@ export const openMap: OpenMap = async ({
   });
   map.touchZoomRotate.disableRotation();
   map.on('movestart', onMove);
+  // Again once every street is there, which can be after the move.
+  map.on('idle', onRest);
   map.on('moveend', ({ originalEvent }) => {
     onRest();
     if (originalEvent) {
@@ -68,6 +73,7 @@ export const openMap: OpenMap = async ({
       repaint(next).forEach(({ layer, property, value }) =>
         map.setPaintProperty(layer, property as 'fill-color', value),
       ),
+    nameOf: (place) => nearestName(map, place),
     destroy: () => map.remove(),
   };
   view.look(camera, insets);
@@ -82,17 +88,18 @@ function look(map: MapLibre, camera: Camera, insets: Insets): void {
         pitch: 0,
         bearing: 0,
         padding: insets,
-        maxDuration: 2_200,
+        duration: FLIGHT_MS,
       });
       break;
     case 'place':
       map.flyTo({
         center: toLngLat(camera.center),
         zoom: camera.zoom,
-        pitch: TILT,
+        // Low over a wide map. Over a strip of one, that would mostly show the sky.
+        pitch: map.getContainer().clientHeight - insets.top - insets.bottom > 400 ? TILT : 0,
         bearing: 0,
         padding: insets,
-        maxDuration: 2_200,
+        duration: FLIGHT_MS,
       });
       break;
     case 'orbit':
@@ -143,4 +150,42 @@ function circle({ center, km }: Reach): [number, number][] {
     const { latitude, longitude } = pointAt(center, (index * 360) / 96, km * 1_000);
     return [longitude, latitude];
   });
+}
+
+/** How far each may be to lend its name to a place. */
+const NAMED_WITHIN_M = { [LANDMARKS]: 60, [STREET_NAMES]: 120 };
+
+function nearestName(map: MapLibre, { latitude, longitude }: GeoPoint): string | null {
+  const here = new LngLat(longitude, latitude);
+
+  for (const sourceLayer of [LANDMARKS, STREET_NAMES] as const) {
+    const [nearest] = map
+      .querySourceFeatures(TILE_SOURCE, { sourceLayer })
+      .map(({ geometry, properties }) => ({
+        name: (properties['name:latin'] ?? properties['name']) as string | undefined,
+        metres: Math.min(...pointsOf(geometry).map((point) => here.distanceTo(point))),
+      }))
+      .filter(({ name, metres }) => name && metres <= NAMED_WITHIN_M[sourceLayer])
+      .sort((a, b) => a.metres - b.metres);
+
+    if (nearest?.name) {
+      return nearest.name;
+    }
+  }
+  return null;
+}
+
+function pointsOf(geometry: Geometry): LngLat[] {
+  const toPoint = ([longitude, latitude]: Position) => new LngLat(longitude, latitude);
+
+  switch (geometry.type) {
+    case 'Point':
+      return [toPoint(geometry.coordinates)];
+    case 'LineString':
+      return geometry.coordinates.map(toPoint);
+    case 'MultiLineString':
+      return geometry.coordinates.flat().map(toPoint);
+    default:
+      return [];
+  }
 }

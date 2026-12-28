@@ -1,45 +1,81 @@
-.questions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
+.group {
+  overflow: hidden;
+  border-radius: var(--qrib-radius-group);
+  background: var(--qrib-surface);
 
-.limit {
-  display: flex;
-  align-items: center;
-  margin: 0.75rem 0 0.25rem;
-  color: var(--qrib-slate);
-  font-size: 0.875rem;
-  font-weight: 600;
-  gap: 0.75rem;
-
-  &::before,
-  &::after {
-    flex: 1;
-    height: 0;
-    border-top: 0.1875rem dotted var(--qrib-cobalt);
-    content: '';
-    opacity: 0.5;
+  & + & {
+    margin-top: 0.75rem;
   }
 }
 
-.empty {
-  padding: 2rem 1.5rem;
-  border-radius: var(--qrib-radius-card);
-  background: var(--qrib-white);
+// A hairline that starts where the text does.
+app-question-row + app-question-row {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 4.25rem;
+    height: 1px;
+    background: var(--qrib-separator);
+    content: '';
+  }
+}
+
+.limit {
+  padding: 1.25rem 1rem 0.5rem;
+  margin: 0;
+  background: var(--qrib-ground);
+  color: var(--qrib-secondary);
+  font-size: 0.875rem;
   text-align: center;
 }
 
-.ghost {
-  height: 11.5rem;
-  border-radius: var(--qrib-radius-card);
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 90%) 50%, transparent 70%)
-    var(--qrib-cobalt-tint) 100% 0 / 300% 100%;
-  animation: shine 1.4s linear infinite;
+.empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+
+  ::ng-deep p {
+    color: var(--qrib-secondary);
+  }
 }
 
-@keyframes shine {
+.ghost div {
+  position: relative;
+  height: 6rem;
+  animation: breathe 1.6s ease-in-out infinite alternate;
+
+  i,
+  span {
+    position: absolute;
+    border-radius: 0.375rem;
+    background: var(--qrib-fill);
+  }
+
+  i {
+    top: 0.875rem;
+    left: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+  }
+
+  span {
+    top: 1.125rem;
+    left: 4.25rem;
+    width: 60%;
+    height: 0.875rem;
+  }
+
+  span + span {
+    top: 2.625rem;
+    width: 35%;
+  }
+}
+
+@keyframes breathe {
   to {
-    background-position: 0 0;
+    opacity: 0.4;
   }
 }

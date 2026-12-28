@@ -4,9 +4,9 @@ import { QuestionsApi } from '../../core/api/questions-api';
 import { GeoPoint } from '../../core/location/geo-point';
 
 export const RADII = [
-  { label: '1 km', km: 1 },
-  { label: '5 km', km: 5 },
-  { label: '25 km', km: 25 },
+  { label: 'Within 1 km', km: 1 },
+  { label: 'Within 5 km', km: 5 },
+  { label: 'Within 25 km', km: 25 },
   { label: 'Everywhere', km: null },
 ] as const;
 
@@ -20,6 +20,20 @@ export class NearbyQuestions {
 
   readonly feed = new QuestionFeed();
   readonly radius = signal<Radius>(RADII[2]);
+  /** Whether someone chose how far to look. Until then, the app may look further by itself. */
+  private isChosen = false;
+
+  lookWithin(radius: Radius): void {
+    this.isChosen = true;
+    this.radius.set(radius);
+  }
+
+  /** An empty list helps nobody: goes for all of the questions when there are none around. */
+  widenIfEmpty(): void {
+    if (!this.isChosen && this.feed.isEmpty() && this.radius().km !== null) {
+      this.radius.set(RADII[3]);
+    }
+  }
 
   /** Loads the questions around a position. With `keep`, does nothing if they already are there. */
   show(userId: string, position: GeoPoint, { keep }: { keep: boolean }): void {

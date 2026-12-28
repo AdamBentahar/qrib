@@ -1,43 +1,121 @@
+// Bootstrap writes its colours in stone. These give them our tokens, which follow light and dark.
+:root {
+  --bs-body-color: var(--qrib-label);
+  --bs-body-bg: var(--qrib-map);
+  --bs-heading-color: var(--qrib-label);
+  --bs-secondary-color: var(--qrib-secondary);
+  --bs-border-color: var(--qrib-separator);
+  --bs-form-invalid-color: var(--qrib-error);
+}
+
 body {
   overflow: hidden;
   height: 100dvh;
-  font-feature-settings: 'tnum';
+  font-feature-settings: 'tnum', 'ss03', 'cv11';
+  letter-spacing: -0.011em;
   // What people type can hold a word longer than the screen.
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.024em;
   text-wrap: balance;
 }
 
-:focus-visible {
-  outline: 0.1875rem solid var(--qrib-cobalt);
-  outline-offset: 0.125rem;
-}
+a {
+  color: var(--qrib-accent-text);
 
-// Buttons give way under the finger.
-.btn {
-  transition:
-    background-color 0.15s,
-    color 0.15s,
-    transform 0.35s var(--qrib-spring);
-
-  &:active {
-    transform: scale(0.95);
+  &:hover {
+    color: var(--qrib-accent-text);
   }
 }
 
-.btn-soft {
-  --bs-btn-color: var(--qrib-cobalt-deep);
-  --bs-btn-bg: var(--qrib-cobalt-tint);
-  --bs-btn-hover-color: var(--qrib-white);
-  --bs-btn-hover-bg: var(--qrib-cobalt);
-  --bs-btn-active-color: var(--qrib-white);
-  --bs-btn-active-bg: var(--qrib-cobalt-deep);
+:focus-visible {
+  outline: 0.1875rem solid var(--qrib-accent);
+  outline-offset: 0.125rem;
+}
+
+.btn {
+  transition:
+    background-color 0.2s,
+    opacity 0.2s,
+    transform 0.3s var(--qrib-glide);
+
+  &:active {
+    opacity: 0.8;
+    transform: scale(0.97);
+  }
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--qrib-accent);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--qrib-accent) 88%, #000);
+  --bs-btn-active-bg: color-mix(in srgb, var(--qrib-accent) 80%, #000);
+  --bs-btn-disabled-bg: var(--qrib-accent);
+}
+
+// Everything that is not the one thing to do.
+.btn-quiet {
+  --bs-btn-color: var(--qrib-accent-text);
+  --bs-btn-bg: var(--qrib-fill);
+  --bs-btn-hover-color: var(--qrib-accent-text);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--qrib-fill), var(--qrib-secondary) 14%);
+  --bs-btn-active-color: var(--qrib-accent-text);
+  --bs-btn-active-bg: var(--qrib-fill);
+}
+
+.form-label {
+  color: var(--qrib-secondary);
+}
+
+.form-text {
+  color: var(--qrib-secondary);
+}
+
+.invalid-feedback {
+  color: var(--qrib-error);
+}
+
+.form-control {
+  &,
+  &:focus {
+    border-color: var(--qrib-separator);
+    background-color: var(--qrib-surface);
+    color: var(--qrib-label);
+  }
+
+  &::placeholder {
+    color: var(--qrib-secondary);
+    opacity: 1;
+  }
+
+  &:focus {
+    border-color: var(--qrib-accent);
+    box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--qrib-accent) 25%, transparent);
+  }
+
+  &.is-invalid,
+  &.is-invalid:focus {
+    border-color: var(--qrib-error);
+    background-image: none;
+  }
+}
+
+.alert-danger {
+  --bs-alert-color: var(--qrib-label);
+  --bs-alert-bg: color-mix(in srgb, var(--qrib-error) 12%, var(--qrib-surface));
+}
+
+// Lets the city shine through, and still reads well.
+.glass {
+  border: 1px solid var(--qrib-rim);
+  background: var(--qrib-glass);
+  backdrop-filter: var(--qrib-blur);
+  box-shadow: var(--qrib-shadow);
 }
 
 // What people wrote, with their line breaks.
@@ -45,16 +123,15 @@ h3 {
   white-space: pre-line;
 }
 
-// How a page takes its place on the sheet: its parts rise one after the other.
-.rise {
-  animation: rise 0.45s var(--qrib-ease) backwards;
-  animation-delay: calc(min(var(--index, 0), 8) * 45ms);
+// How a page takes its place.
+.arrive {
+  animation: arrive 0.5s var(--qrib-glide) backwards;
 }
 
-@keyframes rise {
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translateY(0.75rem);
   }
 }
 

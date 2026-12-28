@@ -31,7 +31,7 @@ import { QuestionList } from '../../shared/question-list/question-list';
 
     .intro {
       margin-bottom: 1rem;
-      color: var(--qrib-slate);
+      color: var(--qrib-secondary);
     }
   `,
 })

@@ -1,57 +1,62 @@
 // The design tokens, the only place where raw values are written. See docs/DESIGN_SYSTEM.md.
+// Every colour has two values: one for light, one for dark.
 
-$cobalt: #3347ff;
-$cobalt-deep: #2231d9;
-$cobalt-tint: #e8ebff;
-$sun: #ffcb3d;
-$sun-tint: #fff4d1;
-$mint: #0a7a57;
-$mint-tint: #d8f8e9;
-$rose: #d61456;
-$rose-tint: #ffe4ed;
-$ink: #12143a;
-$slate: #50547a;
-$line: #dfe2f5;
-$field-line: #8185ad;
-$canvas: #f4f5ff;
-$white: #fff;
-$map: #f1f2fb;
+$accent: #1f5eff;
+$label: #1d1d1f;
+$secondary: #66666b;
+$separator: #d9d9de;
+$surface: #fff;
+$error: #c9184a;
 
-$font-family: 'Readex Pro Variable', system-ui, sans-serif;
+$font-family: 'Inter Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
 
-$radius-control: 1rem;
-$radius-card: 1.5rem;
-$radius-sheet: 2rem;
+$radius-control: 0.875rem;
 
 :root {
-  --qrib-cobalt: #{$cobalt};
-  --qrib-cobalt-deep: #{$cobalt-deep};
-  --qrib-cobalt-tint: #{$cobalt-tint};
-  --qrib-sun: #{$sun};
-  --qrib-sun-tint: #{$sun-tint};
-  --qrib-mint: #{$mint};
-  --qrib-mint-tint: #{$mint-tint};
-  --qrib-rose: #{$rose};
-  --qrib-rose-tint: #{$rose-tint};
-  --qrib-ink: #{$ink};
-  --qrib-slate: #{$slate};
-  --qrib-line: #{$line};
-  --qrib-field-line: #{$field-line};
-  --qrib-canvas: #{$canvas};
-  --qrib-white: #{$white};
-  --qrib-map: #{$map};
+  color-scheme: light dark;
+
+  // What people read.
+  --qrib-label: light-dark(#{$label}, #f5f5f7);
+  --qrib-secondary: light-dark(#{$secondary}, #a6a6ad);
+
+  // What people act on. There is no other accent.
+  --qrib-accent: light-dark(#{$accent}, #2f68f7);
+  --qrib-accent-text: light-dark(#1550e6, #84abff);
+  --qrib-on-accent: #fff;
+
+  // What it stands on, from the back to the front.
+  --qrib-map: light-dark(#f4f4f6, #101114);
+  --qrib-ground: light-dark(#f2f2f6, #17181b);
+  --qrib-surface: light-dark(#{$surface}, #26272b);
+  --qrib-fill: light-dark(rgb(118 118 128 / 12%), rgb(130 130 142 / 26%));
+  --qrib-separator: light-dark(rgb(60 60 67 / 15%), rgb(255 255 255 / 12%));
+  --qrib-glass: light-dark(rgb(248 248 250 / 80%), rgb(28 29 33 / 76%));
+  --qrib-rim: light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 13%));
+
+  // What it says about something.
+  --qrib-love: light-dark(#d3144f, #ff7a9c);
+  --qrib-good: light-dark(#197a3c, #62d68a);
+  --qrib-error: light-dark(#{$error}, #ff7a9c);
 
   --qrib-radius-control: #{$radius-control};
-  --qrib-radius-card: #{$radius-card};
-  --qrib-radius-sheet: #{$radius-sheet};
-  --qrib-shadow-float: 0 0.5rem 1.5rem rgb(18 20 58 / 18%), 0 0.0625rem 0.25rem rgb(18 20 58 / 12%);
+  --qrib-radius-group: 1.25rem;
+  --qrib-radius-panel: 1.75rem;
+  --qrib-blur: blur(2rem) saturate(180%);
+  --qrib-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 14%), 0 0.125rem 0.5rem rgb(0 0 0 / 6%);
 
-  // Goes a little too far, then settles. For what appears, and for what is pressed.
-  --qrib-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
-  --qrib-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  // Starts at once and settles without a bounce, like something with weight.
+  --qrib-glide: cubic-bezier(0.32, 0.72, 0, 1);
 
   --qrib-touch-target: 2.75rem;
   --qrib-gutter: 1.25rem;
   --qrib-top-bar: 4.25rem;
-  --qrib-dock: 5.5rem;
+  --qrib-dock: 6.25rem;
+}
+
+// Some people find it hard to read on glass, and tell their system so.
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --qrib-glass: var(--qrib-ground);
+    --qrib-blur: none;
+  }
 }

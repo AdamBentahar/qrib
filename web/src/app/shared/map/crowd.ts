@@ -5,7 +5,7 @@ export interface Box {
   bottom: number;
 }
 
-const FOLDED_PX = 48;
+const FOLDED_PX = 44;
 const MARGINS_PX = 24;
 const GAP_PX = 6;
 

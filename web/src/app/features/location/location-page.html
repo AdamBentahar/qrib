@@ -1,33 +1,31 @@
-<h1 class="rise">Where are you right now?</h1>
-<p class="rise lead">We show you the closest questions. Nobody else sees where you are.</p>
+<h1 class="arrive">Where are you?</h1>
+<p class="lead arrive">To show you the closest questions. Nobody else sees it.</p>
 
-<div class="d-grid rise">
-  <app-locate-button
-    class="d-grid"
-    look="btn-primary btn-lg"
-    (located)="leave()"
-    (problem)="problem.set($event)"
-  />
-</div>
+<app-locate-button
+  class="d-grid arrive"
+  look="btn-primary btn-lg"
+  (located)="leave()"
+  (problem)="problem.set($event)"
+/>
 <p role="status" class="problem">{{ problem() }}</p>
 
-<h2 class="rise">Or start in a city</h2>
-<ul class="cities">
-  @for (city of cities; track city.name; let index = $index) {
-    <li class="rise" [style.--index]="index">
+<h2 class="arrive">Or start in a city</h2>
+<ul class="arrive">
+  @for (city of cities; track city.name) {
+    <li>
       <button
         type="button"
         (mouseenter)="look(city)"
         (focus)="look(city)"
         (click)="chooseCity(city)"
       >
-        {{ city.name }}
+        {{ city.name }}<app-icon name="forward" />
       </button>
     </li>
   }
 </ul>
 
-<div class="pin rise">
-  <p>Somewhere else? Move the map until your face is on the right spot.</p>
-  <button type="button" class="btn btn-dark" (click)="choosePin()">I am here</button>
+<div class="pin arrive">
+  <p>Somewhere else? Move the map until the dot is where you are.</p>
+  <button type="button" class="btn btn-quiet" (click)="choosePin()">I am here</button>
 </div>

@@ -2,7 +2,7 @@
   <div class="alert alert-danger mt-2" role="alert">
     <h1 class="h3">This question cannot be shown</h1>
     <p>{{ error.message }}</p>
-    <a class="btn btn-danger" routerLink="/">See nearby questions</a>
+    <a class="btn btn-quiet" routerLink="/">See nearby questions</a>
   </div>
 } @else if (question.hasValue()) {
   @let item = question.value();
@@ -12,36 +12,32 @@
   <div class="talk">
     <div class="bar">
       <a class="back" routerLink="/"><app-icon name="back" /> Nearby</a>
-      <app-distance-chip [distanceM]="item.distanceM" [location]="item.location" />
+      <app-like-button
+        [liked]="item.liked"
+        [count]="item.likesCount"
+        (toggled)="toggleLike(item)"
+      />
     </div>
 
     <article class="question">
-      <div class="who rise">
-        <app-face [name]="item.author.name" />
+      <div class="who arrive">
+        <app-avatar [name]="item.author.name" />
         <p class="mb-0">
           <strong>{{ refusal === 'own_question' ? 'You' : item.author.name }}</strong>
           <span class="d-block detail">{{ item.createdAt | timeAgo }}</span>
         </p>
-        <app-like-button
-          class="ms-auto"
-          [liked]="item.liked"
-          [count]="item.likesCount"
-          (toggled)="toggleLike(item)"
-        />
       </div>
-      <h1 class="rise" dir="auto">{{ item.title }}</h1>
-      <p class="user-text rise" dir="auto">{{ item.content }}</p>
-      @if (item.placeName || walk) {
-        <p class="spot rise">
-          <app-icon name="pin" />
-          @if (item.placeName) {
-            <bdi>{{ item.placeName }}</bdi>&ngsp;
-          }
-          @if (walk) {
-            <span class="detail">{{ walk }}</span>
-          }
-        </p>
-      }
+      <h1 class="arrive" dir="auto">{{ item.title }}</h1>
+      <p class="user-text arrive" dir="auto">{{ item.content }}</p>
+      <p class="spot arrive">
+        <app-distance-chip [distanceM]="item.distanceM" [location]="item.location" />
+        @if (item.placeName) {
+          <bdi>{{ item.placeName }}</bdi>
+        }
+        @if (walk) {
+          <span>{{ walk }}</span>
+        }
+      </p>
     </article>
 
     <section class="answers" aria-labelledby="answers-title">
@@ -50,14 +46,9 @@
       </h2>
 
       @if (answers.hasValue()) {
-        @for (answer of answers.value(); track answer.id; let index = $index) {
-          <article
-            class="answer rise"
-            [class.mine]="isMine(answer)"
-            [style.--index]="index + 2"
-            animate.enter="landing"
-          >
-            <app-face [name]="answer.author.name" />
+        @for (answer of answers.value(); track answer.id) {
+          <article class="answer arrive" [class.mine]="isMine(answer)">
+            <app-avatar [name]="answer.author.name" />
             <div class="said">
               <p class="by">
                 <strong>{{ isMine(answer) ? 'You' : answer.author.name }}</strong>&ngsp;<span
@@ -69,7 +60,7 @@
             </div>
           </article>
         } @empty {
-          <p class="nobody rise">
+          <p class="nobody arrive">
             {{
               item.answering.allowed
                 ? 'Nobody has answered yet. You could make their day.'
@@ -80,7 +71,7 @@
       } @else if (answers.error()) {
         <div class="alert alert-danger" role="alert">
           <p>The answers could not be loaded.</p>
-          <button type="button" class="btn btn-danger" (click)="answers.reload()">Try again</button>
+          <button type="button" class="btn btn-quiet" (click)="answers.reload()">Try again</button>
         </div>
       }
     </section>
@@ -100,7 +91,7 @@
           <p class="mb-0">{{ item.answering.message }}</p>
         </div>
         <a
-          class="btn btn-sm btn-soft"
+          class="btn btn-sm btn-quiet"
           routerLink="/location"
           [queryParams]="{ returnTo: '/questions/' + item.id }"
         >

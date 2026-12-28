@@ -15,7 +15,8 @@ import { BubbleLayer } from './bubble-layer';
 import { MapBubble } from './map-bubble';
 import { MapLoader } from './map-loader';
 import { MapStage } from './map-stage';
-import { MapView } from './map-view';
+import { MapView, Mood } from './map-view';
+import { prefersDark } from './prefers-dark';
 
 /** Draws what is on the stage, behind the pages. */
 @Component({
@@ -45,7 +46,6 @@ import { MapView } from './map-view';
     }
   `,
   styleUrl: './map.scss',
-  host: { '[class.night]': "scene().mood === 'night'" },
 })
 export class MapComponent {
   private readonly loader = inject(MapLoader);
@@ -72,7 +72,13 @@ export class MapComponent {
     { equal: isSame },
   );
   private readonly reach = computed(() => this.scene().reach, { equal: isSame });
-  private readonly mood = computed(() => this.scene().mood);
+  private readonly isDark = prefersDark();
+  private readonly mood = computed<Mood>(() => {
+    if (this.scene().isArrival) {
+      return 'arrival';
+    }
+    return this.isDark() ? 'night' : 'day';
+  });
 
   constructor() {
     const isRendered = signal(false);
@@ -114,18 +120,22 @@ export class MapComponent {
       if (isCancelled()) {
         return;
       }
-      const { camera, mood } = this.scene();
+      const { camera } = this.scene();
       const view = await openMap({
         element: this.canvas().nativeElement,
         camera,
         insets: this.stage.insets(),
-        mood,
+        mood: this.mood(),
         onMove: () => this.isMoving.set(true),
         onRest: () => {
           this.isMoving.set(false);
           this.bubbles.makeRoom(this.stage.activeId());
+          this.nameThePick();
         },
-        onPick: (center) => this.stage.picked.set(center),
+        onPick: (center) => {
+          this.stage.picked.set(center);
+          this.nameThePick();
+        },
       });
       if (isCancelled()) {
         view.destroy();
@@ -138,6 +148,15 @@ export class MapComponent {
       if (!isCancelled() && this.loader.provider() === 'google') {
         this.loader.fallBack();
       }
+    }
+  }
+
+  /** Saves people from typing the name of a place that the map can read out. */
+  private nameThePick(): void {
+    const { camera, picking } = this.scene();
+    if (picking && camera.kind === 'place') {
+      const place = this.stage.picked() ?? camera.center;
+      this.stage.pickedName.set(this.view()?.nameOf(place) ?? null);
     }
   }
 

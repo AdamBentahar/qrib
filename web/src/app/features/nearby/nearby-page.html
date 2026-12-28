@@ -1,28 +1,24 @@
 @if (place(); as place) {
-  <div class="head rise">
+  <div class="head arrive">
     <h1>Near {{ place.label }}</h1>
-    <a class="btn btn-sm btn-soft" routerLink="/location" aria-label="Change location">
-      <app-icon name="pin" /> Change
+    <a class="btn btn-quiet move" routerLink="/location" title="Change location">
+      <app-icon name="pin" /><span class="visually-hidden">Change location</span>
     </a>
   </div>
 
-  <fieldset class="radius rise">
-    <legend class="visually-hidden">How far to look</legend>
-    <span class="thumb" [style.--index]="radiusIndex()"></span>
-    @for (option of radii; track option.label; let index = $index) {
-      <input
-        type="radio"
-        class="visually-hidden"
-        name="radius"
-        [id]="'radius-' + index"
-        [checked]="option === radius()"
-        (change)="radius.set(option)"
-      />
-      <label [for]="'radius-' + index">{{ option.label }}</label>
-    }
-  </fieldset>
-
-  <p class="summary">{{ summary() }}</p>
+  <div class="scope arrive">
+    <span role="status">{{ summary() }}</span>
+    <span class="picker">
+      <select aria-label="How far to look" [value]="radius().label" (change)="look($event)">
+        @for (option of radii; track option.label) {
+          <option [value]="option.label" [selected]="option === radius()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+      <app-icon name="down" />
+    </span>
+  </div>
 
   <app-question-list
     [feed]="feed"
@@ -33,9 +29,7 @@
     <h2>It is quiet around here</h2>
     <p>
       {{
-        radius().km
-          ? 'Look further away, or be the first to ask something.'
-          : 'Be the first to ask something.'
+        radius().km ? 'Look further away, or ask the first question.' : 'Ask the first question.'
       }}
     </p>
     <a class="btn btn-primary" routerLink="/ask">Ask a question</a>

@@ -2,27 +2,36 @@
   display: inline-flex;
   align-items: center;
   height: var(--qrib-touch-target);
-  color: var(--qrib-cobalt-deep);
-  font-weight: 600;
-  gap: 0.375rem;
-  text-decoration: none;
+  margin: -0.25rem 0 0 -0.5rem;
+  font-size: 1.0625rem;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  app-icon {
+    font-size: 1.5rem;
+  }
 }
 
 h1 {
-  margin: 0.25rem 0;
+  margin: 0.5rem 0 0.375rem;
 }
 
 .lead {
-  color: var(--qrib-slate);
+  margin-bottom: 1.5rem;
+  color: var(--qrib-secondary);
   font-size: 1rem;
   font-weight: 400;
 }
 
+textarea {
+  field-sizing: content;
+  min-height: 6rem;
+  max-height: 16rem;
+  resize: none;
+}
+
 .submit {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
-  padding: 0.75rem 0 calc(env(safe-area-inset-bottom) + 1rem);
-  margin-top: 1.25rem;
-  background: linear-gradient(transparent, var(--qrib-canvas) 30%);
+  padding: 0.5rem 0 calc(env(safe-area-inset-bottom) + 1.25rem);
 }

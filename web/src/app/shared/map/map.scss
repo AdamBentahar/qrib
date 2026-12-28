@@ -4,11 +4,6 @@
   // Keeps the z-indexes of the map below the interface.
   isolation: isolate;
   background: var(--qrib-map);
-  transition: background-color 0.9s;
-}
-
-:host(.night) {
-  background: var(--qrib-cobalt-deep);
 }
 
 .canvas {
@@ -23,7 +18,7 @@
   translate: -50% -100%;
 
   app-map-bubble {
-    transition: transform 0.3s var(--qrib-spring);
+    transition: transform 0.35s var(--qrib-glide);
   }
 
   &.moving app-map-bubble {
@@ -39,6 +34,6 @@
   width: 0.75rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: rgb(18 20 58 / 35%);
+  background: rgb(0 0 0 / 35%);
   translate: -50% 0;
 }

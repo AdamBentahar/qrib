@@ -6,7 +6,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { routes } from './app.routes';
 import { caseInterceptor } from './core/api/case-interceptor';
@@ -17,7 +17,12 @@ import { AppSettings } from './core/settings/app-settings';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      // Without this, going back home is ignored while another page is still opening.
+      withRouterConfig({ onSameUrlNavigation: 'reload' }),
+    ),
     provideHttpClient(withInterceptors([sessionInterceptor, caseInterceptor])),
     provideSignalFormsConfig({
       classes: { 'is-invalid': ({ state }) => state().touched() && state().invalid() },

@@ -29,14 +29,8 @@ const HERE_M = 25;
       display: inline-flex;
       flex: none;
       align-items: center;
-      padding: 0.3125rem 0.75rem 0.3125rem 0.5rem;
-      border-radius: 50rem;
-      background: var(--qrib-cobalt-tint);
-      color: var(--qrib-cobalt-deep);
-      font-size: 0.9375rem;
-      font-weight: 650;
+      font-weight: 500;
       gap: 0.25rem;
-      line-height: 1.4;
       white-space: nowrap;
     }
 
@@ -45,7 +39,7 @@ const HERE_M = 25;
     }
 
     app-icon {
-      font-size: 1em;
+      font-size: 0.8em;
     }
   `,
 })

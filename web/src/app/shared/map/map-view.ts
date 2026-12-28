@@ -23,7 +23,8 @@ export interface Reach {
   km: number;
 }
 
-export type Mood = 'day' | 'night';
+/** The light over the city. The last one is for people who have just come to the door. */
+export type Mood = 'day' | 'night' | 'arrival';
 
 export interface MapOptions {
   element: HTMLElement;
@@ -32,6 +33,7 @@ export interface MapOptions {
   mood: Mood;
   /** The map starts to move, by itself or under a hand. */
   onMove: () => void;
+  /** The map stands still, or has just finished drawing. */
   onRest: () => void;
   /**
    * The point in the middle of what is not covered, after someone has moved the map there. The
@@ -47,6 +49,8 @@ export interface MapView {
   look(camera: Camera, insets: Insets): void;
   showReach(reach: Reach | null): void;
   setMood(mood: Mood): void;
+  /** What people call this place: a landmark, a street. Null when the map does not know. */
+  nameOf(place: GeoPoint): string | null;
   destroy(): void;
 }
 
@@ -56,6 +60,6 @@ export type OpenMap = (options: MapOptions) => Promise<MapView>;
 export const MAX_FIT_ZOOM = 15.5;
 /** Room for the bubbles around the points they are pinned to, as far as the map is wide enough. */
 export function fitMargin(freeWidth: number): Insets {
-  const side = Math.min(freeWidth * 0.18, 136);
+  const side = Math.min(freeWidth * 0.28, 136);
   return { top: 88, right: side, bottom: 40, left: side };
 }

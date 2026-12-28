@@ -12,6 +12,9 @@ const ATTRIBUTION =
   '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 export const REACH_SOURCE = 'reach';
+export const TILE_SOURCE = 'tiles';
+export const LANDMARKS = 'poi';
+export const STREET_NAMES = 'transportation_name';
 
 interface Palette {
   land: string;
@@ -28,35 +31,45 @@ interface Palette {
   reach: string;
 }
 
+const NIGHT: Palette = {
+  land: '#101114',
+  town: '#131418',
+  green: '#14211b',
+  sand: '#1f1d18',
+  water: '#0b1a2b',
+  road: '#282a31',
+  mainRoad: '#3d4049',
+  rail: '#1f2127',
+  building: '#22242a',
+  text: '#9b9da8',
+  halo: '#101114',
+  reach: '#6e9bff',
+};
+
 const PALETTES: Record<Mood, Palette> = {
   day: {
-    land: '#f1f2fb',
-    town: '#e9ebf9',
-    green: '#c4efd3',
-    sand: '#ffeec2',
-    water: '#a9ccff',
+    land: '#f4f4f6',
+    town: '#f0f0f3',
+    green: '#dcefdd',
+    sand: '#f7f0dc',
+    water: '#bcdcf5',
     road: '#ffffff',
-    mainRoad: '#ffe29a',
-    rail: '#c9cee9',
-    building: '#e4e7fa',
-    text: '#474b75',
+    mainRoad: '#ffffff',
+    rail: '#dcdce2',
+    building: '#e6e6eb',
+    text: '#6a6a73',
     halo: '#ffffff',
-    reach: '#3347ff',
+    reach: '#1f5eff',
   },
-  night: {
-    land: '#2434dd',
-    town: '#2032d6',
-    green: '#1f49d4',
-    sand: '#3c4ff0',
-    water: '#1522a8',
-    road: '#4b5dff',
-    mainRoad: '#7c8bff',
-    rail: '#3a4cf2',
-    building: '#3245f3',
-    // The night is a backdrop for words: names would get in their way.
+  night: NIGHT,
+  // The same night, seen from above, with the street lights on. Names would get in the way of words.
+  arrival: {
+    ...NIGHT,
+    road: '#3a332b',
+    mainRoad: '#a87a45',
+    building: '#26272d',
     text: 'rgba(0, 0, 0, 0)',
     halo: 'rgba(0, 0, 0, 0)',
-    reach: '#ffffff',
   },
 };
 
@@ -183,9 +196,8 @@ function layersFor(colors: Palette): LayerSpecification[] {
       source: REACH_SOURCE,
       paint: {
         'line-color': colors.reach,
-        'line-width': 2.5,
-        'line-opacity': 0.55,
-        'line-dasharray': [0.1, 2.5],
+        'line-width': 1.5,
+        'line-opacity': 0.4,
       },
       layout: { 'line-cap': 'round' },
     },
@@ -206,13 +218,28 @@ function layersFor(colors: Palette): LayerSpecification[] {
       id: 'street-name',
       type: 'symbol',
       ...tiles,
-      'source-layer': 'transportation_name',
+      'source-layer': STREET_NAMES,
       minzoom: 14,
       layout: {
         'symbol-placement': 'line',
         'text-field': NAME,
         'text-font': ['Noto Sans Regular'],
-        'text-size': 12,
+        'text-size': 11,
+      },
+      paint: { 'text-color': colors.text, 'text-halo-color': colors.halo, 'text-halo-width': 1.5 },
+    },
+    {
+      id: 'landmark-name',
+      type: 'symbol',
+      ...tiles,
+      'source-layer': LANDMARKS,
+      minzoom: 16,
+      filter: ['<=', ['get', 'rank'], 6],
+      layout: {
+        'text-field': NAME,
+        'text-font': ['Noto Sans Regular'],
+        'text-size': 11,
+        'text-max-width': 8,
       },
       paint: { 'text-color': colors.text, 'text-halo-color': colors.halo, 'text-halo-width': 1.5 },
     },
@@ -247,7 +274,7 @@ export function mapStyle(mood: Mood): StyleSpecification {
       tiles: { type: 'vector', url: TILES, attribution: ATTRIBUTION },
       [REACH_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
-    light: { anchor: 'viewport', color: '#ffffff', intensity: 0.22 },
+    light: { anchor: 'viewport', color: '#ffffff', intensity: 0.18 },
     layers: layersFor(PALETTES[mood]),
   };
 }

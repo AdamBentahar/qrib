@@ -11,7 +11,7 @@ import { ICONS, IconName } from './icons';
       height="1em"
       [attr.fill]="filled() ? 'currentColor' : 'none'"
       stroke="currentColor"
-      stroke-width="2.25"
+      stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"

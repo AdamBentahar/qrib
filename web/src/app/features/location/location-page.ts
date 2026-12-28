@@ -5,12 +5,13 @@ import { CITIES, City, DEFAULT_CITY } from '../../core/location/cities';
 import { GeoPoint } from '../../core/location/geo-point';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { LocateButton } from '../../shared/location/locate-button';
+import { Icon } from '../../shared/icon/icon';
 import { MapStage } from '../../shared/map/map-stage';
 
 /** Asks where the user is: from their device, in a city, or under the pin on the map. */
 @Component({
   selector: 'app-location-page',
-  imports: [LocateButton],
+  imports: [Icon, LocateButton],
   templateUrl: './location-page.html',
   styleUrl: './location-page.scss',
 })
@@ -30,6 +31,7 @@ export class LocationPage {
   private readonly start = this.viewer.point() ?? DEFAULT_CITY;
 
   constructor() {
+    void this.locateByItself();
     this.stage.picked.set(null);
     effect(() =>
       this.stage.show({
@@ -37,6 +39,18 @@ export class LocationPage {
         picking: { name: this.auth.user()?.name ?? '', text: '', kind: 'viewer' },
       }),
     );
+  }
+
+  /** Whoever said yes before, and has no place yet, does not have to say it again. */
+  private async locateByItself(): Promise<void> {
+    if (!this.viewer.place() && (await this.viewer.isAllowed())) {
+      try {
+        await this.viewer.detect();
+        this.leave();
+      } catch {
+        // The page is there to choose a place by hand.
+      }
+    }
   }
 
   protected look(city: City): void {

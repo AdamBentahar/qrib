@@ -1,16 +1,33 @@
-// The one part of the map that is not ours, moved out of the way of the interface.
-.maplibregl-ctrl-bottom-right {
-  top: 0;
-  bottom: auto;
+// The one part of the map that is not ours: its credits, out of the way of the interface.
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 0 1rem 1rem;
+  background: var(--qrib-glass);
+  color: var(--qrib-secondary);
+  font-family: inherit;
+
+  a {
+    color: inherit;
+  }
+
+  .maplibregl-ctrl-attrib-button {
+    background-color: transparent;
+    opacity: 0.55;
+  }
 }
 
-.maplibregl-ctrl-attrib.maplibregl-compact {
-  margin: 1rem;
-  font-family: inherit;
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
 }
 
 @media (max-width: 767.98px) {
+  .maplibregl-ctrl-bottom-right {
+    top: 0;
+    bottom: auto;
+  }
+
   .maplibregl-ctrl-attrib.maplibregl-compact {
-    margin: var(--qrib-top-bar) 0.75rem 0;
+    margin: calc(env(safe-area-inset-top) + var(--qrib-top-bar)) 0.875rem 0;
   }
 }

@@ -37,6 +37,15 @@ export class ViewerLocation {
     store(null);
   }
 
+  /** Whether the device can be asked without a question popping up, because people said yes before. */
+  async isAllowed(): Promise<boolean> {
+    try {
+      return (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted';
+    } catch {
+      return false;
+    }
+  }
+
   /** Asks the device for its position. Rejects with a message that can be shown as it is. */
   async detect(): Promise<ViewerPlace> {
     const { coords } = await currentPosition();

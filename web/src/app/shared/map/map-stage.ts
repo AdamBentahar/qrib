@@ -1,7 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { DEFAULT_CITY } from '../../core/location/cities';
 import { GeoPoint } from '../../core/location/geo-point';
-import { Camera, Insets, Mood, Reach } from './map-view';
+import { Camera, Insets, Reach } from './map-view';
 
 /** Someone on the map: with a question, or the user themselves. */
 export interface Bubble extends GeoPoint {
@@ -18,7 +18,8 @@ export interface Bubble extends GeoPoint {
 export interface Scene {
   camera: Camera;
   bubbles: readonly Bubble[];
-  mood: Mood;
+  /** Whether the user is still at the door. */
+  isArrival: boolean;
   reach: Reach | null;
   /** The bubble that stays in the middle while the map moves under it, to choose a place. */
   picking: Pick<Bubble, 'name' | 'text' | 'kind'> | null;
@@ -27,7 +28,7 @@ export interface Scene {
 const OPENING: Scene = {
   camera: { kind: 'orbit', center: DEFAULT_CITY },
   bubbles: [],
-  mood: 'day',
+  isArrival: false,
   reach: null,
   picking: null,
 };
@@ -48,6 +49,8 @@ export class MapStage {
   readonly announcedId = signal<string | null>(null);
   /** Where someone has moved the map to. Null until they do. */
   readonly picked = signal<GeoPoint | null>(null);
+  /** What people call the place in the middle of the map, if the map knows. */
+  readonly pickedName = signal<string | null>(null);
   readonly isPicking = computed(() => this.current().picking !== null);
 
   /** What is left out goes back to nothing. */

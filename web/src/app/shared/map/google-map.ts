@@ -10,8 +10,15 @@ const toLatLng = ({ latitude, longitude }: GeoPoint): google.maps.LatLngLiteral 
 });
 
 /** Google Maps draws on a canvas, which does not understand CSS variables. */
-const colorOf = (element: HTMLElement, token: string): string =>
-  getComputedStyle(element).getPropertyValue(token).trim();
+const colorOf = (element: HTMLElement, token: string): string => {
+  // A property that only takes colours resolves light and dark on the way.
+  const probe = document.createElement('i');
+  probe.style.color = `var(${token})`;
+  element.append(probe);
+  const { color } = getComputedStyle(probe);
+  probe.remove();
+  return color;
+};
 
 /** Draws the map with the Google Maps JavaScript API. */
 export function googleMaps(key: string): OpenMap {
@@ -26,6 +33,7 @@ export function googleMaps(key: string): OpenMap {
       zoom: ORBIT_ZOOM,
       // Advanced markers need a map id. This one is provided by Google for the default style.
       mapId: 'DEMO_MAP_ID',
+      colorScheme: google.maps.ColorScheme.FOLLOW_SYSTEM,
       disableDefaultUI: true,
       clickableIcons: false,
       gestureHandling: 'greedy',
@@ -108,9 +116,9 @@ export function googleMaps(key: string): OpenMap {
               center: toLatLng(reach.center),
               radius: reach.km * 1_000,
               clickable: false,
-              fillColor: colorOf(element, '--qrib-cobalt'),
+              fillColor: colorOf(element, '--qrib-accent'),
               fillOpacity: 0.05,
-              strokeColor: colorOf(element, '--qrib-cobalt'),
+              strokeColor: colorOf(element, '--qrib-accent'),
               strokeOpacity: 0.5,
               strokeWeight: 2,
             })
@@ -118,6 +126,8 @@ export function googleMaps(key: string): OpenMap {
       },
       // Google does not let an open map change its colours.
       setMood: () => undefined,
+      // This would need Google's geocoder, and its bill.
+      nameOf: () => null,
       destroy: () => {
         google.maps.event.clearInstanceListeners(map);
         element.replaceChildren();

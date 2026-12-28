@@ -1,10 +1,20 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { QuestionDraft } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { Auth } from '../../core/auth/auth';
+import { Drafts } from '../../core/drafts/drafts';
 import { DEFAULT_CITY } from '../../core/location/cities';
 import { GeoPoint } from '../../core/location/geo-point';
 import { ViewerLocation } from '../../core/location/viewer-location';
@@ -16,6 +26,10 @@ import { submitWith } from '../../shared/field/form-submission';
 import { Icon } from '../../shared/icon/icon';
 import { MapStage } from '../../shared/map/map-stage';
 
+type Words = Pick<QuestionDraft, 'title' | 'content' | 'placeName'>;
+
+const DRAFT = 'question';
+
 /** Writes a question. It takes shape on the map, over the place it is about, while people type. */
 @Component({
   selector: 'app-ask-page',
@@ -26,6 +40,8 @@ import { MapStage } from '../../shared/map/map-stage';
 export class AskPage {
   private readonly api = inject(QuestionsApi);
   private readonly auth = inject(Auth);
+  private readonly drafts = inject(Drafts);
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly router = inject(Router);
   private readonly stage = inject(MapStage);
   private readonly toaster = inject(Toaster);
@@ -35,6 +51,7 @@ export class AskPage {
     title: '',
     content: '',
     placeName: '',
+    ...this.drafts.read<Words>(DRAFT),
     location: this.start,
   });
 
@@ -52,16 +69,35 @@ export class AskPage {
 
   protected readonly radiusKm = inject(AppSettings).value().answerRadiusKm;
 
+  /** The last name that came from the map, and not from the user. */
+  private suggestedName = '';
+
   constructor() {
     // Moves from before are not an answer to "Where is it?".
     this.stage.picked.set(null);
+    this.stage.pickedName.set(null);
 
     effect(() => {
-      const { title } = this.draft();
+      const { title, content, placeName } = this.draft();
+      this.drafts.keep(DRAFT, {
+        title,
+        content,
+        placeName: this.isSuggested(placeName) ? '' : placeName,
+      });
       this.stage.show({
         camera: { kind: 'place', center: this.start, zoom: 15.5 },
         picking: { name: this.auth.user()?.name ?? '', text: title || 'Here?', kind: 'question' },
       });
+    });
+    effect(() => {
+      const name = this.stage.pickedName();
+      untracked(() => this.suggest(name ?? ''));
+    });
+    afterNextRender(() => {
+      // On a phone, the keyboard would cover the map before anyone has seen it.
+      if (matchMedia('(hover: hover)').matches) {
+        this.title().nativeElement.focus({ preventScroll: true });
+      }
     });
     effect(() => {
       const location = this.stage.picked();
@@ -71,8 +107,21 @@ export class AskPage {
     });
   }
 
+  /** Fills in the name of the place, but never over what someone has typed. */
+  private suggest(name: string): void {
+    if (this.isSuggested(this.draft().placeName)) {
+      this.suggestedName = name;
+      this.draft.update((draft) => ({ ...draft, placeName: name.slice(0, 80) }));
+    }
+  }
+
+  private isSuggested(name: string): boolean {
+    return name === '' || name === this.suggestedName.slice(0, 80);
+  }
+
   private async post(): Promise<void> {
     const question = await firstValueFrom(this.api.create(this.draft()));
+    this.drafts.forget(DRAFT);
     this.toaster.show('Your question is on the map.');
     this.stage.announcedId.set(question.id);
     await this.router.navigate(['/questions', question.id]);

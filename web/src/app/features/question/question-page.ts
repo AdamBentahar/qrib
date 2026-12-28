@@ -18,8 +18,8 @@ import { QuestionsApi } from '../../core/api/questions-api';
 import { Auth } from '../../core/auth/auth';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { AppSettings } from '../../core/settings/app-settings';
+import { Avatar } from '../../shared/avatar/avatar';
 import { DistanceChip } from '../../shared/distance/distance-chip';
-import { Face } from '../../shared/face/face';
 import { Icon } from '../../shared/icon/icon';
 import { LikeButton } from '../../shared/like-button/like-button';
 import { Bubble, MapStage } from '../../shared/map/map-stage';
@@ -35,9 +35,9 @@ import { AnswerForm } from './answer-form';
   selector: 'app-question-page',
   imports: [
     AnswerForm,
+    Avatar,
     DistanceChip,
     DistancePipe,
-    Face,
     Icon,
     LikeButton,
     OnFootPipe,

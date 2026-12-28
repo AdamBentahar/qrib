@@ -35,7 +35,8 @@
               }
             ],
             "styles": [
-              "node_modules/@fontsource-variable/readex-pro/wght.css",
+              "node_modules/@fontsource-variable/inter/opsz.css",
+              "node_modules/@fontsource-variable/noto-sans-arabic/wght.css",
               "node_modules/maplibre-gl/dist/maplibre-gl.css",
               "src/styles.scss"
             ],

@@ -1,49 +1,42 @@
-<form [formRoot]="form">
-  <a class="back" routerLink="/"><app-icon name="back" /> Nearby</a>
-  <h1 class="rise">What do you need to know?</h1>
-  <p class="lead rise">Everyone within {{ radiusKm }} km of the place can answer.</p>
+<form #element [formRoot]="form">
+  <a class="back" routerLink="/"><app-icon name="back" />Nearby</a>
+  <h1 class="arrive">What do you need to know?</h1>
+  <p class="lead arrive">Everyone within {{ radiusKm }} km of the place can answer.</p>
 
-  <app-field class="rise" label="Your question" controlId="title" [field]="form.title">
+  <app-field class="arrive" label="Your question" controlId="title" [field]="form.title">
     <input
+      #title
       id="title"
       class="form-control"
       dir="auto"
+      enterkeyhint="next"
       placeholder="Where can I print two pages?"
       [formField]="form.title"
     />
   </app-field>
 
-  <app-field
-    class="rise"
-    label="Details"
-    controlId="content"
-    hint="What have you tried, and by when do you need it?"
-    [field]="form.content"
-  >
+  <app-field class="arrive" label="Details" controlId="content" [field]="form.content">
     <textarea
       id="content"
       class="form-control"
       dir="auto"
       rows="3"
+      placeholder="What have you tried, and by when do you need it?"
       [formField]="form.content"
+      (keydown.control.enter)="element.requestSubmit()"
+      (keydown.meta.enter)="element.requestSubmit()"
     ></textarea>
   </app-field>
 
   <app-field
-    class="rise"
+    class="arrive"
     label="Name of the place"
     controlId="place-name"
     hint="Move the map to put your question on the exact spot."
     [field]="form.placeName"
     [optional]="true"
   >
-    <input
-      id="place-name"
-      class="form-control"
-      dir="auto"
-      placeholder="Casa-Port station"
-      [formField]="form.placeName"
-    />
+    <input id="place-name" class="form-control" dir="auto" [formField]="form.placeName" />
   </app-field>
 
   <div class="submit">

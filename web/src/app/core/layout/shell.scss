@@ -5,24 +5,28 @@
   pointer-events: none;
 }
 
-.brand,
-.account,
+header,
 nav,
 .surface {
   pointer-events: auto;
 }
 
-.brand,
-.account {
+header {
   position: absolute;
   z-index: 2;
   top: calc(env(safe-area-inset-top) + 0.75rem);
-}
-
-header {
+  right: 0.875rem;
+  left: 0.875rem;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
   transition:
-    opacity 0.2s,
-    visibility 0.2s;
+    opacity 0.25s,
+    visibility 0.25s;
+
+  > * {
+    pointer-events: auto;
+  }
 
   // The page needs the room.
   :host(.risen) & {
@@ -32,78 +36,104 @@ header {
 }
 
 .brand {
-  left: 0.75rem;
-  display: flex;
-  align-items: center;
+  display: grid;
+  width: var(--qrib-touch-target);
   height: var(--qrib-touch-target);
-  padding: 0 0.875rem 0 0.5rem;
-  border-radius: 50rem;
-  background: var(--qrib-white);
-  box-shadow: var(--qrib-shadow-float);
-  color: var(--qrib-cobalt);
-  text-decoration: none;
-
-  app-logo {
-    font-size: 1.375rem;
-  }
+  border-radius: 50%;
+  color: var(--qrib-accent-text);
+  place-items: center;
 }
 
-.account {
-  right: 0.75rem;
-}
-
-// The navigation floats over the sheet, within reach of a thumb.
+// The navigation floats over the page, within reach of a thumb. Asking stands apart: it is the one
+// thing that people come here to do.
 nav {
   position: absolute;
   z-index: 3;
-  bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
-  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  left: 0;
   display: flex;
-  padding: 0.375rem;
+  justify-content: center;
+  width: 100%;
+  gap: 0.625rem;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--qrib-glide),
+    visibility 0.3s;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  // The page fades out behind it.
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: -1.5rem 0 calc(-1 * env(safe-area-inset-bottom) - 1rem);
+    background: linear-gradient(transparent, var(--qrib-ground) 65%);
+    content: '';
+    pointer-events: none;
+  }
+
+  :host(.focused) & {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    visibility: hidden;
+  }
+}
+
+.tabs {
+  display: flex;
+  padding: 0.25rem;
   border-radius: 50rem;
-  background: rgb(255 255 255 / 92%);
-  backdrop-filter: blur(1rem);
-  box-shadow: var(--qrib-shadow-float);
-  gap: 0.25rem;
-  translate: -50% 0;
-  transition: transform 0.4s var(--qrib-ease);
 
   a {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 5.25rem;
-    height: 3.25rem;
+    width: 5.75rem;
+    height: 3.125rem;
     border-radius: 50rem;
-    color: var(--qrib-slate);
-    font-size: 0.8125rem;
-    font-weight: 600;
+    color: var(--qrib-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
     gap: 0.125rem;
     line-height: 1.2;
     text-decoration: none;
     transition:
-      background-color 0.2s,
-      color 0.2s,
-      transform 0.35s var(--qrib-spring);
-
-    &:active {
-      transform: scale(0.92);
-    }
+      background-color 0.25s,
+      color 0.25s;
 
     &.current {
-      background: var(--qrib-cobalt-tint);
-      color: var(--qrib-cobalt-deep);
-    }
-
-    &.ask {
-      background: var(--qrib-cobalt);
-      color: var(--qrib-white);
+      background: var(--qrib-fill);
+      color: var(--qrib-accent-text);
     }
 
     app-icon {
       font-size: 1.375rem;
     }
+  }
+}
+
+.ask {
+  display: grid;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  background: var(--qrib-accent);
+  box-shadow: var(--qrib-shadow);
+  color: var(--qrib-on-accent);
+  font-size: 1.25rem;
+  place-items: center;
+  transition: transform 0.35s var(--qrib-glide);
+
+  &:hover {
+    color: var(--qrib-on-accent);
+  }
+
+  &:active {
+    transform: scale(0.94);
   }
 }
 
@@ -127,15 +157,19 @@ nav {
   position: relative;
   min-height: calc(100dvh - var(--qrib-top-bar));
   padding: 0 var(--qrib-gutter) var(--qrib-dock);
-  border-radius: var(--qrib-radius-sheet) var(--qrib-radius-sheet) 0 0;
-  background: var(--qrib-canvas);
-  box-shadow: 0 -0.5rem 2rem rgb(18 20 58 / 14%);
+  border-radius: var(--qrib-radius-panel) var(--qrib-radius-panel) 0 0;
+  background: var(--qrib-ground);
+  box-shadow: 0 -0.25rem 2rem rgb(0 0 0 / 12%);
+
+  :host(.focused) & {
+    padding-bottom: 0;
+  }
 }
 
 .grip {
   display: block;
   width: 6rem;
-  height: 1.75rem;
+  height: 1.5rem;
   padding: 0;
   border: 0;
   margin: 0 auto;
@@ -143,108 +177,49 @@ nav {
 
   &::before {
     display: block;
-    width: 2.75rem;
+    width: 2.25rem;
     height: 0.3125rem;
     margin: auto;
     border-radius: 1rem;
-    background: #b9bde0;
+    background: var(--qrib-secondary);
     content: '';
+    opacity: 0.45;
   }
 }
 
-@media (max-width: 767.98px) {
-  :host(.focused) nav {
-    transform: translateY(8rem);
-    visibility: hidden;
-  }
-
-  :host(.focused) .surface {
-    padding-bottom: 0;
-  }
-}
-
-// A computer has room for the navigation, the panel and the map side by side.
+// A computer has room for the page next to the map.
 @media (min-width: 768px) {
-  .brand {
-    top: 1.75rem;
-    left: 1rem;
-    justify-content: center;
-    width: 5.5rem;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--qrib-white);
-
-    app-logo {
-      --logo-face: var(--qrib-cobalt);
-
-      flex-direction: column;
-      font-size: 1.25rem;
-    }
-  }
-
-  .account {
-    top: auto;
-    right: auto;
-    bottom: 1.75rem;
-    left: 1rem;
-    display: flex;
-    justify-content: center;
-    width: 5.5rem;
-  }
-
-  nav {
-    z-index: 1;
+  header {
     top: 1rem;
-    bottom: 1rem;
-    left: 1rem;
-    flex-direction: column;
-    justify-content: center;
-    width: 5.5rem;
-    border-radius: var(--qrib-radius-sheet);
-    background: var(--qrib-cobalt);
-    backdrop-filter: none;
-    gap: 0.5rem;
-    translate: none;
-
-    a {
-      width: 100%;
-      height: 4.25rem;
-      border-radius: 1.5rem;
-      color: var(--qrib-white);
-
-      app-icon {
-        font-size: 1.625rem;
-      }
-
-      &:hover {
-        background: var(--qrib-cobalt-deep);
-      }
-
-      &.current {
-        background: var(--qrib-white);
-      }
-
-      &.ask {
-        background: var(--qrib-sun);
-        color: var(--qrib-ink);
-      }
-
-      &.ask:hover {
-        transform: scale(1.05);
-      }
-    }
+    right: 1rem;
+    left: auto;
+    gap: 0.625rem;
   }
 
   .sheet {
-    inset: 1rem auto 1rem 7.25rem;
-    width: clamp(21rem, 32vw, 28rem);
-    border-radius: var(--qrib-radius-sheet);
-    background: var(--qrib-canvas);
-    box-shadow: var(--qrib-shadow-float);
+    --qrib-surface: light-dark(rgb(255 255 255 / 86%), rgb(255 255 255 / 7%));
+
+    inset: 1rem auto 1rem 1rem;
+    width: clamp(21rem, 30vw, 25.5rem);
+    border: 1px solid var(--qrib-rim);
+    border-radius: var(--qrib-radius-panel);
+    background: var(--qrib-glass);
+    backdrop-filter: var(--qrib-blur);
+    box-shadow: var(--qrib-shadow);
     pointer-events: auto;
-    scrollbar-color: #b9bde0 transparent;
+    scrollbar-color: var(--qrib-separator) transparent;
     scrollbar-width: thin;
+  }
+
+  nav {
+    bottom: 2rem;
+    left: 1rem;
+    width: clamp(21rem, 30vw, 25.5rem);
+
+    &::before {
+      inset: -1.5rem 1px -1rem;
+      border-radius: 0 0 var(--qrib-radius-panel) var(--qrib-radius-panel);
+    }
   }
 
   .gap,
@@ -254,12 +229,9 @@ nav {
 
   .surface {
     min-height: 100%;
-    padding: 1.5rem var(--qrib-gutter);
+    padding-top: 1.5rem;
     border-radius: 0;
+    background: none;
     box-shadow: none;
-  }
-
-  :host(.focused) .surface {
-    padding-bottom: 0;
   }
 }

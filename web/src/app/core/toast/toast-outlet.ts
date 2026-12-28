@@ -7,7 +7,7 @@ import { Toast, Toaster } from './toaster';
     <div class="place" role="status">
       @if (toaster.toast(); as toast) {
         <div
-          class="toast show text-bg-dark"
+          class="toast show glass"
           (mouseenter)="toaster.hold()"
           (mouseleave)="toaster.release()"
           (focusin)="toaster.hold()"
@@ -15,13 +15,13 @@ import { Toast, Toaster } from './toaster';
         >
           <span class="me-auto">{{ toast.message }}</span>
           @if (toast.action; as action) {
-            <button type="button" class="btn btn-sm btn-light" (click)="run(action)">
+            <button type="button" class="btn btn-sm btn-quiet" (click)="run(action)">
               {{ action.label }}
             </button>
           }
           <button
             type="button"
-            class="btn-close btn-close-white"
+            class="btn-close"
             aria-label="Dismiss"
             (click)="toaster.dismiss()"
           ></button>
@@ -35,41 +35,43 @@ import { Toast, Toaster } from './toaster';
       z-index: 1090;
       top: calc(env(safe-area-inset-top) + 0.75rem);
       left: 50%;
-      width: min(24rem, 100vw - 1.5rem);
+      display: flex;
+      justify-content: center;
+      width: calc(100vw - 1.5rem);
+      pointer-events: none;
       translate: -50% 0;
     }
 
-    // In the middle of the map, clear of the panel.
-    @media (min-width: 992px) {
-      .place {
-        left: 67%;
-        top: 1.5rem;
-      }
-    }
-
     .toast {
+      --bs-toast-color: var(--qrib-label);
+
       display: flex;
       align-items: center;
-      width: 100%;
-      min-height: 3.5rem;
-      padding: 0.5rem 1rem 0.5rem 1.25rem;
-      border: 0;
-      border-radius: 1.75rem;
-      box-shadow: var(--qrib-shadow-float);
-      font-size: 1rem;
+      width: auto;
+      max-width: 26rem;
+      min-height: 3.25rem;
+      padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+      border-radius: 1.625rem;
+      font-size: 0.9375rem;
       font-weight: 500;
-      gap: 0.75rem;
-      animation: drop 0.5s var(--qrib-spring);
+      gap: 0.5rem;
+      pointer-events: auto;
+      animation: drop 0.55s var(--qrib-glide);
     }
 
     .btn-close {
-      padding: 0.625rem;
+      padding: 0.8125rem;
+      background-size: 0.75rem;
+
+      @media (prefers-color-scheme: dark) {
+        filter: invert(1);
+      }
     }
 
     @keyframes drop {
       from {
         opacity: 0;
-        transform: translateY(-1.5rem) scale(0.9);
+        transform: translateY(-1rem) scale(0.94);
       }
     }
   `,

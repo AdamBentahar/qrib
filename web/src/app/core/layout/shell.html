@@ -1,22 +1,24 @@
 <header>
-  <a class="brand" routerLink="/" aria-label="Qrib, home"><app-logo /></a>
-  <app-account-menu class="account" />
+  <a class="brand glass" routerLink="/" aria-label="Qrib, home"><app-logo /></a>
+  <app-account-menu />
 </header>
 
 <nav aria-label="Main">
-  <a
-    routerLink="/"
-    routerLinkActive="current"
-    ariaCurrentWhenActive="page"
-    [routerLinkActiveOptions]="{ exact: true }"
-  >
-    <app-icon name="compass" /> Nearby
-  </a>
-  <a class="ask" routerLink="/ask" routerLinkActive="current" ariaCurrentWhenActive="page">
-    <app-icon name="plus" /> Ask
-  </a>
-  <a routerLink="/favorites" routerLinkActive="current" ariaCurrentWhenActive="page">
-    <app-icon name="heart" /> Favorites
+  <div class="tabs glass">
+    <a
+      routerLink="/"
+      routerLinkActive="current"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <app-icon name="compass" /> Nearby
+    </a>
+    <a routerLink="/favorites" routerLinkActive="current" ariaCurrentWhenActive="page">
+      <app-icon name="heart" /> Favorites
+    </a>
+  </div>
+  <a class="ask" routerLink="/ask" title="Ask a question">
+    <app-icon name="plus" /><span class="visually-hidden">Ask</span>
   </a>
 </nav>
 
