@@ -44,6 +44,12 @@ server {
     try_files $uri =404;
   }
 
+  # The portraits hardly ever change, and are on every page.
+  location /portraits/ {
+    expires 7d;
+    try_files $uri =404;
+  }
+
   location / {
     expires -1;
     try_files $uri /index.html;
