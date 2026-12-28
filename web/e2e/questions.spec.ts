@@ -34,12 +34,12 @@ test('questions are sorted by distance, and can be limited to a radius', async (
   const titles = reader.locator('app-question-list h2');
   await expect(titles).toHaveText(['Next door', 'Three kilometres', 'Fifteen kilometres']);
   await expect(reader.locator('.limit')).toContainText('Further than 10 km');
-  await expect(reader.locator('.limit + app-question-card')).toContainText('Fifteen kilometres');
-  await expect(reader.locator('app-question-card app-distance-chip').first()).toContainText(
+  await expect(reader.locator('.limit + app-question-row')).toContainText('Fifteen kilometres');
+  await expect(reader.locator('app-question-row app-distance-chip').first()).toContainText(
     '300 m to the north',
   );
 
-  await reader.getByText('5 km', { exact: true }).click();
+  await reader.getByLabel('How far to look').selectOption('Within 5 km');
   await expect(titles).toHaveText(['Next door', 'Three kilometres']);
 });
 
@@ -129,7 +129,7 @@ test('going back to the list finds it as it was', async ({ browser }) => {
   const page = await newPerson(browser, 'Amine', area.kmNorth(0));
   await askMany(page, 25, (index) => area.kmNorth(index / 10));
   await page.reload();
-  await page.getByText('5 km', { exact: true }).click();
+  await page.getByLabel('How far to look').selectOption('Within 5 km');
   await page.getByRole('button', { name: 'Show more questions' }).click();
   const question = page.getByRole('link', { name: 'Question 24' });
 
@@ -140,25 +140,25 @@ test('going back to the list finds it as it was', async ({ browser }) => {
   await page.goBack();
 
   await expect(question).toBeInViewport();
-  await expect(page.getByRole('radio', { name: '5 km', exact: true })).toBeChecked();
-  await expect(page.locator('app-question-card', { has: question })).toContainText('Like 1');
+  await expect(page.getByLabel('How far to look')).toHaveValue('Within 5 km');
+  await expect(page.locator('app-question-row', { has: question })).toContainText('Like 1');
 });
 
 test('no page scrolls sideways', async ({ browser }) => {
   const area = newArea();
   // The other tests can be seen from here too.
   const word = crypto.randomUUID().replaceAll('-', '').padEnd(120, 'W');
-  await ask(await newPerson(browser, 'Amine', area.kmNorth(900)), word);
+  await ask(await newPerson(browser, 'Amine', area.kmNorth(100)), word);
   const page = await newPerson(browser, 'Visitor', area.kmNorth(0));
   const overflow = () =>
     page.locator('main').evaluate((main) => main.scrollWidth - main.clientWidth);
 
-  await page.getByText('Everywhere').click();
+  await page.getByLabel('How far to look').selectOption('Everywhere');
   await expect(page.getByRole('link', { name: word })).toBeVisible();
   expect(await overflow()).toBe(0);
 
   await page.getByRole('link', { name: word }).click();
-  await expect(page.getByRole('heading', { name: 'You are 900 km away' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You are 100 km away' })).toBeVisible();
   expect(await overflow()).toBe(0);
   await goHome(page);
 
@@ -171,4 +171,28 @@ test('no page scrolls sideways', async ({ browser }) => {
     expect(await overflow()).toBe(0);
     await goHome(page);
   }
+});
+
+test('the list looks further by itself when nothing is near', async ({ browser }) => {
+  const area = newArea();
+  // The other tests can be seen from here too.
+  const title = `Is lake ${crypto.randomUUID()} open?`;
+  await ask(await newPerson(browser, 'Amine', area.kmNorth(60)), title);
+  const page = await newPerson(browser, 'Reader', area.kmNorth(0));
+
+  await expect(page.getByLabel('How far to look')).toHaveValue('Everywhere');
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
+
+  await page.getByLabel('How far to look').selectOption('Within 25 km');
+  await expect(page.getByText('It is quiet around here')).toBeVisible();
+});
+
+test('a question that was left half written is still there', async ({ browser }) => {
+  const page = await newPerson(browser, 'Amine', newArea().kmNorth(0));
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await page.getByLabel('Your question').fill('Where is the');
+  await goHome(page);
+
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await expect(page.getByLabel('Your question')).toHaveValue('Where is the');
 });

@@ -19,7 +19,10 @@ export function newArea() {
   };
 }
 
-/** Opens a browser of their own for someone who has just signed up at the given place. */
+/**
+ * Opens a browser of their own for someone who has just signed up at the given place. Their device
+ * may share its position, so the app finds them without asking.
+ */
 export async function newPerson(browser: Browser, name: string, at: Point): Promise<Page> {
   const context = await browser.newContext({ geolocation: at, permissions: ['geolocation'] });
   // The tests are about our bubbles, not about the tiles of a public server.
@@ -31,7 +34,6 @@ export async function newPerson(browser: Browser, name: string, at: Point): Prom
   await page.getByLabel('Password').fill('correct horse');
   await page.getByLabel('First name').fill(name);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('button', { name: 'Use my location' }).click();
   await expect(page.getByRole('heading', { name: 'Near you' })).toBeVisible();
   return page;
 }
