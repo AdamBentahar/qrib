@@ -57,6 +57,21 @@ RSpec.describe "Questions" do
       end
     end
 
+    it "comes with the three newest answers, newest first" do
+      question = create(:question, location: Places::HASSAN_TOWER)
+      [ "First", "Second", "Third", "Fourth" ].each.with_index do |content, index|
+        create(:answer, question: question, content: content, created_at: (10 - index).minutes.ago)
+      end
+      create(:question, title: "Quiet", location: Places::SALE_MEDINA)
+
+      list
+
+      answered, quiet = json["questions"]
+      expect(answered["answers_count"]).to eq(4)
+      expect(answered["latest_answers"].pluck("content")).to eq([ "Fourth", "Third", "Second" ])
+      expect(quiet["latest_answers"]).to eq([])
+    end
+
     it "falls back to the defaults when a parameter makes no sense" do
       question = create(:question)
 

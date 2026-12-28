@@ -1,11 +1,14 @@
 # A question as seen by one viewer: how far it is, whether they like it, whether they can answer.
 class QuestionSerializer
-  # Serializes many questions with a single query for the viewer's likes.
+  # Serializes many questions with a fixed number of queries.
   def self.collection(questions, viewer:, position:)
-    liked_ids = Like.where(user_id: viewer.id).in(question_id: questions.map(&:id)).pluck(:question_id).to_set
+    ids = questions.map(&:id)
+    liked_ids = Like.where(user_id: viewer.id).in(question_id: ids).pluck(:question_id).to_set
+    latest_answers = Answer.latest_for(ids)
 
     questions.map do |question|
-      new(question, viewer: viewer, position: position, liked: liked_ids.include?(question.id))
+      new(question, viewer: viewer, position: position, liked: liked_ids.include?(question.id),
+                    latest_answers: latest_answers.fetch(question.id, []))
     end
   end
 
@@ -13,11 +16,12 @@ class QuestionSerializer
     collection([ question ], viewer: viewer, position: position).first
   end
 
-  def initialize(question, viewer:, position:, liked:)
+  def initialize(question, viewer:, position:, liked:, latest_answers:)
     @question = question
     @viewer = viewer
     @position = position
     @liked = liked
+    @latest_answers = latest_answers
   end
 
   def as_json(*)
@@ -30,6 +34,7 @@ class QuestionSerializer
       distance_m: distance_m,
       author: AuthorSerializer.new(@question.author).as_json,
       answers_count: @question.answers_count,
+      latest_answers: @latest_answers.map { |answer| AnswerSerializer.new(answer).as_json },
       likes_count: @question.likes_count,
       liked: @liked,
       answering: answering,
