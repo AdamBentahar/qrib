@@ -180,12 +180,19 @@ h2 {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px), (orientation: landscape) and (max-height: 500px) {
   :host {
     min-height: calc(100dvh - 3.625rem);
   }
 
   .reply {
     border-radius: 0 0 var(--qrib-radius-panel) var(--qrib-radius-panel);
+  }
+}
+
+// On a phone on its side, the reply waits at the end: it would hide half of the conversation.
+@media (orientation: landscape) and (max-height: 500px) {
+  .reply {
+    position: static;
   }
 }

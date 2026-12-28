@@ -12,6 +12,8 @@ article {
 
   &:active {
     background: var(--qrib-fill);
+    // At once under a finger. Only leaving takes its time.
+    transition: none;
   }
 }
 

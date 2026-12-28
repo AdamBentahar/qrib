@@ -11,6 +11,7 @@ import {
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { Conversations } from '../../core/api/conversations';
 import { QuestionDraft } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { Auth } from '../../core/auth/auth';
@@ -39,6 +40,7 @@ const DRAFT = 'question';
 })
 export class AskPage {
   private readonly api = inject(QuestionsApi);
+  private readonly conversations = inject(Conversations);
   private readonly auth = inject(Auth);
   private readonly drafts = inject(Drafts);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
@@ -125,6 +127,7 @@ export class AskPage {
 
   private async post(): Promise<void> {
     const question = await firstValueFrom(this.api.create(this.draft()));
+    this.conversations.keep(question);
     this.drafts.forget(DRAFT);
     this.toaster.show('Your question is on the map.');
     this.stage.announcedId.set(question.id);

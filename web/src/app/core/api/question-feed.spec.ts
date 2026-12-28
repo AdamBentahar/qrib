@@ -85,6 +85,51 @@ describe('QuestionFeed', () => {
     expect(ids()).toEqual(['a', 'b', 'c']);
   });
 
+  it('comes back as it was, then up to date without a flicker', () => {
+    const later = new Subject<QuestionPage>();
+    let isFirst = true;
+    const load = () => {
+      const answer = isFirst ? of(page(['a', 'b'])) : later;
+      isFirst = false;
+      return answer;
+    };
+    feed.show('here', load);
+
+    feed.show('here', load);
+    expect(ids()).toEqual(['a', 'b']);
+    expect(feed.status()).toBe('ready');
+
+    later.next(page(['new', 'a', 'b']));
+    expect(ids()).toEqual(['new', 'a', 'b']);
+  });
+
+  it('does not let an old answer undo what someone has just done', () => {
+    const later = new Subject<QuestionPage>();
+    let isFirst = true;
+    const load = () => (isFirst ? of(page(['a'])) : later);
+    feed.show('here', load);
+    isFirst = false;
+    feed.show('here', load);
+
+    feed.update('a', { liked: true });
+    later.next(page(['a']));
+
+    expect(feed.questions()[0].liked).toBe(true);
+  });
+
+  it('keeps the previous list until the next one arrives, when asked to', () => {
+    const later = new Subject<QuestionPage>();
+    feed.show('5 km', () => of(page(['a'])));
+
+    feed.show('25 km', () => later, { keep: true });
+    expect(ids()).toEqual(['a']);
+    expect(feed.isOutdated()).toBe(true);
+
+    later.next(page(['b', 'c']));
+    expect(ids()).toEqual(['b', 'c']);
+    expect(feed.isOutdated()).toBe(false);
+  });
+
   it('updates one question', () => {
     feed.open(() => of(page(['a', 'b'])));
 

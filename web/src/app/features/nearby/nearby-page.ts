@@ -51,15 +51,13 @@ export class NearbyPage {
 
   constructor() {
     const router = inject(Router);
-    let isGoingBack = router.currentNavigation()?.trigger === 'popstate';
 
     effect(() => {
       const user = this.auth.user();
       const position = this.viewer.point();
       this.radius();
       if (user && position) {
-        untracked(() => this.nearby.show(user.id, position, { keep: isGoingBack }));
-        isGoingBack = false;
+        untracked(() => this.nearby.show(user.id, position));
       } else if (user) {
         // Nothing can be sorted by distance before we know from where.
         void router.navigate(['/location'], { replaceUrl: true });

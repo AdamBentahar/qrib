@@ -11,7 +11,7 @@
 
   <div class="talk">
     <div class="bar">
-      <a class="back" routerLink="/"><app-icon name="back" /> Nearby</a>
+      <a class="back" [routerLink]="back.url"><app-icon name="back" /> {{ back.label }}</a>
       <app-like-button
         [liked]="item.liked"
         [count]="item.likesCount"
@@ -20,16 +20,16 @@
     </div>
 
     <article class="question">
-      <div class="who arrive">
+      <div class="who">
         <app-avatar [portrait]="item.author.portrait" />
         <p class="mb-0">
           <strong>{{ refusal === 'own_question' ? 'You' : item.author.name }}</strong>
           <span class="d-block detail">{{ item.createdAt | timeAgo }}</span>
         </p>
       </div>
-      <h1 class="arrive" dir="auto">{{ item.title }}</h1>
-      <p class="user-text arrive" dir="auto">{{ item.content }}</p>
-      <p class="spot arrive">
+      <h1 dir="auto">{{ item.title }}</h1>
+      <p class="user-text" dir="auto">{{ item.content }}</p>
+      <p class="spot">
         <app-distance-chip [distanceM]="item.distanceM" [location]="item.location" />
         @if (item.placeName) {
           <bdi>{{ item.placeName }}</bdi>

@@ -1,15 +1,6 @@
-import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  effect,
-  inject,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, effect, inject, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Question } from '../../core/api/models';
-import { QuestionFeed } from '../../core/api/question-feed';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { Auth } from '../../core/auth/auth';
@@ -18,6 +9,7 @@ import { Toaster } from '../../core/toast/toaster';
 import { MapStage } from '../../shared/map/map-stage';
 import { toBubble } from '../../shared/map/question-bubble';
 import { QuestionList } from '../../shared/question-list/question-list';
+import { FavoriteQuestions } from './favorite-questions';
 
 /** The questions the user liked, most recently liked first. */
 @Component({
@@ -44,13 +36,17 @@ export class FavoritesPage {
   private readonly auth = inject(Auth);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
-  protected readonly feed = new QuestionFeed();
+  private readonly favorites = inject(FavoriteQuestions);
+  protected readonly feed = this.favorites.feed;
   protected readonly activeId = this.stage.activeId;
 
   constructor() {
     effect(() => {
+      const user = this.auth.user();
       const position = this.viewer.point();
-      untracked(() => this.feed.open((page) => this.api.favorites(position, page)));
+      if (user) {
+        untracked(() => this.favorites.show(user.id, position));
+      }
     });
     effect(() => {
       const user = this.auth.user();
@@ -70,7 +66,6 @@ export class FavoritesPage {
             : bubbles,
       });
     });
-    inject(DestroyRef).onDestroy(() => this.feed.close());
   }
 
   protected remove(question: Question): void {

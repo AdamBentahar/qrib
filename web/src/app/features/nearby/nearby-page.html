@@ -1,12 +1,12 @@
 @if (place(); as place) {
-  <div class="head arrive">
+  <div class="head">
     <h1>Near {{ place.label }}</h1>
     <a class="btn btn-quiet move" routerLink="/location" title="Change location">
       <app-icon name="pin" /><span class="visually-hidden">Change location</span>
     </a>
   </div>
 
-  <div class="scope arrive">
+  <div class="scope">
     <span role="status">{{ summary() }}</span>
     <span class="picker">
       <select aria-label="How far to look" [value]="radius().label" (change)="look($event)">

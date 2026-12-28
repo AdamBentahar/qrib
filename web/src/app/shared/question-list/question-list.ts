@@ -1,4 +1,5 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, model, output } from '@angular/core';
+import { Conversations } from '../../core/api/conversations';
 import { Question } from '../../core/api/models';
 import { QuestionFeed } from '../../core/api/question-feed';
 import { QuestionRow } from '../question-row/question-row';
@@ -11,7 +12,7 @@ import { QuestionRow } from '../question-row/question-row';
     @let source = feed();
     <div [attr.aria-busy]="source.status() === 'loading'">
       @if (source.questions().length > 0) {
-        <div class="group arrive">
+        <div class="group" [class.outdated]="source.isOutdated()">
           @for (question of source.questions(); track question.id) {
             @if (question.id === firstOutOfReach()) {
               <p class="limit">Further than {{ reachKm() }} km, you can read but not answer</p>
@@ -19,8 +20,9 @@ import { QuestionRow } from '../question-row/question-row';
             <app-question-row
               [question]="question"
               [active]="question.id === activeId()"
-              (pointerenter)="point($event, question.id)"
+              (pointerenter)="point($event, question)"
               (pointerleave)="activeId.set(null)"
+              (pointerdown)="conversations.prepare(question)"
               (focusin)="activeId.set(question.id)"
               (focusout)="activeId.set(null)"
               (likeToggled)="likeToggled.emit(question)"
@@ -32,7 +34,7 @@ import { QuestionRow } from '../question-row/question-row';
         <div class="empty arrive"><ng-content /></div>
       }
 
-      @if (source.status() === 'loading') {
+      @if (source.status() === 'loading' && !source.isOutdated()) {
         <p class="visually-hidden" role="status">Loading questions</p>
         <div class="group ghost" aria-hidden="true">
           @for (placeholder of placeholders; track placeholder) {
@@ -60,6 +62,8 @@ import { QuestionRow } from '../question-row/question-row';
   styleUrl: './question-list.scss',
 })
 export class QuestionList {
+  protected readonly conversations = inject(Conversations);
+
   readonly feed = input.required<QuestionFeed>();
   /** The question under the pointer or the focus, to highlight it on the map. */
   readonly activeId = model<string | null>(null);
@@ -81,9 +85,10 @@ export class QuestionList {
   protected readonly placeholders = [1, 2, 3];
 
   /** A finger does not hover: the highlight would stay after it is gone. */
-  protected point({ pointerType }: PointerEvent, id: string): void {
+  protected point({ pointerType }: PointerEvent, question: Question): void {
     if (pointerType === 'mouse') {
-      this.activeId.set(id);
+      this.activeId.set(question.id);
+      this.conversations.prepare(question);
     }
   }
 }

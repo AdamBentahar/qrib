@@ -8,6 +8,12 @@
   }
 }
 
+// Another list is on its way.
+.outdated {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.15s;
+}
+
 // A hairline that starts where the text does.
 app-question-row + app-question-row {
   position: relative;

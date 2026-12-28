@@ -10,13 +10,27 @@ import {
   input,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { EMPTY, Observable, catchError, filter, interval, switchMap } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import {
+  EMPTY,
+  Observable,
+  catchError,
+  concat,
+  filter,
+  interval,
+  map,
+  of,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 import { toApiError } from '../../core/api/api-error';
+import { Conversations } from '../../core/api/conversations';
 import { Likes } from '../../core/api/likes';
 import { Answer, Question } from '../../core/api/models';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { Auth } from '../../core/auth/auth';
+import { GeoPoint } from '../../core/location/geo-point';
 import { ViewerLocation } from '../../core/location/viewer-location';
 import { AppSettings } from '../../core/settings/app-settings';
 import { Avatar } from '../../shared/avatar/avatar';
@@ -56,6 +70,7 @@ export class QuestionPage {
   private readonly injector = inject(Injector);
   private readonly api = inject(QuestionsApi);
   private readonly auth = inject(Auth);
+  private readonly conversations = inject(Conversations);
   private readonly likes = inject(Likes);
   /** The list the user may go back to, which has to agree with what they do here. */
   private readonly nearby = inject(NearbyQuestions);
@@ -67,12 +82,18 @@ export class QuestionPage {
 
   protected readonly question = rxResource({
     params: () => ({ id: this.id(), position: this.viewer.point() }),
-    stream: ({ params }) => this.api.find(params.id, params.position),
+    stream: ({ params }) => this.openQuestion(params.id, params.position),
   });
   protected readonly answers = rxResource({
     params: () => this.id(),
-    stream: ({ params }) => this.api.answers(params),
+    stream: ({ params }) => this.openAnswers(params),
   });
+
+  /** Back to the list they came from. */
+  protected readonly back =
+    inject(Router).currentNavigation()?.previousNavigation?.finalUrl?.toString() === '/favorites'
+      ? { url: '/favorites', label: 'Favorites' }
+      : { url: '/', label: 'Nearby' };
 
   /** Whose answer weighs more: the one closest to the place, if one of them is. */
   protected readonly closestId = computed(() => {
@@ -124,6 +145,41 @@ export class QuestionPage {
     });
   }
 
+  /** What the app knows, at once. Then what the server says. */
+  private openQuestion(id: string, position: GeoPoint | null): Observable<Question> {
+    const known =
+      this.nearby.find(id, this.auth.user()?.id ?? '', position) ?? this.conversations.question(id);
+    const fresh = this.api.find(id, position).pipe(
+      map((question) => {
+        const shown = this.question.hasValue() ? this.question.value() : known;
+        // They may have liked it in the meantime.
+        return known && shown && shown.liked !== known.liked
+          ? { ...question, liked: shown.liked, likesCount: shown.likesCount }
+          : question;
+      }),
+      tap((question) => this.conversations.keep(question)),
+    );
+    if (!known) {
+      return fresh;
+    }
+    this.conversations.keep(known);
+    return concat(of(known), fresh.pipe(unlessUnreachable()));
+  }
+
+  private openAnswers(id: string): Observable<Answer[]> {
+    const known = this.conversations.answers(id);
+    const fresh = this.api.answers(id).pipe(
+      map((answers) => {
+        // They may have answered in the meantime.
+        const shown = this.answers.hasValue() && this.id() === id ? this.answers.value() : [];
+        const ids = new Set(answers.map((answer) => answer.id));
+        return known ? [...answers, ...shown.filter((answer) => !ids.has(answer.id))] : answers;
+      }),
+      tap((answers) => this.conversations.keepAnswers(id, answers)),
+    );
+    return known ? concat(of(known), fresh.pipe(unlessUnreachable())) : fresh;
+  }
+
   protected isMine(answer: Answer): boolean {
     return answer.author.id === this.auth.user()?.id;
   }
@@ -155,6 +211,7 @@ export class QuestionPage {
 
   /** Keeps the question, here and in the list, in step with its answers. */
   private count(question: Question, answers: Answer[]): void {
+    this.conversations.keepAnswers(question.id, answers);
     const changes = { answersCount: answers.length, latestAnswers: answers.slice(-3).reverse() };
     this.question.update((current) => current && { ...current, ...changes });
     this.nearby.feed.update(question.id, changes);
@@ -177,4 +234,11 @@ export class QuestionPage {
       this.answers.reload();
     }
   }
+}
+
+/** Without a connection, what is already on the screen is better than an error. */
+function unlessUnreachable<T>() {
+  return catchError<T, Observable<T>>((error: unknown) =>
+    toApiError(error).code === 'unreachable' ? EMPTY : throwError(() => error),
+  );
 }

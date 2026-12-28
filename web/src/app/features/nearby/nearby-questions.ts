@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Question } from '../../core/api/models';
 import { QuestionFeed } from '../../core/api/question-feed';
 import { QuestionsApi } from '../../core/api/questions-api';
 import { GeoPoint } from '../../core/location/geo-point';
@@ -18,7 +19,7 @@ const DEFAULT_RADIUS: Radius = RADII[2];
 @Injectable({ providedIn: 'root' })
 export class NearbyQuestions {
   private readonly api = inject(QuestionsApi);
-  private shown = '';
+  private shownTo = '';
   private shownAround = '';
 
   readonly feed = new QuestionFeed();
@@ -38,21 +39,29 @@ export class NearbyQuestions {
     }
   }
 
-  /** Loads the questions around a position. With `keep`, does nothing if they already are there. */
-  show(userId: string, position: GeoPoint, { keep }: { keep: boolean }): void {
+  /** Shows the questions around a position, at once if they are already there. */
+  show(userId: string, position: GeoPoint): void {
     const around = JSON.stringify(position);
     if (!this.isChosen && around !== this.shownAround) {
       // Another place is another chance to find something near.
       this.radius.set(DEFAULT_RADIUS);
     }
+    const isSamePlace = around === this.shownAround && userId === this.shownTo;
     this.shownAround = around;
+    this.shownTo = userId;
 
     const { km } = this.radius();
-    const wanted = JSON.stringify([userId, position, km]);
-    if (keep && wanted === this.shown) {
-      return;
-    }
-    this.shown = wanted;
-    this.feed.open((page) => this.api.nearby(position, km, page));
+    this.feed.show(
+      JSON.stringify([userId, position, km]),
+      (page) => this.api.nearby(position, km, page),
+      { keep: isSamePlace },
+    );
+  }
+
+  /** A question of the list, as this person sees it from there. */
+  find(id: string, userId: string, position: GeoPoint | null): Question | undefined {
+    return userId === this.shownTo && JSON.stringify(position) === this.shownAround
+      ? this.feed.questions().find((question) => question.id === id)
+      : undefined;
   }
 }

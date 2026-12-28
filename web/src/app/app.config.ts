@@ -6,7 +6,13 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
-import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
+import {
+  PreloadAllModules,
+  provideRouter,
+  withComponentInputBinding,
+  withPreloading,
+  withRouterConfig,
+} from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { routes } from './app.routes';
 import { caseInterceptor } from './core/api/case-interceptor';
@@ -20,6 +26,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      // The other pages come in while people read the first one, so that no tap waits for code.
+      withPreloading(PreloadAllModules),
       // Without this, going back home is ignored while another page is still opening.
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
     ),
