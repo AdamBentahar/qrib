@@ -81,6 +81,17 @@ The app anticipates a few things, and each of them stays on the device: the last
 closed or the user signs out), and the name of a place, which is read from the map that is already loaded. Nothing about
 how people use the app is recorded or sent. A name from the map never replaces one that someone has typed.
 
+### New answers come by themselves
+
+Someone who has just asked is waiting. The page of a question asks for its answers again every eight seconds while it is
+visible, which needs nothing more on the server. With many people waiting at once, Action Cable would be the next step.
+
+### The list brings the last answers along
+
+A row shows who answered and what was said last, so that people can tell an active question from a forgotten one. The
+API sends the three newest answers with each question, in one aggregation for the whole page rather than one query per
+question.
+
 ## Known limits
 
 - **The name of a place is a suggestion.** It is the closest landmark or street that the map knows, which is not

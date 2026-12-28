@@ -32,12 +32,20 @@ curl --cookie cookies.txt "$API/questions?latitude=33.5899&longitude=-7.6186&rad
 
 ## Sign up and sign in
 
-`POST /registration` takes `{ "user": { "email", "password", "name" } }`. The name is optional and the
-password needs at least 8 characters. `POST /session` takes the same without the name. Both answer
+`POST /registration` takes `{ "user": { "email", "password", "name", "portrait" } }`. The password needs at
+least 8 characters. The name is optional, and so is the portrait: the number of a drawing, from 0 to 47, picked at
+random without it. `POST /session` takes the email and the password. Both answer
 `201` with the user and set the session cookie:
 
 ```json
-{ "user": { "id": "6b31...", "email": "amine@example.com", "name": "Amine" } }
+{
+  "user": {
+    "id": "6b31...",
+    "email": "amine@example.com",
+    "name": "Amine",
+    "portrait": 41
+  }
+}
 ```
 
 Each is limited to 10 requests every 3 minutes per IP address.
@@ -62,8 +70,15 @@ Each is limited to 10 requests every 3 minutes per IP address.
       "place_name": "Casa-Port station",
       "location": { "latitude": 33.599, "longitude": -7.612 },
       "distance_m": 807,
-      "author": { "id": "6b31...", "name": "Amine" },
-      "answers_count": 2,
+      "author": { "id": "6b31...", "name": "Amine", "portrait": 41 },
+      "answers_count": 4,
+      "latest_answers": [
+        {
+          "id": "6b31...",
+          "content": "If it is only for an hour...",
+          "...": "..."
+        }
+      ],
       "likes_count": 3,
       "liked": false,
       "answering": { "allowed": true, "reason": null, "message": null },
@@ -73,6 +88,8 @@ Each is limited to 10 requests every 3 minutes per IP address.
   "meta": { "next_page": 2 }
 }
 ```
+
+`latest_answers` holds the three newest answers at most, newest first, as in `GET /questions/:id/answers`.
 
 `next_page` is `null` on the last page.
 

@@ -17,6 +17,7 @@ place you ask about. The interface stays quiet on top of it, in light and in dar
 - it looks further away when there is nothing near you
 - it fills in the name of the place you point at
 - it keeps what you were writing when you leave to check something
+- it shows new answers while you wait for them
 
 ## Run it
 
@@ -26,8 +27,17 @@ You need [Docker](https://docs.docker.com/get-docker/), and nothing else:
 docker compose up --build
 ```
 
-Then open **http://localhost:8080**. The database is filled with demo content around Casablanca and
-Rabat. Sign in with `amine@example.com` and the password `password123`, or create an account.
+Then open **http://localhost:8080**. The database is filled with 24 people who ask and answer in six
+cities. Create an account, or sign in as one of them: the password is always `password123`.
+
+| Sign in as          | To see                                                |
+| ------------------- | ----------------------------------------------------- |
+| `lina@example.com`  | someone who asks, answers and likes, in Casablanca    |
+| `amine@example.com` | a question of his own with four answers, at Casa-Port |
+| `hajar@example.com` | someone who mostly answers                            |
+| `omar@example.com`  | someone who helped a neighbour, at the Twin Center    |
+
+The others are in [`api/db/demo.json`](api/db/demo.json). They are all invented.
 
 > Not in Morocco? Move the map to where you are, and press **I am here**.
 
@@ -126,3 +136,6 @@ More detail:
 - [Decisions](docs/DECISIONS.md): what the brief leaves open, how it was settled, and known limits
 - [API](docs/API.md): every endpoint, with examples
 - [Design system](docs/DESIGN_SYSTEM.md): tokens, components, and when to use them
+
+The portraits are drawn from [Notionists](https://heyzoish.gumroad.com/l/notionists) by Zoish (CC0 1.0), put together with
+[DiceBear](https://www.dicebear.com). The icons are from [Lucide](https://lucide.dev) (ISC).

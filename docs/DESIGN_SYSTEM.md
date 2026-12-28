@@ -64,7 +64,8 @@ What can be pressed is at least `2.75rem` (44px) high, except links inside a sen
 ### Motion
 
 There is one curve, `glide`: it starts at once and settles without a bounce. The map takes 1.7 seconds for any trip, a
-street or a country. People who ask their system for less motion get none: the map jumps, and the city stands still.
+street or a country. People who ask their system for less motion get none: the map jumps, the city stands still, and its people
+stop taking turns. They also stop while someone fills in the form next to them.
 
 ### Layout
 
@@ -77,25 +78,26 @@ the screen the map keeps (`mapShare`), and whether the page is about one thing a
 ### Question row
 
 `<app-question-row [question]>`: what, how far, and whether it needs someone. Rows live in a group, with hairlines that
-start where the text does. "Be the first to answer" is blue, because it is the one thing to do.
+start where the text does. Under it, the last thing a neighbour said, with the faces of those who answered. "Be the first to answer" is blue, because it is the one thing to do.
 
 ### Map bubble
 
-| State     | Looks like                                                   |
-| --------- | ------------------------------------------------------------ |
-| Open      | An initial and a question                                    |
-| Waiting   | The same with a blue dot: it has no answer yet               |
-| Active    | Blue and a little larger, in front of the others             |
-| Folded    | Only the initial, when there is no room next to a closer one |
-| Announced | Two waves spread from a question that has just been posted   |
-| Viewer    | A blue dot                                                   |
+| State     | Looks like                                                             |
+| --------- | ---------------------------------------------------------------------- |
+| Open      | A portrait and a question                                              |
+| Waiting   | The same with a blue dot: it has no answer yet                         |
+| Active    | Blue and a little larger, in front of the others                       |
+| Folded    | Only the portrait, smaller, when there is no room next to a closer one |
+| Announced | Two waves spread from a question that has just been posted             |
+| Scene     | People on the welcome page: they speak in turn, and cannot be pressed  |
+| Viewer    | A blue dot                                                             |
 
 A bubble with a question is a button named after it, and opens it.
 
 ### Avatar
 
-`<app-avatar [name]>` is an initial on a gradient, always the same for the same name. It is decorative and silent for
-screen readers: write the name next to it.
+`<app-avatar [portrait]>` is one of 48 drawings on a warm or cool backdrop. People choose theirs when they sign up. It is
+decorative and silent for screen readers: write the name next to it.
 
 ### Distance
 
