@@ -2,7 +2,15 @@ import type { Geometry, Position } from 'geojson';
 import { LngLat, Map as MapLibre, Marker, MercatorCoordinate, setWorkerUrl } from 'maplibre-gl';
 import type { GeoJSONSource, LngLatLike } from 'maplibre-gl';
 import { GeoPoint, pointAt } from '../../core/location/geo-point';
-import { LANDMARKS, REACH_SOURCE, STREET_NAMES, TILE_SOURCE, mapStyle, repaint } from './map-style';
+import {
+  LANDMARKS,
+  REACH_SOURCE,
+  STREET_NAMES,
+  TILE_SOURCE,
+  mapStyle,
+  repaint,
+  skyFor,
+} from './map-style';
 import { Camera, fitMargin, Insets, MAX_FIT_ZOOM, MapView, OpenMap, Reach } from './map-view';
 
 const TILE_SIZE = 512;
@@ -69,10 +77,12 @@ export const openMap: OpenMap = async ({
         properties: {},
         geometry: { type: 'Polygon', coordinates: reach ? [circle(reach)] : [] },
       }),
-    setMood: (next) =>
+    setMood: (next) => {
+      map.setSky(skyFor(next));
       repaint(next).forEach(({ layer, property, value }) =>
         map.setPaintProperty(layer, property as 'fill-color', value),
-      ),
+      );
+    },
     nameOf: (place) => nearestName(map, place),
     destroy: () => map.remove(),
   };
