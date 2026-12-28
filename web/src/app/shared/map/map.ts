@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { DeviceDetail } from '../../core/device/detail';
 import { BubbleLayer } from './bubble-layer';
 import { MapBubble } from './map-bubble';
 import { MapLoader } from './map-loader';
@@ -51,6 +52,7 @@ export class MapComponent {
   private readonly loader = inject(MapLoader);
   private readonly stage = inject(MapStage);
   private readonly router = inject(Router);
+  private readonly detail = inject(DeviceDetail);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly view = signal<MapView | null>(null);
   private readonly bubbles = new BubbleLayer((id) => this.openQuestion(id));
@@ -97,18 +99,31 @@ export class MapComponent {
       });
       void untracked(() => this.open(() => cancelled));
     });
-    effect(() => {
+    effect((onCleanup) => {
       const { camera, insets } = this.camera();
-      this.view()?.look(camera, insets);
+      const view = this.view();
+      // The page that someone has asked for comes first. The map follows.
+      onCleanup(afterPaint(() => view?.look(camera, insets)));
     });
-    effect(() => this.view()?.setMood(this.mood()));
-    effect(() => this.view()?.showReach(this.reach()));
+    // The map reports back while it changes, which must not become a reason to change it again.
+    effect(() => {
+      const [view, detail] = [this.view(), this.detail.level()];
+      untracked(() => view?.setDetail(detail));
+    });
+    effect(() => {
+      const [view, mood] = [this.view(), this.mood()];
+      untracked(() => view?.setMood(mood));
+    });
+    effect(() => {
+      const [view, reach] = [this.view(), this.reach()];
+      untracked(() => view?.showReach(reach));
+    });
     effect(() => {
       const view = this.view();
       if (view) {
         this.bubbles.show(view, this.scene().bubbles);
         this.bubbles.highlight(this.stage.activeId(), this.stage.announcedId());
-        requestAnimationFrame(() => this.bubbles.makeRoom(this.stage.activeId()));
+        requestAnimationFrame(() => this.makeRoom());
       }
     });
     inject(DestroyRef).onDestroy(() => this.close());
@@ -126,10 +141,12 @@ export class MapComponent {
         camera,
         insets: this.stage.insets(),
         mood: this.mood(),
+        detail: this.detail.level(),
+        onSlow: (to) => this.detail.lower(to),
         onMove: () => this.isMoving.set(true),
         onRest: () => {
           this.isMoving.set(false);
-          this.bubbles.makeRoom(this.stage.activeId());
+          this.makeRoom();
           this.nameThePick();
         },
         onPick: (center) => {
@@ -151,6 +168,10 @@ export class MapComponent {
     }
   }
 
+  private makeRoom(): void {
+    this.bubbles.makeRoom(this.stage.activeId(), this.stage.insets());
+  }
+
   /** Saves people from typing the name of a place that the map can read out. */
   private nameThePick(): void {
     const { camera, picking } = this.scene();
@@ -169,6 +190,16 @@ export class MapComponent {
   private openQuestion(id: string): void {
     void this.router.navigate(['/questions', id]);
   }
+}
+
+/** Runs once what has just changed is on the screen. Returns how to call it off. */
+function afterPaint(run: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const frame = requestAnimationFrame(() => (timer = setTimeout(run)));
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+  };
 }
 
 function isSame(a: unknown, b: unknown): boolean {

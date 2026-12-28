@@ -8,7 +8,7 @@ import {
 import { unfold } from './crowd';
 import { MapBubble } from './map-bubble';
 import { Bubble } from './map-stage';
-import { MapView } from './map-view';
+import { Insets, MapView } from './map-view';
 
 interface Pinned {
   bubble: Bubble;
@@ -53,11 +53,20 @@ export class BubbleLayer {
    * Folds the bubbles that would cover others: the active one and the closest ones last, and never
    * for someone who has nothing to say.
    */
-  makeRoom(activeId: string | null): void {
+  makeRoom(activeId: string | null, covered: Insets): void {
     const rank = ({ bubble }: Pinned) => (bubble.id === activeId ? 0 : bubble.text ? 1 : 2);
     const order = [...this.pinned.values()].sort((a, b) => rank(a) - rank(b));
     const elements = order.map(({ component }) => component.location.nativeElement as HTMLElement);
-    unfold(elements);
+    unfold(elements, {
+      top: 0,
+      left: covered.left,
+      right: innerWidth - covered.right,
+      bottom: innerHeight,
+    });
+    // The one that people point at always speaks.
+    const active = this.pinned.get(activeId ?? '')?.component.location.nativeElement as
+      HTMLElement | undefined;
+    active?.classList.remove('folded');
     // What can be read goes in front.
     elements.forEach((element, index) => {
       const isFolded = element.classList.contains('folded');
