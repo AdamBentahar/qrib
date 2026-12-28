@@ -200,7 +200,7 @@ nav {
     --qrib-surface: light-dark(rgb(255 255 255 / 86%), rgb(255 255 255 / 7%));
 
     inset: 1rem auto 1rem 1rem;
-    width: clamp(21rem, 30vw, 25.5rem);
+    width: clamp(21rem, 31vw, 27rem);
     border: 1px solid var(--qrib-rim);
     border-radius: var(--qrib-radius-panel);
     background: var(--qrib-glass);
@@ -214,7 +214,7 @@ nav {
   nav {
     bottom: 2rem;
     left: 1rem;
-    width: clamp(21rem, 30vw, 25.5rem);
+    width: clamp(21rem, 31vw, 27rem);
 
     &::before {
       inset: -1.5rem 1px -1rem;

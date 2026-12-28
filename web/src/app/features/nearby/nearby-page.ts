@@ -11,6 +11,9 @@ import { toBubble } from '../../shared/map/question-bubble';
 import { QuestionList } from '../../shared/question-list/question-list';
 import { NearbyQuestions, RADII } from './nearby-questions';
 
+/** How many of the closest questions the map frames. More would push them all together. */
+const FRAMED = 10;
+
 /** The questions around the user, closest first, in a list and on the map. */
 @Component({
   selector: 'app-nearby-page',
@@ -33,12 +36,17 @@ export class NearbyPage {
   protected readonly activeId = this.stage.activeId;
 
   protected readonly summary = computed(() => {
-    const { length } = this.feed.questions();
+    const questions = this.feed.questions();
+    const { length } = questions;
     if (this.feed.status() !== 'ready' || length === 0) {
       return '';
     }
     const count = length === 1 ? '1 question' : `${length} questions`;
-    return this.feed.hasMore() ? `The closest ${count}` : count;
+    if (this.feed.hasMore()) {
+      return `The closest ${count}`;
+    }
+    const waiting = questions.filter(({ answersCount }) => answersCount === 0).length;
+    return waiting > 0 ? `${count}, ${waiting} unanswered` : count;
   });
 
   constructor() {
@@ -68,10 +76,10 @@ export class NearbyPage {
       this.stage.show({
         camera:
           bubbles.length > 0
-            ? { kind: 'fit', points: [position, ...bubbles] }
+            ? { kind: 'fit', points: [position, ...bubbles.slice(0, FRAMED)] }
             : { kind: 'place', center: position, zoom: 14 },
         bubbles: [
-          { id: 'viewer', name: user.name, text: '', kind: 'viewer', ...position },
+          { id: 'viewer', portrait: user.portrait, text: '', kind: 'viewer', ...position },
           ...bubbles,
         ],
         reach: { center: position, km: this.reachKm },

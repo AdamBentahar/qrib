@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Question } from '../../core/api/models';
 import { Avatar } from '../avatar/avatar';
@@ -12,7 +12,7 @@ import { LikeButton } from '../like-button/like-button';
   template: `
     @let item = question();
     <article>
-      <app-avatar [name]="item.author.name" />
+      <app-avatar [portrait]="item.author.portrait" />
       <div class="text">
         <h2 dir="auto">
           <a [routerLink]="['/questions', item.id]">{{ item.title }}</a>
@@ -23,8 +23,20 @@ import { LikeButton } from '../like-button/like-button';
             <bdi>{{ item.placeName }}</bdi>
           }
         </p>
-        @if (item.answersCount > 0) {
-          <p>{{ item.answersCount === 1 ? '1 answer' : item.answersCount + ' answers' }}</p>
+        @if (item.latestAnswers[0]; as latest) {
+          <p class="latest">
+            <span class="faces">
+              @for (portrait of faces(); track portrait) {
+                <app-avatar [portrait]="portrait" />
+              }
+            </span>
+            <span class="quote" dir="auto">{{ latest.content }}</span>
+            @if (item.answersCount > 1) {
+              <span class="count">
+                {{ item.answersCount }}<span class="visually-hidden"> answers</span>
+              </span>
+            }
+          </p>
         } @else if (item.answering.allowed) {
           <p class="first">Be the first to answer</p>
         } @else {
@@ -46,4 +58,9 @@ export class QuestionRow {
   readonly active = input(false);
 
   readonly likeToggled = output();
+
+  /** Whoever answered last, once each, with the newest in front. */
+  protected readonly faces = computed(() => [
+    ...new Set(this.question().latestAnswers.map(({ author }) => author.portrait)),
+  ]);
 }
