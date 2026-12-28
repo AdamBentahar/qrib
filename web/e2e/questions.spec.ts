@@ -305,3 +305,51 @@ test('a tap opens the map of a phone, and a swipe brings the list back', async (
   await swipeUp(page, width / 2, height - 30, 150);
   await expect(page.getByRole('button', { name: 'Show map' })).toBeAttached();
 });
+
+test('a place that was chosen stays chosen when the window changes', async ({ browser }) => {
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  await page.waitForTimeout(1_200);
+
+  const [x, y] = [width * 0.75, height * 0.25];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 120, y, { steps: 10 });
+  await page.mouse.up();
+  // Moving the map is not leaving the field: nothing is missing yet.
+  await expect(page.getByText('Write your question in a few words.')).toBeHidden();
+
+  await page.setViewportSize({ width: width - 40, height });
+  await page.waitForTimeout(1_200);
+  await page.getByLabel('Your question').fill('Is this the spot?');
+  await page.getByLabel('Details').fill('It should be.');
+  const request = page.waitForRequest(
+    (sent) => sent.method() === 'POST' && sent.url().endsWith('/questions'),
+  );
+  await page.getByRole('button', { name: 'Post question' }).click();
+  const { question } = (await request).postDataJSON() as {
+    question: { location: { longitude: number } };
+  };
+  expect(question.location.longitude).toBeGreaterThan(area.kmNorth(0).longitude + 0.0005);
+});
+
+test('the focus follows people who use a keyboard to the page they open', async ({
+  browser,
+  isMobile,
+}) => {
+  test.skip(isMobile);
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  await askMany(page, 1, () => area.kmNorth(0));
+  await page.reload();
+
+  await page.getByRole('link', { name: 'Question 1' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Question 1' })).toBeVisible();
+  await page.keyboard.press('Tab');
+
+  await expect(page.getByRole('link', { name: 'Nearby' }).last()).toBeFocused();
+});

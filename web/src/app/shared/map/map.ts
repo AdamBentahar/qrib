@@ -24,7 +24,13 @@ import { prefersDark } from './prefers-dark';
   selector: 'app-map',
   imports: [MapBubble],
   template: `
-    <div #canvas class="canvas" role="application" aria-label="Map"></div>
+    <div
+      #canvas
+      class="canvas"
+      role="application"
+      aria-label="Map"
+      (mousedown)="keepFocus($event)"
+    ></div>
     @if (scene().picking; as pick) {
       <div
         class="pick"
@@ -131,6 +137,13 @@ export class MapComponent {
       }
     });
     inject(DestroyRef).onDestroy(() => this.close());
+  }
+
+  /** Choosing a place is part of the form: it must not count as leaving the field before it. */
+  protected keepFocus(event: MouseEvent): void {
+    if (this.stage.isPicking()) {
+      event.preventDefault();
+    }
   }
 
   private async open(isCancelled: () => boolean): Promise<void> {
