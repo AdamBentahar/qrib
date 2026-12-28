@@ -92,6 +92,19 @@ A row shows who answered and what was said last, so that people can tell an acti
 API sends the three newest answers with each question, in one aggregation for the whole page rather than one query per
 question.
 
+### A tap never waits for the map
+
+The map is the most expensive thing on the screen, so everything else comes first:
+
+- **The page is painted, then the map leaves.** Trips take 0.9 seconds, 0.6 on a phone.
+- **The map adapts to the device.** `DeviceDetail` has three levels: `full`, `light` (fewer pixels, no blur) and `still`
+  (flat, no flights). It goes down by itself when the images of a trip come late, or at once on a computer that has no
+  graphics chip. The browser remembers the level for a week. Nothing is sent.
+- **What is known is shown at once.** A question opens with what the list knew about it, and lists come back as they
+  were. Both are then brought up to date without a flicker. An old response never undoes a like that was just given.
+- **The next page is prepared.** The code of the other pages loads while people read, and the answers of a question as
+  soon as a pointer or a finger is on it.
+
 ## Known limits
 
 - **The name of a place is a suggestion.** It is the closest landmark or street that the map knows, which is not

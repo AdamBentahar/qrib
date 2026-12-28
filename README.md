@@ -18,6 +18,8 @@ place you ask about. The interface stays quiet on top of it, in light and in dar
 - it fills in the name of the place you point at
 - it keeps what you were writing when you leave to check something
 - it shows new answers while you wait for them
+- it opens what you tap at once, with what it already knows, and takes you back to where you were
+- it draws less on a device that cannot follow, so that it stays smooth
 
 ## Run it
 

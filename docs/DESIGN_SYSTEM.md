@@ -63,13 +63,13 @@ What can be pressed is at least `2.75rem` (44px) high, except links inside a sen
 
 ### Motion
 
-There is one curve, `glide`: it starts at once and settles without a bounce. The map takes 1.7 seconds for any trip, a
-street or a country. People who ask their system for less motion get none: the map jumps, the city stands still, and its people
+There is one curve, `glide`: it starts at once and settles without a bounce. The map takes 0.9 seconds
+for any trip, a street or a country, and 0.6 on a phone. People who ask their system for less motion get none: the map jumps, the city stands still, and its people
 stop taking turns. They also stop while someone fills in the form next to them.
 
 ### Layout
 
-From 768px: a glass panel next to the map. Below: a sheet over the map. The sheet is an ordinary page that scrolls, with a
+From 768px, and on a phone on its side: a glass panel next to the map. Below: a sheet over the map. The sheet is an ordinary page that scrolls, with a
 gap at its top through which the map can be touched, so it moves as smoothly as the phone can. Each route says how much of
 the screen the map keeps (`mapShare`), and whether the page is about one thing and needs no navigation (`isFocused`).
 
