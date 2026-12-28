@@ -82,10 +82,21 @@ export function googleMaps(key: string): OpenMap {
       }
     });
 
+    let last: Camera | undefined;
     const look = (next: Camera, nextInsets: Insets) => {
       if (next.kind === 'orbit' && next.isPaused) {
         return;
       }
+      const center = map.getCenter();
+      if (next.kind === 'place' && JSON.stringify(next) === JSON.stringify(last) && center) {
+        // Only the interface has changed. What is in the middle stays there.
+        const zoom = map.getZoom() ?? next.zoom;
+        const middle = shift(center, zoom, 1);
+        covered = nextInsets;
+        map.panTo(shift(middle, zoom, -1));
+        return;
+      }
+      last = next;
       covered = nextInsets;
       if (next.kind === 'fit') {
         const bounds = new LatLngBounds();
@@ -109,7 +120,17 @@ export function googleMaps(key: string): OpenMap {
     return {
       pin: (content, at) => {
         const marker = new AdvancedMarkerElement({ map, content, position: toLatLng(at) });
-        return () => (marker.map = null);
+        return {
+          raise: (level) => (marker.zIndex = level),
+          remove: () => {
+            try {
+              marker.map = null;
+            } catch {
+              // Google breaks its own map when it refuses a key, and its markers with it.
+              marker.remove();
+            }
+          },
+        };
       },
       look,
       showReach: (reach) => {
@@ -138,6 +159,8 @@ export function googleMaps(key: string): OpenMap {
       nameOf: () => null,
       destroy: () => {
         google.maps.event.clearInstanceListeners(map);
+        // It leaves its styles on the element, which the next map would inherit.
+        element.removeAttribute('style');
         element.replaceChildren();
       },
     };

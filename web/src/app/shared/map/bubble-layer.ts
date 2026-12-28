@@ -8,12 +8,12 @@ import {
 import { unfold } from './crowd';
 import { MapBubble } from './map-bubble';
 import { Bubble } from './map-stage';
-import { Insets, MapView } from './map-view';
+import { Insets, MapView, Pin } from './map-view';
 
 interface Pinned {
   bubble: Bubble;
   component: ComponentRef<MapBubble>;
-  unpin: () => void;
+  pin: Pin;
 }
 
 /** Keeps the bubbles on the map in step with the data, touching only what changed. */
@@ -68,9 +68,9 @@ export class BubbleLayer {
       HTMLElement | undefined;
     active?.classList.remove('folded');
     // What can be read goes in front.
-    elements.forEach((element, index) => {
-      const isFolded = element.classList.contains('folded');
-      element.parentElement!.style.zIndex = String((isFolded ? 0 : 100) + elements.length - index);
+    order.forEach(({ pin }, index) => {
+      const isFolded = elements[index].classList.contains('folded');
+      pin.raise((isFolded ? 0 : 100) + order.length - index);
     });
   }
 
@@ -88,14 +88,14 @@ export class BubbleLayer {
     // The map moves the element it is given, which leaves the bubble free to move on its own.
     const anchor = document.createElement('div');
     anchor.append(component.location.nativeElement as HTMLElement);
-    const pinned = { bubble, component, unpin: view.pin(anchor, bubble) };
+    const pinned = { bubble, component, pin: view.pin(anchor, bubble) };
     this.pinned.set(bubble.id, pinned);
     return pinned;
   }
 
   private remove(id: string): void {
     const pinned = this.pinned.get(id);
-    pinned?.unpin();
+    pinned?.pin.remove();
     pinned?.component.destroy();
     this.pinned.delete(id);
   }

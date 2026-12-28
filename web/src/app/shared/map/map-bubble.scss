@@ -17,6 +17,8 @@
   position: relative;
   display: flex;
   align-items: center;
+  // Google lets touches through its markers unless they say otherwise.
+  pointer-events: auto;
   height: 2.75rem;
   padding: 0.25rem;
   border: 0;

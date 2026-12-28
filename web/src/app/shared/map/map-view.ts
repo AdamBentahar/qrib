@@ -48,10 +48,17 @@ export interface MapOptions {
   onTap: () => void;
 }
 
+/** An element that stands on the map. */
+export interface Pin {
+  /** The higher, the closer to the front. */
+  raise(level: number): void;
+  remove(): void;
+}
+
 /** What the app needs from a map, whoever draws it. */
 export interface MapView {
-  /** Pins an element by the middle of its bottom edge. Returns how to take it away. */
-  pin(element: HTMLElement, at: GeoPoint): () => void;
+  /** Pins an element by the middle of its bottom edge. */
+  pin(element: HTMLElement, at: GeoPoint): Pin;
   look(camera: Camera, insets: Insets): void;
   showReach(reach: Reach | null): void;
   setMood(mood: Mood): void;
