@@ -50,6 +50,7 @@ test('an undo that fails says so', async ({ browser }) => {
   await expect(page.getByRole('button', { name: 'Like 1 so far' })).toBeVisible();
   await goHome(page);
   await page.getByRole('link', { name: 'Favorites' }).click();
+  await expect(page.getByRole('heading', { name: 'Favorites', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Like 1 so far' }).click();
 
   await page.route('**/like', (route) => route.abort());

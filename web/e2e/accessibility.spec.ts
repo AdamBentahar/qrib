@@ -18,13 +18,15 @@ test('the pages for users pass the WCAG 2.1 AA checks of axe', async ({ browser 
   const page = await newPerson(browser, 'Amine', newArea().kmNorth(0));
   await expectAccessible(page);
 
-  await ask(page, 'Where is the post office?');
+  // The other tests can be seen from here too.
+  const title = `Where is post office ${crypto.randomUUID()}?`;
+  await ask(page, title);
   await page.getByRole('button', { name: 'Like' }).click();
   await expectAccessible(page);
   await goHome(page);
 
   await page.getByRole('link', { name: 'Favorites' }).click();
-  await expect(page.getByRole('link', { name: 'Where is the post office?' })).toBeVisible();
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'Ask', exact: true }).click();
@@ -32,7 +34,7 @@ test('the pages for users pass the WCAG 2.1 AA checks of axe', async ({ browser 
   await expectAccessible(page);
 
   await goHome(page);
-  await expect(page.getByRole('link', { name: 'Where is the post office?' })).toBeVisible();
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByRole('link', { name: 'Change location' }).click();

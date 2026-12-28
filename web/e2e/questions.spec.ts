@@ -183,8 +183,12 @@ test('the list looks further by itself when nothing is near', async ({ browser }
   await expect(page.getByLabel('How far to look')).toHaveValue('Everywhere');
   await expect(page.getByRole('link', { name: title })).toBeVisible();
 
-  await page.getByLabel('How far to look').selectOption('Within 25 km');
-  await expect(page.getByText('It is quiet around here')).toBeVisible();
+  // Somewhere else, it starts near again.
+  await ask(await newPerson(browser, 'Sara', { latitude: 34.0209, longitude: -6.8416 }), 'Open?');
+  await page.getByRole('link', { name: 'Change location' }).click();
+  await page.getByRole('button', { name: 'Rabat' }).click();
+  await expect(page.getByRole('heading', { name: 'Near Rabat' })).toBeVisible();
+  await expect(page.getByLabel('How far to look')).toHaveValue('Within 25 km');
 });
 
 test('a question that was left half written is still there', async ({ browser }) => {
