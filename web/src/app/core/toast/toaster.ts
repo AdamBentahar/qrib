@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-const DURATION_MS = 6_000;
+const DURATION_MS = 8_000;
 
 export interface Toast {
   message: string;

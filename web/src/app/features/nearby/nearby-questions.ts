@@ -12,14 +12,17 @@ export const RADII = [
 
 export type Radius = (typeof RADII)[number];
 
+const DEFAULT_RADIUS: Radius = RADII[2];
+
 /** What the nearby page shows. It outlives the page, so that going back to it finds it as it was. */
 @Injectable({ providedIn: 'root' })
 export class NearbyQuestions {
   private readonly api = inject(QuestionsApi);
   private shown = '';
+  private shownAround = '';
 
   readonly feed = new QuestionFeed();
-  readonly radius = signal<Radius>(RADII[2]);
+  readonly radius = signal<Radius>(DEFAULT_RADIUS);
   /** Whether someone chose how far to look. Until then, the app may look further by itself. */
   private isChosen = false;
 
@@ -37,6 +40,13 @@ export class NearbyQuestions {
 
   /** Loads the questions around a position. With `keep`, does nothing if they already are there. */
   show(userId: string, position: GeoPoint, { keep }: { keep: boolean }): void {
+    const around = JSON.stringify(position);
+    if (!this.isChosen && around !== this.shownAround) {
+      // Another place is another chance to find something near.
+      this.radius.set(DEFAULT_RADIUS);
+    }
+    this.shownAround = around;
+
     const { km } = this.radius();
     const wanted = JSON.stringify([userId, position, km]);
     if (keep && wanted === this.shown) {
