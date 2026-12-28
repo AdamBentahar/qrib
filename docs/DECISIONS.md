@@ -59,7 +59,16 @@ really appears or disappears.
 
 The brief asks for Google Maps, which needs a key and a billing account. So that the project runs on any
 machine, `MapView` describes what the app expects from a map, and two providers implement it: Google
-Maps and OpenStreetMap. Only the one in use is downloaded.
+Maps, and MapLibre with OpenStreetMap data. Only the one in use is downloaded.
+
+### One map for the whole app
+
+The map is created once, behind the router, and never closed. Each page tells `MapStage` what to show (a
+`Scene`: a camera, bubbles, a limit), and the map travels there from wherever it was. It costs a layer of
+indirection, and buys the flights between pages and a single download.
+
+MapLibre needs WebGL and weighs about 220 kB compressed. It loads after the first page has been painted, and
+everything but the map itself works without it.
 
 ### Plain Ruby objects over more gems
 
@@ -68,6 +77,9 @@ enough of them that a gem would add more to learn than it would remove.
 
 ## Known limits
 
+- **The free map depends on a public service.** OpenFreeMap has no key and no quota, and no guarantee either. For
+  a product with customers, host the tiles or use the Google Maps key.
+- **Google Maps keeps its own colours**, and does not tilt or turn: that needs a map id of your own.
 - **A city is a point.** Someone who picks a city instead of sharing their location stands at its centre, and
   the distances and walking times start from there.
 - **The position is declared by the browser.** Someone determined can pretend to be elsewhere, as in any

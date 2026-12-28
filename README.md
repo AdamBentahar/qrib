@@ -10,8 +10,9 @@ Built for the DabaDoc web coding challenge with **Ruby on Rails**, **MongoDB**, 
 
 ![Questions sorted by distance, next to a map](docs/screenshots/desktop-nearby.webp)
 
-The blue plate in front of each question is a Moroccan street plate. It tells how far the question
-is, and its arrow points the way. Yellow marks the questions that nobody has answered yet.
+The whole app happens on one living map. Questions are speech bubbles with the face of who asks, and answers
+are a conversation. The map flies along: to your neighbourhood, to the question you open, to the place you ask
+about. Yellow marks the questions that nobody has answered yet.
 
 ## Run it
 
@@ -24,14 +25,14 @@ docker compose up --build
 Then open **http://localhost:8080**. The database is filled with demo content around Casablanca and
 Rabat. Sign in with `amine@example.com` and the password `password123`, or create an account.
 
-> Not in Morocco? Pick a city on the signpost, or press **Pick a spot on the map**.
+> Not in Morocco? Move the map to where you are, and press **I am here**.
 
 To see how answers are limited to people close by, open a question as `sara@example.com` from
 Casablanca, then change your location to Rabat.
 
 ### Google Maps
 
-The map works without any setup, on OpenStreetMap. To use Google Maps, copy `.env.example` to `.env`,
+The map works without any setup, with OpenStreetMap data served by [OpenFreeMap](https://openfreemap.org). To use Google Maps, copy `.env.example` to `.env`,
 set `GOOGLE_MAPS_API_KEY` and run `docker compose up` again. If Google refuses the key, the app
 goes back to OpenStreetMap by itself.
 
@@ -39,21 +40,20 @@ The other settings, such as how close "nearby" is, are explained in [`.env.examp
 
 ## Features
 
-| #   | As a user, I can...                                    | Where                                        |
-| --- | ------------------------------------------------------ | -------------------------------------------- |
-| 1   | sign up with my email and password                     | **Create one**, on the first page            |
-| 2   | sign in with my email and password                     | the first page                               |
-| 3   | post a question with a title, a content and a location | **Ask**                                      |
-| 4   | post an answer to a question                           | on the question, when I am close to it       |
-| 5   | see the questions sorted by distance                   | **Nearby**                                   |
-| 6   | like a question, which adds it to my favorites         | the heart                                    |
-| 7   | see the list of questions I liked _(optional)_         | **Favorites**                                |
-| 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                      |
-| 9   | see the questions on a map _(optional)_                | next to the list, or **Show map** on a phone |
+| #   | As a user, I can...                                    | Where                                              |
+| --- | ------------------------------------------------------ | -------------------------------------------------- |
+| 1   | sign up with my email and password                     | **Create one**, on the first page                  |
+| 2   | sign in with my email and password                     | the first page                                     |
+| 3   | post a question with a title, a content and a location | **Ask**                                            |
+| 4   | post an answer to a question                           | on the question, when I am close to it             |
+| 5   | see the questions sorted by distance                   | **Nearby**                                         |
+| 6   | like a question, which adds it to my favorites         | the heart                                          |
+| 7   | see the list of questions I liked _(optional)_         | **Favorites**                                      |
+| 8   | remove a question from my favorites _(optional)_       | the heart, with an undo                            |
+| 9   | see the questions on a map _(optional)_                | behind every page. On a phone, pull the sheet down |
 
-The rule of the brief, "only people close to his location can answer", is visible everywhere it matters: a
-green line in the list and a green circle on the map show where answers stop, and each question shows where you
-stand on that scale.
+The rule of the brief, "only people close to his location can answer", is visible where it matters: a dotted line
+in the list and on the map shows where answers stop, and each question says whether you are close enough.
 
 ![The same app on a phone](docs/screenshots/phone.webp)
 
@@ -109,8 +109,8 @@ api/app
 web/src
 ├── styles        design tokens, and the Bootstrap theme made from them
 └── app
-    ├── core      one of each: API client, session, location, settings, header, toasts
-    ├── shared    building blocks: distance plate, question list, map, form fields
+    ├── core      one of each: API client, session, location, settings, app frame, toasts
+    ├── shared    building blocks: map, faces, question cards, form fields
     └── features  one folder per page, loaded on demand
 ```
 

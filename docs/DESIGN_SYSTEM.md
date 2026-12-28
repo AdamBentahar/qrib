@@ -2,158 +2,118 @@
 
 ## The idea
 
-In Moroccan cities, street names are written in white on blue enamel, in Arabic and in Latin letters. Qrib
-borrows those plates, because its job is the same: tell people where things are. Around them is the street they
-hang in: a white wall in the sun, tiles, a green door, bougainvillea.
+A city is full of people who know things. Qrib makes them visible: everyone has a face, every question is a speech
+bubble that stands on the map, and every page is a layer on top of the same living city.
 
 Four principles follow:
 
-1. **Distance comes first.** Every question is led by a plate with its distance and direction.
-2. **The rule is always in sight.** Only people close by can answer, so every page shows who is close enough.
-3. **A colour means one thing.** Blue tells where, yellow waits for someone, green is where answers are possible,
-   pink is you.
-4. **Any language, any direction.** People write in Arabic, French, Darija or English, often in the same
-   list. Whatever they typed is displayed with `dir="auto"`.
-
-The scenery (tiles, flowers, the door) only appears where people arrive: the welcome page and the choice of a
-location. Pages where they read and write stay plain.
+1. **The map is the place, not a picture of it.** It never goes away. It flies to what the page is about, so that people
+   always know where they are.
+2. **People first.** A question starts with who asks. An answer looks like something that was said.
+3. **A colour means one thing.** Blue acts, yellow waits for someone, pink is what you love.
+4. **Movement answers.** Things move when someone does something, or to show where something went. Nothing
+   blinks for attention, and nobody is rushed, counted or nagged.
 
 ## Tokens
 
 They are defined once, in [`_tokens.scss`](../web/src/styles/_tokens.scss). [`_bootstrap.scss`](../web/src/styles/_bootstrap.scss)
-builds the Bootstrap theme from them, and components read them as `--qrib-*` variables. A colour is never
-written in a component.
+builds the Bootstrap theme from them, and components read them as `--qrib-*` variables. The colours of the map are
+in [`map-style.ts`](../web/src/app/shared/map/map-style.ts), once for the day and once for the night.
 
 ### Colour
 
-| Token                | Value     | Use it for                                               | Not for                |
-| -------------------- | --------- | -------------------------------------------------------- | ---------------------- |
-| `enamel`             | `#17479e` | Plates, the header, primary buttons, links               | Decoration             |
-| `enamel-deep`        | `#0f3277` | What is hovered or active on enamel                      | Text                   |
-| `enamel-tint`        | `#e4edfa` | The active question, the head of a question              | Buttons                |
-| `sun`                | `#ffc629` | "No answer yet", and **Ask**                             | Warnings               |
-| `sun-tint`           | `#fff1c2` | A quiet background for the same                          | Text                   |
-| `palm`               | `#14684a` | Where answers are possible: the limit, "Write an answer" | Success messages       |
-| `palm-tint`          | `#e0f2e8` | The background of "You are close enough to answer"       | Text                   |
-| `bougainvillea`      | `#9c1250` | What is personal: your likes, your position              | Errors                 |
-| `bougainvillea-tint` | `#fbe6ef` | A question you liked                                     | Text                   |
-| `brick`              | `#a81f18` | Errors                                                   | Decoration             |
-| `wall`               | `#f3f6fb` | Calm surfaces next to white                              | Cards in a list        |
-| `white`              | `#ffffff` | What is read or filled in, text on enamel                |                        |
-| `ink`                | `#101c33` | Text, also on `sun`                                      |                        |
-| `slate`              | `#3d4a63` | Secondary text, and plates that are too far to answer    | Text on enamel         |
-| `line`               | `#d3dce9` | Hairlines between things                                 | Borders of form fields |
-| `field-line`         | `#7586a1` | Borders of form fields, dark enough to find them         | Dividing content       |
+| Token         | Value     | Use it for                                                    |
+| ------------- | --------- | ------------------------------------------------------------- |
+| `cobalt`      | `#3347ff` | What can be pressed, the active bubble, what you say yourself |
+| `cobalt-deep` | `#2231d9` | Links, and cobalt that is pressed                             |
+| `cobalt-tint` | `#e8ebff` | Quiet buttons, distances                                      |
+| `sun`         | `#ffcb3d` | A question that waits for an answer                           |
+| `sun-tint`    | `#fff4d1` | The card of such a question, when the reader could answer it  |
+| `rose`        | `#d61456` | Likes, and errors                                             |
+| `mint`        | `#0a7a57` | "You are close enough to answer"                              |
+| `ink`         | `#12143a` | Text                                                          |
+| `slate`       | `#50547a` | Secondary text                                                |
+| `canvas`      | `#f4f5ff` | The sheet that pages are on                                   |
+| `white`       | `#ffffff` | Cards, fields and bubbles on the canvas                       |
 
-Text aims for a contrast of 7:1 (WCAG AAA) and never goes below 4.5:1 (AA). The end-to-end tests check the latter
-on every page. Colour is never the only sign: yellow comes with "No answer yet", green with "10 km".
+Text has a contrast of at least 4.5:1 (WCAG AA). The end-to-end tests check it on every page. Colour is never the only
+sign: yellow comes with "Be the first to answer" or "No answer yet".
 
 ### Type
 
-One family, **Overpass**, whose letterforms come from American highway signs. **Noto Sans Arabic** takes over
-for Arabic, and browsers only download it when a page needs it. Both are served by the app itself.
+[Readex Pro](https://github.com/ThomasJockin/readexpro), for its Arabic and Latin letters that were drawn together: people
+write in Darija, French and English, often in the same list. What they typed is displayed with `dir="auto"`. Titles are
+650 and tight, text is 400, figures are tabular.
 
-| Role             | Size                | Weight |
-| ---------------- | ------------------- | ------ |
-| Welcome title    | 1.625rem to 3.25rem | 800    |
-| Page title       | 2rem                | 800    |
-| Section title    | 1.375rem            | 800    |
-| Question in list | 1.1875rem           | 800    |
-| Text             | 1rem                | 400    |
-| Secondary text   | 0.9375rem           | 400    |
+### Shape
 
-### Shape and space
+| Token            | Value    | Use it for                  |
+| ---------------- | -------- | --------------------------- |
+| `radius-control` | `1rem`   | Fields                      |
+| `radius-card`    | `1.5rem` | Cards                       |
+| `radius-sheet`   | `2rem`   | The sheet, the panel, menus |
+| pill             | `50rem`  | Whatever can be pressed     |
 
-There is one radius, `0.5rem`. What can be pressed is at least `2.75rem` (44px) high, except links inside a
-sentence. Spacing uses the Bootstrap scale. Lists of questions are one block divided
-by hairlines, not a stack of cards.
+Only what floats over the map has a shadow. What can be pressed is at least `2.75rem` (44px) high, except links inside a
+sentence.
 
 ### Motion
 
-The plate of a question travels from the list to its page and back, so that people see it is the same one. Nothing
-moves for people who ask their system for less motion.
+| Token    | Use it for                                                           |
+| -------- | -------------------------------------------------------------------- |
+| `spring` | What appears or is pressed. It goes a little too far, then settles   |
+| `ease`   | What slides, such as the parts of a page (`.rise`) or the navigation |
+
+People who ask their system for less motion get none: the map jumps, and the city stands still.
 
 ### Layout
 
-| Width           | Nearby page                        | Navigation               |
-| --------------- | ---------------------------------- | ------------------------ |
-| Under 768px     | The list or the map, with a switch | A tab bar, at the bottom |
-| 768px to 991px  | The list or the map, with a switch | In the header            |
-| 992px and above | The list and the map, side by side | In the header            |
+From 768px: the navigation, a panel and the map, side by side. Below: a sheet over the map. The sheet is an ordinary page
+that scrolls, with a gap at its top through which the map can be touched, so it moves as smoothly as the phone can.
+Each route says how much of the screen the map keeps (`mapShare`), and whether the page needs the room of the navigation
+(`isFocused`).
 
 ## Components
 
-### Distance plate
+### Face
 
-`<app-distance-plate [distanceM] [location]>`
+`<app-face [name]>` draws a face from a name, always the same. It is decorative: write the name next to it.
 
-| State               | Shows                                                   |
-| ------------------- | ------------------------------------------------------- |
-| More than 25 m away | The distance, and an arrow pointing there. North is up. |
-| 25 m or less        | "Here" and a pin: a direction would only show GPS noise |
-| Position unknown    | A pin alone                                             |
-| Too far to answer   | The same on `slate`, with the class `out-of-reach`      |
+### Map bubble
 
-Screen readers hear "810 m to the north-east". Use it once per question, always first. Do not use it for other
-numbers, or it stops meaning distance.
+| State     | Looks like                                                     |
+| --------- | -------------------------------------------------------------- |
+| Open      | A face and a question, in white                                |
+| Waiting   | The same in yellow                                             |
+| Active    | Blue and a little larger, in front of the others               |
+| Folded    | Only the face, when there is no room next to a closer question |
+| Announced | Waves spread from a question that has just been posted         |
+| Viewer    | The face of the user, with a slow radar around it              |
 
-### Question list and question item
+A bubble with a question is a button named after it, and opens it.
 
-`<app-question-list [feed] [(activeId)] (likeToggled)>` displays a `QuestionFeed` in all of its states: loading,
-loaded, empty, failed, and with more to load. What to say when it is empty is projected as content, because each
-page has its own next step to offer.
+### Question card
 
-The whole `<app-question-item>` is a link to its question. The like button sits above that link and keeps its own
-target. `compact` leaves the content out, for the card on the phone's map.
+`<app-question-card [question]>`: who, how far, what. It turns yellow when the reader could be the first to help. With
+`[reachKm]`, a list sorted by distance draws a dotted line where answers stop.
 
-A question without an answer says "No answer yet", in yellow when the reader is close enough to give one. Beyond the
-limit it says "Too far to answer" instead of a walking time. With `[reachKm]`, a list sorted by distance also draws
-a green line where answers stop.
+### Distance chip
 
-### Answer range
-
-`<app-answer-range [distanceM]>` shows where the reader stands between the place and the limit. It is to scale up to
-the limit, then squeezed, because 11 km and 900 km both have to fit. Close to the place, the reader is nudged aside
-so that the two markers never overlap.
-
-### Street scene
-
-`<app-street-scene>` puts its content in front of the wall, the tiles and the flowers. Use it for moments, not for
-work.
-
-### Avatar
-
-`<app-avatar [name]>` is the initial of someone, always in the same colour. It is decorative: write the name next to it.
+`<app-distance-chip [distanceM] [location]>` shows a distance, and an arrow that points the way. Screen readers hear "530 m
+to the south-west". Closer than 25 m, it says "Here".
 
 ### Like button
 
-`<app-like-button [liked] [count] (toggled)>`
-
-It answers the click at once and is corrected if the server disagrees. A message says that the question joined the favorites. It is a toggle for assistive technology
-(`aria-pressed`), and colour is never the only sign: the heart fills up.
+The heart answers right away, and sparkles only under a click. It is a toggle for assistive technology (`aria-pressed`).
 
 ### Field
 
-`<app-field label controlId [field] [hint] [optional]>` wraps a control with its label, hint and error.
-
-- It links the control to its hint and error for assistive technology (`aria-describedby`, `aria-invalid`).
-- A field shows its error once it has been left, or when the form is submitted.
-- An error says what to do: "Use at least 8 characters.", not "Invalid password".
-- What is optional is marked. What is required is not.
-- `submitWith()` submits every form the same way. It moves the focus to the first error, and puts the messages of
-  the API next to their fields.
-
-### Map
-
-`<app-map [markers] [activeId] (markerSelected)>` frames all of its markers. Blue is a question, yellow is a
-question without an answer, pink is you. Each carries its distance, or "You". `[reach]` draws the green circle inside
-which people can answer.
-`<app-location-picker [(value)]>` builds on it to choose a point: the map moves under a fixed pin, which works the
-same with a finger, a mouse or the arrow keys.
+`<app-field label controlId [field]>` puts the label, the hint and the error around a control, and ties them together for
+screen readers. Errors appear once people have left the field or tried to send the form.
 
 ## Words
 
-- Buttons say what happens, and the confirmation repeats it: "Post question", then "Question posted."
-- An error says what happened and what to do next. It does not apologize.
-- An empty page offers the next step.
-- Sentence case everywhere.
+- Say what happens: "Post question", then "Your question is on the map."
+- Talk to one person, in the words they would use. "I am here", not "Confirm location".
+- When something fails, say what to do next.
+- An empty page is an invitation: "It is quiet around here."
