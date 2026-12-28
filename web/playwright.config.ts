@@ -7,14 +7,23 @@ const WEB_PORT = 4300;
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // Without a graphics card, the map takes its time.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     trace: 'retain-on-failure',
+    // The city stands still, which spares computers without a graphics card.
+    contextOptions: { reducedMotion: 'reduce' },
     // Set this to use a browser that is already installed.
-    launchOptions: { executablePath: process.env['CHROMIUM_PATH'] },
+    launchOptions: {
+      executablePath: process.env['CHROMIUM_PATH'],
+      // Draws the map without a graphics card.
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    },
   },
   projects: [
     { name: 'desktop', use: devices['Desktop Chrome'] },

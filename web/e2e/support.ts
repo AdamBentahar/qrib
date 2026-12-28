@@ -22,8 +22,8 @@ export function newArea() {
 /** Opens a browser of their own for someone who has just signed up at the given place. */
 export async function newPerson(browser: Browser, name: string, at: Point): Promise<Page> {
   const context = await browser.newContext({ geolocation: at, permissions: ['geolocation'] });
-  // The tests are about our markers, not about the tiles of a public server.
-  await context.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  // The tests are about our bubbles, not about the tiles of a public server.
+  await context.route('https://tiles.openfreemap.org/**', (route) => route.abort());
   const page = await context.newPage();
 
   await page.goto('/sign-up');
@@ -32,11 +32,12 @@ export async function newPerson(browser: Browser, name: string, at: Point): Prom
   await page.getByLabel('First name').fill(name);
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByRole('button', { name: 'Use my location' }).click();
-  await expect(page.getByRole('heading', { name: 'Near your current location' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Near you' })).toBeVisible();
   return page;
 }
 
 export async function ask(page: Page, title: string): Promise<void> {
+  await goHome(page);
   await page.getByRole('link', { name: 'Ask', exact: true }).click();
   await page.getByLabel('Your question').fill(title);
   await page.getByLabel('Details').fill('Any help is welcome.');
@@ -60,7 +61,25 @@ export async function askMany(
   return ids;
 }
 
+export async function signOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Your account' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+}
+
+/** The email that `newPerson` signed up with. */
+export async function emailOf(page: Page): Promise<string> {
+  return (await page.locator('.email').textContent()) ?? '';
+}
+
+/** Back to the list, the way everyone gets there: from the logo. */
+export async function goHome(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Qrib, home' }).click();
+}
+
 export async function expectAccessible(page: Page): Promise<void> {
+  // Colours are only right once things have finished appearing.
+  await page.waitForTimeout(1_000);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();

@@ -1,13 +1,12 @@
-import { expect, newArea, newPerson, test } from './support';
+import { emailOf, expect, newArea, newPerson, signOut, test } from './support';
 
 test('a user signs out, then in again, and lands where they were going', async ({ browser }) => {
   const page = await newPerson(browser, 'Amine', newArea().kmNorth(0));
-  const email = await page.locator('.name').getAttribute('title');
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  const email = await emailOf(page);
+  await signOut(page);
 
   await page.goto('/favorites');
-  await page.getByLabel('Email').fill(email ?? '');
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('wrong horse');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Email or password is incorrect.')).toBeVisible();
@@ -19,10 +18,10 @@ test('a user signs out, then in again, and lands where they were going', async (
 
 test('an email that is already taken is reported next to the field', async ({ browser, page }) => {
   const existing = await newPerson(browser, 'Amine', newArea().kmNorth(0));
-  const email = await existing.locator('.name').getAttribute('title');
+  const email = await emailOf(existing);
 
   await page.goto('/sign-up');
-  await page.getByLabel('Email').fill(email ?? '');
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('correct horse');
   await page.getByRole('button', { name: 'Create account' }).click();
 
@@ -32,7 +31,7 @@ test('an email that is already taken is reported next to the field', async ({ br
 test('a location can be chosen without sharing the position of the device', async ({ browser }) => {
   const page = await newPerson(browser, 'Amine', newArea().kmNorth(0));
 
-  await page.getByRole('button', { name: 'Change location' }).click();
+  await page.getByRole('link', { name: 'Change location' }).click();
   await page.getByRole('button', { name: 'Rabat' }).click();
 
   await expect(page.getByRole('heading', { name: 'Near Rabat' })).toBeVisible();
@@ -41,8 +40,7 @@ test('a location can be chosen without sharing the position of the device', asyn
 test('signing out leaves no location behind for the next person', async ({ browser }) => {
   const page = await newPerson(browser, 'Amine', newArea().kmNorth(0));
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await signOut(page);
 
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('latitude');
 });

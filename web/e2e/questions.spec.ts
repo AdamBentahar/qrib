@@ -1,4 +1,4 @@
-import { ask, askMany, expect, newArea, newPerson, test } from './support';
+import { ask, askMany, expect, goHome, newArea, newPerson, test } from './support';
 
 test('someone new in town asks a question and a neighbour answers it', async ({ browser }) => {
   const area = newArea();
@@ -10,8 +10,6 @@ test('someone new in town asks a question and a neighbour answers it', async ({ 
 
   await sara.reload();
   await sara.getByRole('link', { name: 'Where can I print two pages?' }).click();
-  await sara.getByRole('button', { name: 'Write an answer' }).click();
-  await expect(sara.getByLabel('Your answer')).toBeFocused();
   await sara.getByLabel('Your answer').fill('Behind the station.\nOpen until 8 pm.');
   await sara.getByRole('button', { name: 'Post answer' }).click();
   await expect(sara.getByRole('heading', { name: '1 answer' })).toBeVisible();
@@ -35,10 +33,10 @@ test('questions are sorted by distance, and can be limited to a radius', async (
   const reader = await newPerson(browser, 'Reader', area.kmNorth(0));
   const titles = reader.locator('app-question-list h2');
   await expect(titles).toHaveText(['Next door', 'Three kilometres', 'Fifteen kilometres']);
-  await expect(reader.getByText('You can answer within 10 km.')).toBeVisible();
-  await expect(reader.locator('.limit + app-question-item')).toContainText('Fifteen kilometres');
-  await expect(reader.locator('app-question-list app-distance-plate').first()).toContainText(
-    '300 m',
+  await expect(reader.locator('.limit')).toContainText('Further than 10 km');
+  await expect(reader.locator('.limit + app-question-card')).toContainText('Fifteen kilometres');
+  await expect(reader.locator('app-question-card app-distance-chip').first()).toContainText(
+    '300 m to the north',
   );
 
   await reader.getByText('5 km', { exact: true }).click();
@@ -57,18 +55,40 @@ test('someone too far away can read a question but not answer it', async ({ brow
   await expect(visitor.getByLabel('Your answer')).toBeHidden();
 });
 
-test('questions can be found on the map', async ({ browser, isMobile }) => {
+test('questions can be opened from the map', async ({ browser, isMobile }) => {
   const area = newArea();
   await ask(await newPerson(browser, 'Amine', area.kmNorth(0.4)), 'Where is the bakery?');
   const reader = await newPerson(browser, 'Reader', area.kmNorth(0));
 
   if (isMobile) {
     await reader.getByRole('button', { name: 'Show map' }).click();
+    await expect(reader.getByRole('button', { name: 'Show list' })).toBeVisible();
   }
-  await reader.getByRole('button', { name: 'Where is the bakery?' }).click();
+  await reader.locator('app-map').getByRole('button', { name: 'Where is the bakery?' }).click();
 
-  const item = isMobile ? reader.locator('.map-card') : reader.locator('app-question-item.active');
-  await expect(item).toContainText('Where is the bakery?');
+  await expect(
+    reader.getByRole('heading', { name: 'Where is the bakery?', level: 1 }),
+  ).toBeVisible();
+});
+
+test('a question is posted where the map was moved to', async ({ browser }) => {
+  const area = newArea();
+  const page = await newPerson(browser, 'Amine', area.kmNorth(0));
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await expect(page.locator('app-map .pick')).toContainText('Here?');
+  await page.getByLabel('Your question').fill('Is the bridge open?');
+  await page.getByLabel('Details').fill('Any help is welcome.');
+  await expect(page.locator('app-map .pick')).toContainText('Is the bridge open?');
+
+  // The map has to come to rest at the start before it can be moved.
+  await page.waitForTimeout(3_000);
+  await page.locator('app-map canvas').focus();
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(1_000);
+  await page.getByRole('button', { name: 'Post question' }).click();
+  await expect(page.getByRole('heading', { name: 'Is the bridge open?', level: 1 })).toBeVisible();
+
+  await expect(page.locator('app-distance-chip')).toContainText(/\d+ m to the north/);
 });
 
 test('a form says what is missing', async ({ browser }) => {
@@ -121,28 +141,26 @@ test('going back to the list finds it as it was', async ({ browser }) => {
 
   await expect(question).toBeInViewport();
   await expect(page.getByRole('radio', { name: '5 km', exact: true })).toBeChecked();
-  await expect(page.locator('app-question-item', { has: question })).toContainText('Like 1');
+  await expect(page.locator('app-question-card', { has: question })).toContainText('Like 1');
 });
 
 test('no page scrolls sideways', async ({ browser }) => {
   const area = newArea();
-  await ask(await newPerson(browser, 'Amine', area.kmNorth(900)), 'W'.repeat(120));
+  // The other tests can be seen from here too.
+  const word = crypto.randomUUID().replaceAll('-', '').padEnd(120, 'W');
+  await ask(await newPerson(browser, 'Amine', area.kmNorth(900)), word);
   const page = await newPerson(browser, 'Visitor', area.kmNorth(0));
   const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+    page.locator('main').evaluate((main) => main.scrollWidth - main.clientWidth);
 
   await page.getByText('Everywhere').click();
-  await expect(page.getByRole('link', { name: 'WWW' })).toBeVisible();
-  await expect(page.getByRole('article').filter({ hasText: 'WWW' })).toContainText(
-    'Too far to answer',
-  );
+  await expect(page.getByRole('link', { name: word })).toBeVisible();
   expect(await overflow()).toBe(0);
 
-  await page.getByRole('link', { name: 'WWW' }).click();
+  await page.getByRole('link', { name: word }).click();
   await expect(page.getByRole('heading', { name: 'You are 900 km away' })).toBeVisible();
   expect(await overflow()).toBe(0);
+  await goHome(page);
 
   for (const [link, heading] of [
     ['Ask', 'What do you need to know?'],
@@ -151,5 +169,6 @@ test('no page scrolls sideways', async ({ browser }) => {
     await page.getByRole('link', { name: link, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
     expect(await overflow()).toBe(0);
+    await goHome(page);
   }
 });

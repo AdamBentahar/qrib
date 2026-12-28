@@ -1,4 +1,4 @@
-import { ask, askMany, expect, newArea, newPerson, test } from './support';
+import { ask, askMany, expect, goHome, newArea, newPerson, test } from './support';
 
 test('liked questions are kept in favorites until they are removed', async ({ browser }) => {
   const area = newArea();
@@ -48,6 +48,7 @@ test('an undo that fails says so', async ({ browser }) => {
   await ask(page, 'Where is the library?');
   await page.getByRole('button', { name: 'Like' }).click();
   await expect(page.getByRole('button', { name: 'Like 1 so far' })).toBeVisible();
+  await goHome(page);
   await page.getByRole('link', { name: 'Favorites' }).click();
   await page.getByRole('button', { name: 'Like 1 so far' }).click();
 
