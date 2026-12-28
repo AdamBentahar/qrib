@@ -10,13 +10,17 @@ export type Detail = 'full' | 'light' | 'still';
 
 const LEVELS: readonly Detail[] = ['full', 'light', 'still'];
 const KEY = 'qrib.detail';
+/** Scrolling under a thumb is worth more there than glass that nobody has asked for. */
+const PHONE = '(pointer: coarse) and (max-width: 767.98px)';
 /** A slow day is not a slow device: it gets another chance after a week. */
 const REMEMBERED_MS = 7 * 24 * 3_600_000;
 
 /** Starts beautiful, and gives up what this device cannot draw smoothly. */
 @Injectable({ providedIn: 'root' })
 export class DeviceDetail {
-  private readonly current = signal<Detail>(remembered() ?? 'full');
+  private readonly current = signal<Detail>(
+    remembered() ?? (matchMedia(PHONE).matches ? 'light' : 'full'),
+  );
 
   readonly level = this.current.asReadonly();
 
